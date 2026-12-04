@@ -216,6 +216,25 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
     return c.json(await search(conn, library, c.req.query("q") ?? "", mode));
   });
 
+  // a photo with interesting connections for the guided tour: several named people, not a selfie
+  // (so someone else held the camera), a place, an event, ideally on a trip
+  app.get("/api/demo-photo", (c) => {
+    const library = c.req.query("library") ?? "album1";
+    const pick = (minPeople: number) =>
+      q(
+        `MATCH (p:Photo {library: $library})-[:DEPICTS]->(x:Person) WHERE NOT x.anonymous
+         WITH p, count(x) AS people WHERE people >= $minPeople AND NOT coalesce(p.selfie, false)
+         MATCH (p)-[:PART_OF]->(e:Event)
+         MATCH (p)-[:TAKEN_AT]->(:Place)
+         OPTIONAL MATCH (e)-[:PART_OF]->(t:Trip)
+         OPTIONAL MATCH (p)-[:SHOT_WITH]->(:Device)<-[:OWNS]-(owner:Person) WHERE NOT (p)-[:DEPICTS]->(owner)
+         RETURN p.id AS id
+         ORDER BY owner IS NULL, t IS NULL, people DESC, e.photoCount DESC LIMIT 1`,
+        { library, minPeople },
+      )[0];
+    return c.json({ id: (pick(2) ?? pick(1))?.id ?? null });
+  });
+
   app.get("/api/pet/:id", (c) => {
     const row = q(
       `MATCH (p:Pet {id: $id})

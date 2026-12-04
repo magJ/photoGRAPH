@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { navigate } from "../router";
 
 /**
@@ -13,23 +14,32 @@ export interface TourStep {
   /** or click the first button whose text contains this */
   clickText?: string;
   closeViewer?: boolean;
+  /** open this photo in the viewer */
+  openPhoto?: string;
   title: string;
   text: string;
   ms?: number;
 }
 
-export function tourSteps(latestYear: number | null, askExample: string | null): TourStep[] {
+export function tourSteps(demoPhoto: string | null, askExample: string | null): TourStep[] {
   return [
-    { route: "/library?view=years", target: ".cards.big", title: "Your library, by year", text: "photoGRAPH reads a folder of photos and turns it into a graph: photos, people, places, events and trips, all in one embedded Relate database." },
-    { route: `/library?view=months${latestYear ? `&year=${latestYear}` : ""}`, target: ".cards", title: "…by month", text: "Each month is labelled with the events found in it. Events and trips are worked out from time and GPS alone." },
-    { route: "/library?view=all", target: ".scrubber", title: "Jump anywhere in time", text: "The scrubber jumps straight to any month. Every scroll is a Cypher query against Relate, answering in milliseconds." },
-    { route: "/library?view=all", click: ".tile", target: ".viewer .info", title: "Every photo is connected", text: "Faces recognised on this machine, the place and its city, the events before and after, the trip it belongs to, and the phone that took it.", ms: 8000 },
-    { clickText: "Who took this?", target: ".viewer .info", title: "Who took this?", text: "The photographer isn't in the photo. The graph infers them from who owns the phone, who else was at the event, and who they're usually photographed with.", ms: 9000 },
+    {
+      route: "/search?question=present-not-pictured",
+      clickText: "Show how",
+      target: ".graph-wrap",
+      title: "Questions a photo app can't answer",
+      text: "“Photos like this one from trips this person was on, even when they aren't in them.” One query in Relate: a four-hop walk finds the trips they were on (pictured, or their phone took the shot), then a vector search runs inside that set. Here is the evidence, traced through the graph.",
+      ms: 15000,
+    },
+    ...(demoPhoto
+      ? [
+          { openPhoto: demoPhoto, target: ".viewer .info", title: "Every photo is connected", text: "Faces recognised on this machine, the place and its city, the events before and after, the trip it belongs to, and the phone that took it: all relationships in one graph.", ms: 9000 },
+          { clickText: "Who took this?", target: ".camera-section", title: "Who took this?", text: "The photographer isn't in the photo. The graph infers them from who owns the phone, who else was at the event, and who they're usually photographed with.", ms: 9000 },
+        ]
+      : []),
     { closeViewer: true, route: "/collections", target: ".hscroll", title: "People & Pets", text: "Faces are clustered and named; pets are told apart by their markings. Collections also group trips, places, categories and media types." },
-    { route: "/collections", target: ".tiles-grid", title: "Categories", text: "Food, Animals, Nature, Night… derived from what the vision model saw, stored as graph relationships." },
-    { route: "/search?q=cat", target: ".content", title: "Search as you type", text: "Search matches people, pets and places by name, and photos by what they look like: a hybrid vector + full-text search, fused by Relate in one query.", ms: 8000 },
-    { route: "/search?question=present-not-pictured", target: ".answer", title: "Questions a photo app can't answer", text: "“Photos like this one from trips this person was on, even when they aren't in them.” One query: a 4-hop walk finds the trips, then a vector search runs inside that set.", ms: 9000 },
-    { clickText: "Show how", target: ".graph-wrap", title: "Show how", text: "The evidence, traced through the graph: the person, the photos proving they were there (or their phone took the shot), the events, the trips.", ms: 13000 },
+    { route: "/collections?section=categories", target: ".tiles-grid", title: "Categories", text: "Food & Drink, Animals, Nature, Night… worked out from what the vision model saw, and stored as relationships in the graph." },
+    { route: "/search?q=cat", target: ".content", title: "Search as you type", text: "People, pets and places by name, and photos by what they look like: a hybrid vector + full-text search that Relate fuses in a single query, in well under 100 ms.", ms: 8000 },
     ...(askExample
       ? [{ route: `/search?ask=${encodeURIComponent(askExample)}`, target: ".answer", title: "Just ask", text: "Plain questions become a single Cypher query over the graph. The query is always there behind “Advanced” if you want to check it.", ms: 9000 }]
       : []),
@@ -41,13 +51,16 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const [elapsed, setElapsed] = useState(0);
+  // elapsed time is tied to the step it was measured on, so a step change can't inherit it
+  const [clock, setClock] = useState({ step: 0, ms: 0 });
+  const elapsed = clock.step === i ? clock.ms : 0;
   const timer = useRef<number>();
   const step = steps[i];
   const duration = step?.ms ?? 7000;
 
   const run = useCallback(async (s: TourStep) => {
     if (s.closeViewer) window.dispatchEvent(new Event("pg:close-photo"));
+    if (s.openPhoto) window.dispatchEvent(new CustomEvent("pg:open-photo", { detail: s.openPhoto }));
     if (s.route && window.location.hash.replace(/^#/, "") !== s.route) navigate(s.route);
     await waitFor(() => !s.target || !!document.querySelector(s.target) || !!s.click || !!s.clickText, 4000);
     if (s.click) {
@@ -67,7 +80,7 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
 
   useEffect(() => {
     if (!step) return onClose();
-    setElapsed(0);
+    setClock({ step: i, ms: 0 });
     setRect(null);
     void run(step);
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -75,12 +88,12 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
   // progress + auto-advance
   useEffect(() => {
     if (paused || !step) return;
-    timer.current = window.setInterval(() => setElapsed((e) => e + 100), 100);
+    timer.current = window.setInterval(() => setClock((c) => (c.step === i ? { step: i, ms: c.ms + 100 } : { step: i, ms: 100 })), 100);
     return () => clearInterval(timer.current);
-  }, [paused, step]);
+  }, [paused, step, i]);
   useEffect(() => {
-    if (elapsed >= duration) setI((x) => x + 1);
-  }, [elapsed, duration]);
+    if (clock.step === i && clock.ms >= duration) setI((x) => (x === clock.step ? x + 1 : x));
+  }, [clock, duration, i]);
 
   // keep the spotlight on its element while things animate
   useEffect(() => {
@@ -113,7 +126,7 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
           style={{ left: rect.left - pad, top: rect.top - pad, width: Math.min(rect.width + pad * 2, window.innerWidth - rect.left + pad), height: Math.min(rect.height + pad * 2, window.innerHeight - rect.top + pad) }}
         />
       ) : null}
-      <div className="tour-card fade-in" key={i}>
+      <div className="tour-card">
         <div className="tour-progress">
           {steps.map((_, k) => (
             <span key={k} className={k < i ? "done" : k === i ? "now" : ""}>
@@ -121,17 +134,20 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
             </span>
           ))}
         </div>
-        <div className="tour-title">{step.title}</div>
-        <div className="tour-text">{step.text}</div>
+        <div className="tour-copy" key={i}>
+          <div className="tour-title">{step.title}</div>
+          <div className="tour-text">{step.text}</div>
+        </div>
         <div className="row" style={{ marginTop: 10 }}>
-          <button className="btn small" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0}>
-            ‹
+          <button className="btn small icon" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0} aria-label="Previous">
+            <ChevronLeft size={16} strokeWidth={2} />
           </button>
-          <button className="btn small" onClick={() => setPaused((p) => !p)}>
-            {paused ? "▶ Play" : "❚❚ Pause"}
+          <button className="btn small icon wide" onClick={() => setPaused((p) => !p)}>
+            {paused ? <Play size={14} strokeWidth={2} /> : <Pause size={14} strokeWidth={2} />}
+            {paused ? "Play" : "Pause"}
           </button>
-          <button className="btn small" onClick={() => setI((x) => x + 1)}>
-            ›
+          <button className="btn small icon" onClick={() => setI((x) => x + 1)} aria-label="Next">
+            <ChevronRight size={16} strokeWidth={2} />
           </button>
           <span className="spacer" />
           <span className="faint small">

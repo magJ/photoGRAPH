@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { fmtDate, get, media } from "../api";
 import type { ViewProps } from "../App";
-import { Loading } from "../components/common";
+import { BackLink, Loading } from "../components/common";
+import { ChevronRight, Images } from "lucide-react";
+import { CATEGORY_ICONS, Ico, MEDIA_ICONS, STROKE } from "../icons";
 import { navigate } from "../router";
 
 interface Who {
@@ -23,18 +25,20 @@ interface Collections {
   categories: { id: string; name: string; icon: string; photos: number; cover: string; thumbs?: string[] }[];
 }
 
-export const MEDIA_ICONS: Record<string, string> = { Selfies: "🤳", Panoramas: "🌄", Screenshots: "📱", Documents: "📄" };
 
 export function avatarUrl(w: Pick<Who, "id" | "kind" | "cover">): string {
   return w.kind === "pet" && w.cover ? media(w.cover) : `/media/person/${encodeURIComponent(w.id)}`;
 }
 
 /** Apple-Photos-style collections: People & Pets, Memories (trips), Places, Media Types, Categories. */
-export function CollectionsView({ library }: ViewProps) {
+export function CollectionsView({ library, section }: ViewProps & { section?: string | null }) {
   const [c, setC] = useState<Collections | null>(null);
   useEffect(() => {
     get<Collections>("/api/collections", { library }).then(setC);
   }, [library]);
+  useEffect(() => {
+    if (c && section) document.getElementById(`section-${section}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [c, section]);
   if (!c) return <Loading />;
   // distinct covers across categories
   const usedCovers = new Set<string>();
@@ -96,14 +100,14 @@ export function CollectionsView({ library }: ViewProps) {
           </div>
         </Section>
 
-        <Section title="Categories" count={c.categories.length}>
+        <Section id="categories" title="Categories" count={c.categories.length}>
           <div className="tiles-grid">
             {c.categories.map((k) => (
               <div key={k.id} className="card overlay sq" onClick={() => navigate(`/photos?category=${encodeURIComponent(k.id)}`)}>
                 <img src={media(k.cover)} alt="" loading="lazy" />
                 <div className="overlay-text">
-                  <div className="big-t">
-                    {k.icon} {k.name}
+                  <div className="big-t cat-title">
+                    <Ico icon={CATEGORY_ICONS[k.name]} size={17} /> {k.name}
                   </div>
                   <div className="small">{k.photos}</div>
                 </div>
@@ -112,15 +116,15 @@ export function CollectionsView({ library }: ViewProps) {
           </div>
         </Section>
 
-        <Section title="Media Types" count={c.mediaTypes.length}>
+        <Section id="media" title="Media Types" count={c.mediaTypes.length}>
           <div className="list-rows">
             {c.mediaTypes.map((m) => (
               <div key={m.name} className="list-row" onClick={() => navigate(`/photos?mediaType=${encodeURIComponent(m.name)}`)}>
-                <span className="ico-lg">{MEDIA_ICONS[m.name] ?? "▦"}</span>
+                <span className="ico-lg"><Ico icon={MEDIA_ICONS[m.name] ?? Images} size={20} /></span>
                 <span>{m.name}</span>
                 <span className="spacer" />
                 <span className="muted">{m.photos}</span>
-                <span className="faint">›</span>
+                <ChevronRight size={16} strokeWidth={STROKE} className="faint" />
               </div>
             ))}
           </div>
@@ -130,14 +134,14 @@ export function CollectionsView({ library }: ViewProps) {
   );
 }
 
-function Section({ title, count, onAll, children }: { title: string; count?: number; onAll?: () => void; children: ReactNode }) {
+function Section({ id, title, count, onAll, children }: { id?: string; title: string; count?: number; onAll?: () => void; children: ReactNode }) {
   return (
-    <section>
+    <section id={id ? `section-${id}` : undefined}>
       <div className="section-head">
         <h2>{title}</h2>
         {onAll ? (
           <button className="link" onClick={onAll}>
-            See all{count ? ` (${count})` : ""} ›
+            See all{count ? ` (${count})` : ""} <ChevronRight size={14} strokeWidth={2} style={{ verticalAlign: -2 }} />
           </button>
         ) : null}
       </div>
@@ -162,9 +166,7 @@ export function PeopleAndPetsView({ library }: ViewProps) {
     <>
       <header className="main-header">
         <div>
-          <button className="link" onClick={() => navigate("/collections")}>
-            ‹ Collections
-          </button>
+          <BackLink label="Collections" onClick={() => navigate("/collections")} />
           <h1>People & Pets</h1>
           <div className="sub">Faces are found and recognised on this machine. Pets are told apart by their markings.</div>
         </div>

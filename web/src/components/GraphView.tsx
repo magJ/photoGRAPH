@@ -1,3 +1,4 @@
+import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Graph from "graphology";
 import Sigma from "sigma";
@@ -291,7 +292,7 @@ export function GraphView({ data, sequences, animate = true, tall, onOpenPhoto, 
       <div className="graph-toolbar">
         {playing ? <span className="chip accent">traversing…</span> : null}
         <button className="btn small" onClick={() => setRunKey((k) => k + 1)} title="Replay the traversal">
-          ↻ Replay
+          <RotateCcw size={13} strokeWidth={2} /> Replay
         </button>
         <button className="btn small" onClick={() => sigmaRef.current?.getCamera().animate({ x: 0.5, y: 0.5, ratio: 1, angle: 0 }, { duration: 500, easing: "cubicInOut" })}>
           Fit

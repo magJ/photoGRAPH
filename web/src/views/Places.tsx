@@ -62,7 +62,7 @@ export function PlacesView({ library }: ViewProps) {
                     <div>
                       {p.photos} photos · {p.visits} visits{p.city ? ` · ${p.city}` : ""}
                     </div>
-                    <a onClick={() => navigate(`/photos?place=${encodeURIComponent(p.id)}`)}>Show photos →</a>
+                    <a onClick={() => navigate(`/photos?place=${encodeURIComponent(p.id)}`)}>Show photos</a>
                   </Popup>
                 </CircleMarker>
               ))}

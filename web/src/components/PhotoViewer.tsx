@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { fmtDate, fmtTime, get, media, post, type QueryResult } from "../api";
 import { navigate } from "../router";
@@ -84,16 +85,16 @@ export function PhotoViewer({ id, list, library, onClose, onOpen }: { id: string
     <div className="viewer" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="stage" ref={stageRef} onClick={(e) => e.target === e.currentTarget && onClose()}>
         <button className="close" onClick={onClose} aria-label="Close">
-          ✕
+          <X size={18} strokeWidth={2} />
         </button>
         {idx > 0 ? (
           <button className="nav" style={{ left: 14 }} onClick={() => onOpen(list[idx - 1], list)} aria-label="Previous">
-            ‹
+            <ChevronLeft size={22} strokeWidth={2} />
           </button>
         ) : null}
         {idx >= 0 && idx < list.length - 1 ? (
           <button className="nav" style={{ right: 14 }} onClick={() => onOpen(list[idx + 1], list)} aria-label="Next">
-            ›
+            <ChevronRight size={22} strokeWidth={2} />
           </button>
         ) : null}
         {err ? <div className="error">{err}</div> : null}
@@ -149,7 +150,7 @@ export function PhotoViewer({ id, list, library, onClose, onOpen }: { id: string
                 <div className="crumbs">
                   {[...d.areas].reverse().map((a, i) => (
                     <span key={a.id}>
-                      {i ? "› " : ""}
+                      {i ? <ChevronRight size={11} strokeWidth={2} style={{ verticalAlign: -1, marginRight: 2 }} /> : null}
                       <a onClick={() => go(`/photos?place=${encodeURIComponent(a.id)}`)} title={a.level}>
                         {a.name}
                       </a>
@@ -168,10 +169,10 @@ export function PhotoViewer({ id, list, library, onClose, onOpen }: { id: string
                 <div className="muted">{d.event.photoCount} photos</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 6 }}>
                   {d.prevEvent ? (
-                    <a onClick={() => go(`/photos?event=${encodeURIComponent(d.prevEvent!.id)}`)}>← before: {d.prevEvent.name}</a>
+                    <a onClick={() => go(`/photos?event=${encodeURIComponent(d.prevEvent!.id)}`)}><ArrowLeft size={13} strokeWidth={2} style={{ verticalAlign: -2 }} /> before: {d.prevEvent.name}</a>
                   ) : null}
                   {d.nextEvent ? (
-                    <a onClick={() => go(`/photos?event=${encodeURIComponent(d.nextEvent!.id)}`)}>→ after: {d.nextEvent.name}</a>
+                    <a onClick={() => go(`/photos?event=${encodeURIComponent(d.nextEvent!.id)}`)}><ArrowRight size={13} strokeWidth={2} style={{ verticalAlign: -2 }} /> after: {d.nextEvent.name}</a>
                   ) : null}
                 </div>
                 {d.trip ? (
@@ -201,7 +202,7 @@ export function PhotoViewer({ id, list, library, onClose, onOpen }: { id: string
               </div>
             </div>
 
-            <div className="info-section">
+            <div className="info-section camera-section">
               <h3>Camera</h3>
               <div className="kv">
                 <span className="k">Device</span>

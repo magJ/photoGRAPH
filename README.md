@@ -249,6 +249,6 @@ Tests: `npm test` builds a synthetic library (home, a trip with Grandma, her pho
 - **AI services used by the app** (via [OpenRouter](https://openrouter.ai)): Google `gemini-3.5-flash-lite` (photo descriptions, event titles, place-name translation), `gemini-embedding-2` (image and text embeddings), `gemini-3.8-flash` (natural language → Cypher). Total model spend to index all 3,582 photos: about $6.
 - **AI used to build it:** this project was written with Claude Code (Anthropic).
 - **Database:** [Relate](https://github.com/relatedb/relate) (Apache-2.0).
-- **UI:** React, Vite, sigma.js + graphology, Leaflet.
+- **UI:** React, Vite, sigma.js + graphology, Leaflet, [Lucide](https://lucide.dev) icons (ISC) plus a few custom glyphs in the same style.
 
 License: Apache-2.0 for the code. The data pack inherits PhotoBench's CC BY-NC 4.0.

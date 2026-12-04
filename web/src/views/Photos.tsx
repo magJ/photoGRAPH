@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { get, type PhotoLite } from "../api";
 import type { ViewProps } from "../App";
-import { Empty, Loading, PhotoGrid } from "../components/common";
+import { BackLink, Empty, Loading, PhotoGrid, ZoomSlider } from "../components/common";
 import { navigate } from "../router";
 
 const FILTER_KEYS = ["person", "pet", "place", "event", "trip", "tag", "category", "mediaType"] as const;
@@ -54,10 +54,8 @@ export function PhotosView({ library, openPhoto, filters }: ViewProps & { filter
           </div>
         </div>
         <div className="row">
-          <button className="btn" onClick={() => history.back()}>
-            ‹ Back
-          </button>
-          <input type="range" min={90} max={260} value={tile} onChange={(e) => setTile(Number(e.target.value))} aria-label="Tile size" />
+          <BackLink label="Back" onClick={() => history.back()} />
+          <ZoomSlider value={tile} onChange={setTile} />
         </div>
       </header>
       <div className="content">

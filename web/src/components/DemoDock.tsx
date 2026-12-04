@@ -1,3 +1,5 @@
+import { Minus, Play } from "lucide-react";
+import { GraphPhotos } from "../icons";
 import { useEffect, useState } from "react";
 import { get, LIBRARY_LABELS } from "../api";
 import type { Library } from "../App";
@@ -46,7 +48,7 @@ export function DemoDock({
   if (!open)
     return (
       <button className="dock-pill" onClick={() => setOpen(true)} title="Demo: tour, dataset, Relate internals">
-        <span className="dock-dot" /> Demo
+        <GraphPhotos size={16} /> Hackathon Demo
       </button>
     );
 
@@ -55,12 +57,13 @@ export function DemoDock({
   return (
     <div className="dock fade-in">
       <div className="dock-head">
-        <span className="dock-dot" />
-        <b>Demo</b>
-        <span className="faint small">photoGRAPH on Relate</span>
+        <span className="dock-mark">
+          <GraphPhotos size={16} />
+        </span>
+        <b>Hackathon Demo</b>
         <span className="spacer" />
         <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Minimise">
-          –
+          <Minus size={14} strokeWidth={2} />
         </button>
       </div>
       <div className="tabs dock-tabs">
@@ -76,9 +79,12 @@ export function DemoDock({
       </div>
       {tab === "tour" ? (
         <div className="dock-body">
-          <p>A two-minute guided tour drives the app for you: the library, a photo's connections, collections, search, and the graph questions behind it all.</p>
-          <button className="btn primary" style={{ width: "100%" }} onClick={onTour}>
-            ▶ Start the tour
+          <p className="dock-intro">
+            photoGRAPH is an entry for the <a href="https://relate.devpost.com/" target="_blank" rel="noreferrer">Relate by Neo4j Hackathon 2026</a>: a photo library built on Relate, the embedded graph database. This panel holds the demo extras.
+          </p>
+          <p>A two-minute guided tour drives the app for you: the graph questions, a photo's connections, collections and search.</p>
+          <button className="btn primary icon-text" style={{ width: "100%" }} onClick={onTour}>
+            <Play size={14} strokeWidth={2} /> Start the tour
           </button>
           <p className="faint small" style={{ marginBottom: 0 }}>
             ← → to step, space to pause, esc to stop.

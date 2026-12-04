@@ -1,7 +1,8 @@
+import { ArrowUp } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { get, media, type PhotoLite } from "../api";
 import type { ViewProps } from "../App";
-import { Loading, PhotoGrid } from "../components/common";
+import { Loading, PhotoGrid, ZoomSlider } from "../components/common";
 import { navigate } from "../router";
 
 interface Month {
@@ -187,10 +188,10 @@ function AllPhotos({ library, months, at, openPhoto }: { library: string; months
       <div className="row" style={{ justifyContent: "flex-end", marginBottom: 4 }}>
         {at ? (
           <button className="btn small" onClick={() => navigate("/library?view=all")}>
-            ↑ Back to newest
+            <ArrowUp size={14} strokeWidth={2} style={{ verticalAlign: -2 }} /> Back to newest
           </button>
         ) : null}
-        <input type="range" min={90} max={260} value={tile} onChange={(e) => setTile(Number(e.target.value))} aria-label="Tile size" />
+        <ZoomSlider value={tile} onChange={setTile} />
       </div>
       <PhotoGrid photos={photos} onOpen={openPhoto} groupByDay tile={tile} />
       {loading ? <Loading /> : null}

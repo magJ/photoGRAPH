@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fmtDate, get, media, type PhotoLite } from "../api";
 import type { ViewProps } from "../App";
-import { Loading, PhotoGrid } from "../components/common";
+import { BackLink, Loading, PhotoGrid } from "../components/common";
 import { navigate } from "../router";
 
 interface PetDetail {
@@ -24,9 +24,7 @@ export function PetView({ library, openPhoto, id }: ViewProps & { id: string }) 
         <div className="row" style={{ gap: 14 }}>
           {photos[0] ? <img className="avatar" style={{ width: 64, height: 64, margin: 0 }} src={media(photos[Math.floor(photos.length / 2)].thumb)} alt="" /> : null}
           <div>
-            <button className="link" onClick={() => navigate("/collections/people")}>
-              ‹ People & Pets
-            </button>
+            <BackLink label="People & Pets" onClick={() => navigate("/collections/people")} />
             <h1>{p.name}</h1>
             <div className="sub">
               {p.species} · {p.photoCount} photos · {fmtDate(p.firstSeen)} – {fmtDate(p.lastSeen)}

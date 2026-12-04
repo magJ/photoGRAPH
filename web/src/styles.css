@@ -354,3 +354,61 @@ button.link { border: 0; background: none; color: var(--accent); cursor: pointer
 .person.mini { min-width: 0; }
 .person.mini .n, .person .n.ellipsis { max-width: 100%; }
 .person { min-width: 0; }
+
+/* ---------- v3: icons, sidebar, zoom, tour polish ---------- */
+.app { grid-template-columns: 260px 1fr; }
+.sidebar { padding: 18px 14px; gap: 2px; }
+.brand { padding: 4px 6px 18px; gap: 10px; }
+.brand-mark { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg, #0a84ff, #5e5ce6); box-shadow: 0 2px 8px rgba(10,132,255,0.3); flex: none; }
+.brand-name { font-size: 17px; }
+.nav-main { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.nav-item { gap: 11px; color: var(--text); }
+.nav-item svg { color: var(--accent); flex: none; }
+.nav-item.big { padding: 10px 12px; font-size: 15px; font-weight: 500; border-radius: 10px; }
+.nav-item.big.active { background: var(--accent); color: #fff; font-weight: 600; }
+.nav-item.big.active svg { color: #fff; }
+.sidebar .section-label { padding: 18px 12px 6px; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+.sidebar .nav-item:not(.big) { padding: 7px 12px; font-size: 13.5px; }
+.lib-summary { margin: 12px 4px 0; padding: 12px; border-radius: 12px; background: var(--bg-hover); }
+.lib-summary-name { font-weight: 600; margin-bottom: 2px; }
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar .lib-summary, .sidebar .nav-item:not(.big) { display: none; }
+  .nav-main { flex-direction: row; margin: 0; }
+  .nav-item.big { padding: 8px 12px; font-size: 14px; }
+}
+
+.zoom { display: inline-flex; align-items: center; gap: 6px; }
+.zoom input[type="range"] { width: 120px; accent-color: var(--accent); }
+.zoom-btn { width: 24px; height: 24px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.zoom-btn:hover:not(:disabled) { color: var(--text); background: var(--bg-hover); }
+.zoom-btn:disabled { opacity: 0.35; cursor: default; }
+
+button.link.back { display: inline-flex; align-items: center; gap: 2px; margin-bottom: 2px; }
+.btn.icon { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.btn.icon:not(.wide) { padding: 3px 6px; }
+.btn.icon-text { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.graph-toolbar .btn { display: inline-flex; align-items: center; gap: 5px; }
+.viewer .close, .viewer .nav { display: inline-flex; align-items: center; justify-content: center; }
+.search-ico { display: inline-flex; }
+.sparkle { display: inline-flex; }
+.ask-row .faint { display: inline-flex; }
+.q-ico { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); }
+.suggest { display: inline-flex; align-items: center; gap: 7px; }
+.suggest svg { color: var(--accent); }
+.cat-title { display: flex; align-items: center; gap: 7px; }
+.ico-lg { display: inline-flex; color: var(--accent); }
+.list-row svg.faint { color: var(--text-3); }
+.ethumb.ico svg { color: var(--text-2); }
+
+/* demo dock */
+.dock-mark { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg, #0a84ff, #5e5ce6); flex: none; }
+.dock-pill { color: var(--text); }
+.dock-pill svg { color: var(--accent); }
+.dock-intro { font-size: 12px; padding: 9px 11px; border-radius: 10px; background: var(--accent-soft); color: var(--text) !important; }
+
+/* tour: the card stays put; only its copy fades */
+.tour-card { animation: tour-in 0.25s ease; }
+@keyframes tour-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.tour-copy { animation: copy-in 0.3s ease; min-height: 64px; }
+@keyframes copy-in { from { opacity: 0; } to { opacity: 1; } }

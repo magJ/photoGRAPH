@@ -5,6 +5,8 @@ import { PhotoViewer } from "./components/PhotoViewer";
 import { Tour, tourSteps } from "./components/Tour";
 import { navigate, useRoute } from "./router";
 import examples from "./ask-examples.json";
+import { GraphPhotos, Ico, NAV_ICONS, SECTION_ICONS } from "./icons";
+import { LIBRARY_LABELS } from "./api";
 import { LibraryView } from "./views/Library";
 import { CollectionsView, PeopleAndPetsView } from "./views/Collections";
 import { SearchView } from "./views/Search";
@@ -34,9 +36,17 @@ export interface ViewProps {
 }
 
 const NAV = [
-  { path: "/library", label: "Library", ico: "▦", match: ["library", "photos"] },
-  { path: "/collections", label: "Collections", ico: "◫", match: ["collections", "people", "pets", "places", "trips"] },
-  { path: "/search", label: "Search", ico: "⌕", match: ["search"] },
+  { path: "/library", label: "Library", icon: NAV_ICONS.library, match: ["library", "photos"] },
+  { path: "/collections", label: "Collections", icon: NAV_ICONS.collections, match: ["collections", "people", "pets", "places", "trips"] },
+  { path: "/search", label: "Search", icon: NAV_ICONS.search, match: ["search"] },
+];
+
+const SHORTCUTS = [
+  { path: "/collections/people", label: "People & Pets", icon: SECTION_ICONS.people },
+  { path: "/trips", label: "Trips", icon: SECTION_ICONS.trips },
+  { path: "/places", label: "Places", icon: SECTION_ICONS.places },
+  { path: "/collections?section=categories", label: "Categories", icon: SECTION_ICONS.categories },
+  { path: "/collections?section=media", label: "Media Types", icon: SECTION_ICONS.media },
 ];
 
 export function App() {
@@ -51,7 +61,6 @@ export function App() {
   });
   const [viewer, setViewer] = useState<{ id: string; list: string[] } | null>(null);
   const [touring, setTouring] = useState(false);
-  const [latestYear, setLatestYear] = useState<number | null>(null);
 
   useEffect(() => {
     get<Library[]>("/api/libraries").then((ls) => {
@@ -67,22 +76,30 @@ export function App() {
     } catch {
       /* private mode */
     }
-    get<{ year: number }[]>("/api/timeline", { library }).then((t) => setLatestYear(t[0]?.year ?? null));
   }, [library]);
 
   const openPhoto = useCallback((id: string, list?: string[]) => setViewer({ id, list: list ?? [id] }), []);
   useEffect(() => {
     const close = () => setViewer(null);
+    const open = (e: Event) => setViewer({ id: (e as CustomEvent<string>).detail, list: [(e as CustomEvent<string>).detail] });
     window.addEventListener("pg:close-photo", close);
-    return () => window.removeEventListener("pg:close-photo", close);
+    window.addEventListener("pg:open-photo", open);
+    return () => {
+      window.removeEventListener("pg:close-photo", close);
+      window.removeEventListener("pg:open-photo", open);
+    };
   }, []);
+  const [demoPhoto, setDemoPhoto] = useState<string | null>(null);
+  useEffect(() => {
+    get<{ id: string | null }>("/api/demo-photo", { library }).then((r) => setDemoPhoto(r.id), () => setDemoPhoto(null));
+  }, [library]);
 
   const props: ViewProps = { library, openPhoto };
   const [first, second] = route.segments;
   let view;
   switch (first) {
     case "collections":
-      view = second === "people" ? <PeopleAndPetsView {...props} /> : <CollectionsView {...props} />;
+      view = second === "people" ? <PeopleAndPetsView {...props} /> : <CollectionsView {...props} section={route.query.get("section")} />;
       break;
     case "people":
       view = <PersonView {...props} id={second} />;
@@ -116,28 +133,46 @@ export function App() {
       view = <LibraryView {...props} query={route.query} />;
   }
 
-  const steps = useMemo(() => tourSteps(latestYear, (examples as Record<string, string[]>)[library]?.[0] ?? null), [latestYear, library]);
+  const steps = useMemo(() => tourSteps(demoPhoto, (examples as Record<string, string[]>)[library]?.[0] ?? null), [demoPhoto, library]);
   return (
     <div className="app">
       <nav className="sidebar">
         <div className="brand" onClick={() => navigate("/library")} style={{ cursor: "pointer" }}>
-          <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
-            <rect width="32" height="32" rx="8" fill="#1d1d1f" />
-            <circle cx="10" cy="11" r="4" fill="#ff9f0a" />
-            <circle cx="22" cy="10" r="3" fill="#30d158" />
-            <circle cx="16" cy="22" r="4.5" fill="#0a84ff" />
-            <path d="M10 11 22 10M10 11l6 11M22 10l-6 12" stroke="#f5f5f7" strokeWidth="1.4" opacity=".8" />
-          </svg>
+          <span className="brand-mark">
+            <GraphPhotos size={20} />
+          </span>
           <div className="brand-name">
             photo<b>GRAPH</b>
           </div>
         </div>
-        {NAV.map((n) => (
-          <button key={n.path} className={`nav-item ${n.match.includes(first ?? "library") ? "active" : ""}`} onClick={() => navigate(n.path)}>
-            <span className="ico">{n.ico}</span>
-            {n.label}
-          </button>
-        ))}
+        <div className="nav-main">
+          {NAV.map((n) => (
+            <button key={n.path} className={`nav-item big ${n.match.includes(first ?? "library") ? "active" : ""}`} onClick={() => navigate(n.path)}>
+              <Ico icon={n.icon} size={20} />
+              {n.label}
+            </button>
+          ))}
+        </div>
+        <div className="section-label">Collections</div>
+        {SHORTCUTS.map((n) => {
+          const here = `/${route.segments.join("/")}${route.query.get("section") ? `?section=${route.query.get("section")}` : ""}`;
+          return (
+            <button key={n.path} className={`nav-item ${here === n.path ? "active" : ""}`} onClick={() => navigate(n.path)}>
+              <Ico icon={n.icon} size={17} />
+              {n.label}
+            </button>
+          );
+        })}
+        <div className="spacer" />
+        {libraries.find((l) => l.id === library) ? (
+          <div className="lib-summary">
+            <div className="lib-summary-name">{LIBRARY_LABELS[library] ?? library}</div>
+            <div className="faint small">
+              {libraries.find((l) => l.id === library)!.photos.toLocaleString()} photos · {libraries.find((l) => l.id === library)!.people} people
+              {libraries.find((l) => l.id === library)!.home ? ` · home ${libraries.find((l) => l.id === library)!.home}` : ""}
+            </div>
+          </div>
+        ) : null}
       </nav>
       <main className="main" key={library}>
         {view}

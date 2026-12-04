@@ -1,3 +1,5 @@
+import { CornerDownLeft, Hash, MapPin, Search, Sparkles, X } from "lucide-react";
+import { CATEGORY_ICONS, Ico, QUESTION_ICONS, STROKE } from "../icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { get, media, post, type NamedQuery, type PhotoLite, type QueryResult } from "../api";
 import type { ViewProps } from "../App";
@@ -41,38 +43,37 @@ interface Suggestion {
   sentence: string;
   params: Record<string, unknown>;
   thumb?: string | null;
-  icon: string;
-}
+  }
 
-function sentenceFor(q: NamedQuery, p: Record<string, unknown>, me: string | null): { sentence: string; icon: string } | null {
+function sentenceFor(q: NamedQuery, p: Record<string, unknown>, me: string | null): { sentence: string } | null {
   const name = (x: unknown) => (x === me ? "me" : String(x ?? "someone"));
   switch (q.name) {
     case "present-not-pictured":
-      return { sentence: `Photos like this one from trips ${name(p.person)} was on, even when they're not in them`, icon: "👻" };
+      return { sentence: `Photos like this one from trips ${name(p.person)} was on, even when they're not in them` };
     case "who-took-this":
-      return { sentence: "Who took this photo?", icon: "📷" };
+      return { sentence: "Who took this photo?" };
     case "what-happened-before":
-      return { sentence: `What did we eat before the ${p.anchor ?? "museum"}?`, icon: "⏪" };
+      return { sentence: `What did we eat before the ${p.anchor ?? "museum"}?` };
     case "bridges":
-      return { sentence: "Who connects friends who've never been photographed together?", icon: "🌉" };
+      return { sentence: "Who connects friends who've never been photographed together?" };
     case "social-graph":
-      return { sentence: "Who appears in photos with whom?", icon: "🕸️" };
+      return { sentence: "Who appears in photos with whom?" };
     case "traditions":
-      return { sentence: "Where do we go at the same time every year?", icon: "🔁" };
+      return { sentence: "Where do we go at the same time every year?" };
     case "near-here-with-them":
-      return { sentence: `Who did I photograph near home that I haven't seen since ${p.notSinceYear}?`, icon: "📍" };
+      return { sentence: `Who did I photograph near home that I haven't seen since ${p.notSinceYear}?` };
     case "how-connected":
-      return { sentence: `How is ${name(p.personA)} connected to ${name(p.personB)}?`, icon: "🔗" };
+      return { sentence: `How is ${name(p.personA)} connected to ${name(p.personB)}?` };
     case "places-never-with":
-      return p.person === me ? null : { sentence: `Places I go often, but never with ${name(p.person)}`, icon: "🚫" };
+      return p.person === me ? null : { sentence: `Places I go often, but never with ${name(p.person)}` };
     case "trip-roster":
-      return { sentence: "Who came on each trip, including who was behind the camera?", icon: "🧳" };
+      return { sentence: "Who came on each trip, including who was behind the camera?" };
     case "find-face":
-      return { sentence: "Where else does this face appear?", icon: "🔍" };
+      return { sentence: "Where else does this face appear?" };
     case "reunions":
-      return { sentence: "Who haven't I photographed in a while?", icon: "⏳" };
+      return { sentence: "Who haven't I photographed in a while?" };
     case "world":
-      return { sentence: "Where in the world were my photos taken?", icon: "🌏" };
+      return { sentence: "Where in the world were my photos taken?" };
     default:
       return null;
   }
@@ -159,14 +160,14 @@ export function SearchView({ library, openPhoto, query }: ViewProps & { query: U
         const isMe = e.name === me;
         const other = people.find((p) => !p.isOwner && !p.anonymous && p.name !== e.name)?.name;
         const ppp = byName("present-not-pictured");
-        if (ppp) out.push({ key: `ppp-${e.id}`, query: ppp.name, params: { person: e.name }, sentence: `Photos from trips ${isMe ? "I was" : `${e.name} was`} on, without ${isMe ? "me" : "them"} in frame`, icon: "👻" });
-        if (!isMe && byName("places-never-with")) out.push({ key: `pnw-${e.id}`, query: "places-never-with", params: { person: e.name, minVisits: 3 }, sentence: `Places I go often, but never with ${e.name}`, icon: "🚫" });
-        if (byName("how-connected")) out.push({ key: `hc-${e.id}`, query: "how-connected", params: { personA: e.name, personB: isMe ? other : me }, sentence: `How is ${isMe ? "me" : e.name} connected to ${isMe ? other : "me"}?`, icon: "🔗" });
+        if (ppp) out.push({ key: `ppp-${e.id}`, query: ppp.name, params: { person: e.name }, sentence: `Photos from trips ${isMe ? "I was" : `${e.name} was`} on, without ${isMe ? "me" : "them"} in frame` });
+        if (!isMe && byName("places-never-with")) out.push({ key: `pnw-${e.id}`, query: "places-never-with", params: { person: e.name, minVisits: 3 }, sentence: `Places I go often, but never with ${e.name}` });
+        if (byName("how-connected")) out.push({ key: `hc-${e.id}`, query: "how-connected", params: { personA: e.name, personB: isMe ? other : me }, sentence: `How is ${isMe ? "me" : e.name} connected to ${isMe ? other : "me"}?` });
       }
       if (e.kind === "Event" && byName("what-happened-before")) {
         const word = text.trim().split(/\s+/)[0];
-        out.push({ key: `wb-${e.id}`, query: "what-happened-before", params: { anchor: word, what: "dinner restaurant food meal", direction: "before", withinHours: 36 }, sentence: `What did we eat before the ${word}?`, icon: "⏪" });
-        out.push({ key: `wa-${e.id}`, query: "what-happened-before", params: { anchor: word, what: "", direction: "after", withinHours: 24 }, sentence: `What did we do after the ${word}?`, icon: "⏩" });
+        out.push({ key: `wb-${e.id}`, query: "what-happened-before", params: { anchor: word, what: "dinner restaurant food meal", direction: "before", withinHours: 36 }, sentence: `What did we eat before the ${word}?` });
+        out.push({ key: `wa-${e.id}`, query: "what-happened-before", params: { anchor: word, what: "", direction: "after", withinHours: 24 }, sentence: `What did we do after the ${word}?` });
       }
     }
     return out.slice(0, 4);
@@ -214,7 +215,7 @@ export function SearchView({ library, openPhoto, query }: ViewProps & { query: U
     <>
       <header className="main-header search-header">
         <div className="search-box">
-          <span className="search-ico">⌕</span>
+          <span className="search-ico"><Search size={19} strokeWidth={STROKE} /></span>
           <input
             ref={inputRef}
             placeholder="Search photos, people, places… or ask a question"
@@ -228,7 +229,7 @@ export function SearchView({ library, openPhoto, query }: ViewProps & { query: U
           />
           {text ? (
             <button className="clear" onClick={() => (setText(""), setAnswer(null), inputRef.current?.focus())} aria-label="Clear">
-              ✕
+              <X size={12} strokeWidth={2.25} />
             </button>
           ) : null}
         </div>
@@ -236,12 +237,12 @@ export function SearchView({ library, openPhoto, query }: ViewProps & { query: U
       <div className="content" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
         {isQ && !answer && !thinking ? (
           <button className="ask-row fade-in" onClick={() => runAsk(text.trim())}>
-            <span className="sparkle">✦</span>
+            <span className="sparkle"><Sparkles size={17} strokeWidth={STROKE} /></span>
             <span>
               Answer “<b>{text.trim()}</b>”
             </span>
             <span className="spacer" />
-            <span className="faint small">↵</span>
+            <span className="faint small"><CornerDownLeft size={14} strokeWidth={STROKE} /></span>
           </button>
         ) : null}
 
@@ -287,7 +288,7 @@ export function SearchView({ library, openPhoto, query }: ViewProps & { query: U
                       ) : e.thumb ? (
                         <img className="ethumb" src={media(e.thumb)} alt="" />
                       ) : (
-                        <span className="ethumb ico">{e.kind === "Category" ? "#" : "⌖"}</span>
+                        <span className="ethumb ico">{e.kind === "Category" ? <Ico icon={CATEGORY_ICONS[e.name] ?? Hash} size={14} /> : <MapPin size={14} strokeWidth={STROKE} />}</span>
                       )}
                       <span className="ename">
                         <b>{e.name}</b>
@@ -302,7 +303,7 @@ export function SearchView({ library, openPhoto, query }: ViewProps & { query: U
               <div className="suggest-row">
                 {related.map((s) => (
                   <button key={s.key} className="suggest" onClick={() => runSuggestion(s)}>
-                    <span>{s.icon}</span> {s.sentence}
+                    <Ico icon={QUESTION_ICONS[s.query]} size={15} /> {s.sentence}
                   </button>
                 ))}
               </div>
@@ -329,7 +330,7 @@ export function SearchView({ library, openPhoto, query }: ViewProps & { query: U
               <div className="q-cards">
                 {suggestions.map((s) => (
                   <button key={s.key} className="q-card" onClick={() => runSuggestion(s)}>
-                    <span className="q-ico">{s.icon}</span>
+                    <span className="q-ico"><Ico icon={QUESTION_ICONS[s.query]} size={20} /></span>
                     <span>{s.sentence}</span>
                     {s.params.photoId ? <PhotoThumb id={String(s.params.photoId)} /> : null}
                   </button>

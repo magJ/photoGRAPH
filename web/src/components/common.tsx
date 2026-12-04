@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { ChevronLeft, Minus, Plus } from "lucide-react";
 import { fmtDate, media, type PhotoLite } from "../api";
 
 const KW =
@@ -91,5 +92,30 @@ export function Loading({ label = "Loading" }: { label?: string }) {
     <div className="muted" style={{ padding: 30 }}>
       <span className="spinner" /> {label}…
     </div>
+  );
+}
+
+/** Tile-size slider with − / + steppers (Apple Photos style). */
+export function ZoomSlider({ value, onChange, min = 90, max = 260 }: { value: number; onChange: (v: number) => void; min?: number; max?: number }) {
+  const step = (d: number) => onChange(Math.max(min, Math.min(max, value + d)));
+  return (
+    <div className="zoom">
+      <button className="zoom-btn" onClick={() => step(-30)} aria-label="Smaller thumbnails" disabled={value <= min}>
+        <Minus size={14} strokeWidth={2} />
+      </button>
+      <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-label="Thumbnail size" />
+      <button className="zoom-btn" onClick={() => step(30)} aria-label="Larger thumbnails" disabled={value >= max}>
+        <Plus size={14} strokeWidth={2} />
+      </button>
+    </div>
+  );
+}
+
+/** "‹ Collections"-style back link with an icon. */
+export function BackLink({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button className="link back" onClick={onClick}>
+      <ChevronLeft size={16} strokeWidth={2} /> {label}
+    </button>
   );
 }
