@@ -8,7 +8,9 @@ photoGRAPH turns a folder of photos into a graph of photos, people, faces, devic
 
 That is one Cypher query: a vector search whose candidate set is computed by a four-hop traversal (person → photos of them or the phone they own → events → whole trips → every photo on those trips, minus the ones they're in).
 
-![photoGRAPH](docs/img/questions.png)
+![Present but not pictured: the evidence graph, photos drawn as thumbnails and people as faces](docs/img/questions.png)
+
+![The photo viewer: faces, place hierarchy, the events before and after, and "who took this?"](docs/img/viewer.png)
 
 Built for the **Relate by Neo4j Hackathon 2026**.
 
