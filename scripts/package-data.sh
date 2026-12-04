@@ -9,7 +9,7 @@ VER=${1:-v1}
 OUT=dist-data
 mkdir -p "$OUT"
 [ -d data/photograph ] || { echo "data/photograph missing: run npm run build-graph first"; exit 1; }
-tar -czf "$OUT/photograph-app-$VER.tar.gz" data/photograph data/derived/thumbs data/derived/previews
+tar -czf "$OUT/photograph-app-$VER.tar.gz" --exclude ".relate.lock" --exclude ".relate.writer" --exclude "*.auth-token" data/photograph data/derived/thumbs data/derived/previews
 tar -czf "$OUT/photograph-rebuild-$VER.tar.gz" data/ingest data/seeds data/geo/cities1000.txt data/geo/admin1CodesASCII.txt data/geo/countryInfo.txt data/cache
 ( cd "$OUT" && shasum -a 256 *.tar.gz > SHA256SUMS )
 ls -lh "$OUT"

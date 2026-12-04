@@ -1,5 +1,11 @@
 # data and secrets — never commit
-data/
+# data is downloaded (scripts/setup.sh), except the Relate store itself (24 MB, no pixels)
+data/*
+!data/photograph/
+data/photograph/**/.relate.lock
+data/photograph/**/.relate.writer
+data/photograph/.relate.lock
+data/photograph/.relate.writer
 .env
 .env.*
 misc.md

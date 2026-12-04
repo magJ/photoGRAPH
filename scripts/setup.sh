@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-shot setup for a fresh clone: install deps, download the data pack, build the UI.
 #   PHOTOGRAPH_DATA_URL  base URL of the release assets (default: the GitHub release below)
-#   --rebuild            also download the rebuild pack and rebuild the store from cached model outputs
+#   --rebuild            rebuild the store from the cached ingest records and model outputs (no API calls)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BASE=${PHOTOGRAPH_DATA_URL:-https://github.com/OWNER/photoGRAPH/releases/download/data-v1}
@@ -22,8 +22,9 @@ fetch() {
 }
 
 fetch "photograph-app-$VER.tar.gz"
+# ingest records + model-call cache: needed for offline Ask examples/search and for --rebuild
+fetch "photograph-rebuild-$VER.tar.gz"
 if [[ "${1:-}" == "--rebuild" ]]; then
-  fetch "photograph-rebuild-$VER.tar.gz"
   echo "› rebuilding the Relate store from cached ingest records (no API calls)"
   npm run build-graph
 fi
