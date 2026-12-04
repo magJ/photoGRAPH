@@ -2,9 +2,8 @@
 # data is downloaded (scripts/setup.sh), except the Relate store itself (24 MB, no pixels)
 data/*
 !data/photograph/
-data/photograph/**/.relate.lock
+# .relate.lock files are static format markers the store needs; .relate.writer marks a live writer
 data/photograph/**/.relate.writer
-data/photograph/.relate.lock
 data/photograph/.relate.writer
 .env
 .env.*
