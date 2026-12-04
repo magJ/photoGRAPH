@@ -4,7 +4,7 @@
 #   --rebuild            rebuild the store from the cached ingest records and model outputs (no API calls)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-BASE=${PHOTOGRAPH_DATA_URL:-https://github.com/OWNER/photoGRAPH/releases/download/data-v1}
+BASE=${PHOTOGRAPH_DATA_URL:-https://github.com/magJ/photoGRAPH/releases/download/data-v1}
 VER=${PHOTOGRAPH_DATA_VERSION:-v1}
 
 echo "› installing dependencies"
@@ -17,9 +17,14 @@ fetch() {
     echo "› downloading $name"
     curl -fL --progress-bar -o "dist-data/$name" "$BASE/$name"
   fi
+  echo "› verifying $name"
+  ( cd dist-data && grep " $name\$" SHA256SUMS | shasum -a 256 -c - ) || { echo "checksum mismatch for $name: delete dist-data/$name and re-run"; exit 1; }
   echo "› extracting $name"
   tar -xzf "dist-data/$name"
 }
+
+mkdir -p dist-data
+curl -fsSL -o dist-data/SHA256SUMS "$BASE/SHA256SUMS"
 
 fetch "photograph-app-$VER.tar.gz"
 # ingest records + model-call cache: needed for offline Ask examples/search and for --rebuild

@@ -119,7 +119,7 @@ Requirements: Node 20+ (tested on 22), macOS or Linux (the Relate npm package sh
 
 ```bash
 git clone <this repo> && cd photoGRAPH
-npm run setup            # npm ci, download the data packs (~670 MB: thumbnails, previews, model cache), build the UI
+npm run setup            # npm ci, download + verify the data packs from the GitHub release (~720 MB), build the UI
 npm start                # http://localhost:8787
 ```
 
@@ -196,7 +196,7 @@ Any folder of JPEG/PNG/HEIC/WebP works; EXIF supplies time, GPS and camera. With
 
 | Path | What | In git? |
 |---|---|---|
-| `data/photograph/` | **the Relate store** (directory store: `manifest.json`, `wal/`, Parquet shards; 24 MB, no pixels) | **yes**: inspect it right after cloning with `relate -d data/photograph --read-only "MATCH (p:Person) RETURN p.name, p.relation"` |
+| `data/photograph/` | **the Relate store** (directory store: `manifest.json`, `wal/`, Parquet shards; ~43 MB) | no, in the data pack |
 | `data/derived/thumbs`, `data/derived/previews` | 320px / 1600px WebP renditions served by the app | no, in the data pack |
 | `data/ingest/<library>/<photo>.json` | per-photo ingest record: EXIF, vision output, image embedding, faces | no, in the rebuild pack |
 | `data/cache/openrouter/` | every model call, keyed by request hash (so rebuilds cost nothing) | no, in the rebuild pack |
