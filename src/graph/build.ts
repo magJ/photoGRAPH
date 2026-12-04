@@ -26,7 +26,7 @@ import {
 import { Geocoder, haversine, osmReverse, type OsmPlace } from "./geo.js";
 import { hasCjk, nameEvents, translateNames, type NamingInput } from "./naming.js";
 import { assignPeople, type FaceRef, type Seeds } from "./people.js";
-import { openStore, type RelateConnection } from "./relate.js";
+import { openStore, type RelateConnection, type RelateDatabase } from "./relate.js";
 
 export const DEFAULT_STORE = join("data", "photograph.rl");
 
@@ -131,7 +131,11 @@ function isoLocal(epoch: number): string {
   return new Date(epoch * 1000).toISOString().slice(0, 19);
 }
 
-export async function buildStore(opts: BuildOptions = {}): Promise<{ store: string; counts: Record<string, number> }> {
+/**
+ * Returns the still-open writable handle: the Node client has no close(), and a
+ * single-file .rl store refuses a second open (even read-only) while a writer holds it.
+ */
+export async function buildStore(opts: BuildOptions = {}): Promise<{ store: string; counts: Record<string, number>; db: RelateDatabase }> {
   const root = dataRoot();
   const log = opts.log ?? ((m: string) => console.log(m));
   const store = opts.store ?? process.env.PHOTOGRAPH_STORE ?? DEFAULT_STORE;
@@ -564,5 +568,5 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
   for (const row of conn.query("MATCH ()-[r]->() RETURN type(r) AS t, count(*) AS n ORDER BY t").rows as any[]) counts[`:${row.t}`] = Number(row.n);
   log(`store written: ${store}`);
   log(JSON.stringify(counts));
-  return { store, counts };
+  return { store, counts, db };
 }

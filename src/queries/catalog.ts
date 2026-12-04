@@ -335,7 +335,7 @@ WITH t, photos, events,
 WITH t, photos, events,
      reduce(acc = [], l IN pictured | acc + [n IN l WHERE NOT n IN acc]) AS inFrame,
      reduce(acc = [], l IN shooters | acc + [n IN l WHERE NOT n IN acc]) AS behindCamera
-RETURN t.name AS trip, toString(t.start) AS start, t.days AS days, size(events) AS events, size(photos) AS photoCount,
+RETURN t.id AS id, t.name AS trip, toString(t.start) AS start, t.days AS days, size(events) AS events, size(photos) AS photoCount,
        inFrame, [n IN behindCamera WHERE NOT n IN inFrame] AS onlyBehindCamera,
        [x IN photos | ${PHOTO("x")}][..4] AS photos
 ORDER BY start`,

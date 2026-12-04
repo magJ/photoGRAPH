@@ -89,16 +89,16 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
     const tag = c.req.query("tag") ?? null;
     const rows = q(
       `MATCH (p:Photo {library: $library})
-       WHERE ($before IS NULL OR p.ts < $before)
+       WHERE ($before IS NULL OR coalesce(p.ts, 0) < $before)
          AND ($person IS NULL OR EXISTS { (p)-[:DEPICTS]->(:Person {id: $person}) })
          AND ($place IS NULL OR EXISTS { (p)-[:TAKEN_AT]->(:Place)-[:IN*0..4]->({id: $place}) } OR EXISTS { (p)-[:TAKEN_AT]->(:Place {id: $place}) })
          AND ($event IS NULL OR EXISTS { (p)-[:PART_OF]->(:Event {id: $event}) })
          AND ($trip IS NULL OR EXISTS { (p)-[:PART_OF]->(:Event)-[:PART_OF]->(:Trip {id: $trip}) })
          AND ($tag IS NULL OR EXISTS { (p)-[:TAGGED]->(:Tag {id: $tag}) })
-       RETURN p.id AS id, p.thumb AS thumb, p.width AS width, p.height AS height, p.takenAt AS takenAt, p.ts AS ts,
+       RETURN p.id AS id, p.thumb AS thumb, p.width AS width, p.height AS height, p.takenAt AS takenAt, coalesce(p.ts, 0) AS ts,
               p.caption AS caption, [(p)-[:TAKEN_AT]->(pl:Place) | pl.name][0] AS place,
               [(p)-[:PART_OF]->(e:Event) | e.name][0] AS event
-       ORDER BY p.ts DESC LIMIT $limit`,
+       ORDER BY coalesce(p.ts, 0) DESC, p.id LIMIT $limit`,
       { library, limit, before, person, place, event, trip, tag },
     );
     return c.json(rows);
@@ -295,6 +295,21 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
       await sharp(src).extract({ left, top, width: side, height: side }).resize(160, 160).webp({ quality: 80 }).toFile(out);
     }
     return fileResponse(out);
+  });
+
+  // a person's avatar: their best face crop, else an initial
+  app.get("/media/person/:id", (c) => {
+    const id = c.req.param("id");
+    const row = q(
+      `MATCH (p:Person {id: $id}) OPTIONAL MATCH (p)<-[o:OF]-(f:Face)
+       WITH p, f, o ORDER BY o.source = 'label' DESC, o.similarity DESC, f.w * f.h DESC
+       RETURN p.name AS name, collect(f.id)[0] AS face`,
+      { id },
+    )[0];
+    if (row?.face) return c.redirect(`/media/face/${encodeURIComponent(String(row.face))}`, 302);
+    const initial = String(row?.name ?? "?").trim().charAt(0).toUpperCase();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" fill="#0a84ff"/><text x="80" y="104" font-family="-apple-system,Helvetica,Arial" font-size="72" font-weight="600" text-anchor="middle" fill="#fff">${initial.replace(/[<&>]/g, "")}</text></svg>`;
+    return new Response(svg, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=3600" } });
   });
 
   app.get("/media/*", (c) => {
