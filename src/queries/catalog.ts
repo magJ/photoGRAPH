@@ -27,6 +27,8 @@ export interface NamedQuery {
   features: string[];
   params: ParamSpec[];
   cypher: string;
+  /** used when a vector-text param can't be embedded (no API key, not cached) */
+  offlineCypher?: string;
 }
 
 /** A photo as the UI wants it. Use as `photoMap(p)` inside Cypher via string templating. */
@@ -200,36 +202,46 @@ ORDER BY photos DESC`,
     title: "Traditions",
     question: "Which places do we return to at the same time of year, year after year, and with whom?",
     description:
-      "Pairs of events in the same city in different years whose dates fall within a window of each other's day-of-year, " +
-      "grouped into recurring traditions, with the people who showed up each time.",
-    features: ["temporal accessors (date.ordinalDay, date.year)", "[:IN*1..2] containment hierarchy", "collect + list functions"],
+      "Pairs of events at the same place (or in the same city away from home) in different years whose dates fall within " +
+      "a window of each other's day-of-year, grouped into recurring traditions, with the people who showed up.",
+    features: ["CALL subquery with UNION (place level + city level)", "temporal accessors (date.ordinalDay, date.year)", "[:IN*1..2] containment hierarchy", "list reduce"],
     params: [
       { name: "windowDays", type: "number", label: "± days", default: 21 },
       { name: "minYears", type: "number", label: "Min years", default: 2 },
     ],
     cypher: `
-MATCH (e:Event {library: $library})-[:AT]->(:Place)-[:IN*1..2]->(c:City)
-WITH c, e
-WITH c, collect(e) AS evs
+MATCH (lib:Library {id: $library})
+OPTIONAL MATCH (lib)-[:HOME]->(home:City)
+CALL (home) {
+  // the same spot (a restaurant, a relative's home) ...
+  MATCH (e:Event {library: $library})-[:AT]->(pl:Place)
+  RETURN pl.name AS spot, 'place' AS level, e
+  UNION
+  // ... or the same city away from home
+  MATCH (e:Event {library: $library})-[:AT]->(:Place)-[:IN*1..2]->(c:City)
+  WHERE home IS NULL OR c <> home
+  RETURN c.name AS spot, 'city' AS level, e
+}
+WITH spot, level, collect(e) AS evs
 UNWIND evs AS a
 UNWIND evs AS b
-WITH c, a, b
+WITH spot, level, a, b
 WHERE a.date.year < b.date.year
   AND abs(a.date.ordinalDay - b.date.ordinalDay) <= $windowDays
-WITH c, a.date.month AS month, collect(DISTINCT a) + collect(DISTINCT b) AS hits
+WITH spot, level, collect(DISTINCT a) + collect(DISTINCT b) AS hits
 UNWIND hits AS h
-WITH c, month, collect(DISTINCT h) AS events
-WITH c, month, events, [e IN events | e.date.year] AS years
-WITH c, month, events, reduce(acc = [], y IN years | CASE WHEN y IN acc THEN acc ELSE acc + y END) AS distinctYears
-WHERE size(distinctYears) >= $minYears
+WITH spot, level, collect(DISTINCT h) AS events
+WITH spot, level, events, reduce(acc = [], e IN events | CASE WHEN e.date.year IN acc THEN acc ELSE acc + e.date.year END) AS years
+WHERE size(years) >= $minYears
 UNWIND events AS e
 OPTIONAL MATCH (e)<-[:PART_OF]-(:Photo)-[:DEPICTS]->(who:Person)
-WITH c, month, distinctYears, e, collect(DISTINCT who.name) AS people,
+WITH spot, level, years, e, collect(DISTINCT who.name) AS people,
      [(e)<-[:PART_OF]-(p:Photo) | ${PHOTO("p")}][..2] AS photos
 ORDER BY e.start
-RETURN c.name AS city, month, distinctYears AS years,
-       collect({event: e.name, date: toString(e.date), people: people, photos: photos}) AS occurrences
-ORDER BY size(years) DESC, city`,
+WITH spot, level, years, collect({event: e.name, date: toString(e.date), people: people, photos: photos}) AS occurrences
+RETURN spot, level, years, size(occurrences) AS times,
+       reduce(acc = [], o IN occurrences | acc + [n IN o.people WHERE NOT n IN acc]) AS people, occurrences
+ORDER BY size(years) DESC, times DESC`,
   },
   {
     name: "near-here-with-them",
@@ -294,6 +306,14 @@ SEARCH p IN (
   ) USING WRRF WITH CONSTANT 60
   LIMIT $limit
 ) SCORE AS score
+WHERE p.library = $library
+RETURN ${PHOTO("p")} AS photo, score
+ORDER BY score DESC`,
+    offlineCypher: `
+// offline fallback: no embedding available for the text, so full-text only
+MATCH (p:Photo)
+SEARCH p IN (FULLTEXT INDEX photo_text FOR $text LIMIT $limit)
+SCORE AS score
 WHERE p.library = $library
 RETURN ${PHOTO("p")} AS photo, score
 ORDER BY score DESC`,

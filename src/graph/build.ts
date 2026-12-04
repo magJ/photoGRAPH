@@ -28,7 +28,8 @@ import { hasCjk, nameEvents, translateNames, type NamingInput } from "./naming.j
 import { assignPeople, type FaceRef, type Seeds } from "./people.js";
 import { openStore, type RelateConnection, type RelateDatabase } from "./relate.js";
 
-export const DEFAULT_STORE = join("data", "photograph.rl");
+/** Directory store (WAL + Parquet checkpoints): lets `relate --read-only=live` follow the running app. */
+export const DEFAULT_STORE = join("data", "photograph");
 
 export interface BuildOptions {
   store?: string;
@@ -143,7 +144,12 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
   const geocoder = new Geocoder(join(root, "geo"));
   const osmCache = join(root, "cache", "osm-reverse-v2.json");
 
-  if (existsSync(store)) rmSync(store, { recursive: true, force: true });
+  if (existsSync(store)) {
+    // only ever delete something that is clearly a Relate store
+    const isDirStore = existsSync(join(store, "manifest.json")) || existsSync(join(store, ".relate"));
+    if (!store.endsWith(".rl") && !isDirStore) throw new Error(`refusing to replace ${store}: not a Relate store`);
+    rmSync(store, { recursive: true, force: true });
+  }
   if (existsSync(`${store}.wal`)) rmSync(`${store}.wal`, { force: true });
   const db = openStore(store);
   const conn = db.connect();

@@ -14,6 +14,7 @@ import { openStore, plain, rowsOf, type RelateConnection, type RelateDatabase } 
 import { QUERIES } from "../queries/catalog.js";
 import { graphOf, runNamedQuery, suggestDefaults } from "../queries/run.js";
 import { ask } from "../llm/ask.js";
+import { hasApiKey } from "../llm/openrouter.js";
 
 export interface AppOptions {
   store: string;
@@ -75,7 +76,7 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
     const labels = q("MATCH (n) UNWIND labels(n) AS label RETURN label, count(*) AS n ORDER BY n DESC");
     const rels = q("MATCH ()-[r]->() RETURN type(r) AS type, count(*) AS n ORDER BY n DESC");
     const indexes = q("SHOW INDEXES YIELD name, type, labelsOrTypes, properties WHERE type <> 'LOOKUP' RETURN name, type, labelsOrTypes, properties");
-    return c.json({ labels, rels, indexes, store: opts.store, readOnly: !!opts.readOnly });
+    return c.json({ labels, rels, indexes, store: opts.store, readOnly: !!opts.readOnly, llm: hasApiKey() });
   });
 
   app.get("/api/photos", (c) => {

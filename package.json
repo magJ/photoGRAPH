@@ -19,7 +19,13 @@
     "server": "tsx src/server/index.ts",
     "dev": "concurrently -n api,web \"npm:server\" \"npm -w web run dev\"",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "start": "tsx src/server/index.ts",
+    "setup": "bash scripts/setup.sh",
+    "eval": "tsx eval/run.ts",
+    "faces": "tsx scripts/faces.ts",
+    "build-web": "npm -w web run build",
+    "screenshots": "tsx scripts/screenshot.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

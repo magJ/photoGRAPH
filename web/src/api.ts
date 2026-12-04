@@ -49,6 +49,7 @@ export interface NamedQuery {
 
 export interface QueryResult {
   name?: string;
+  offline?: boolean;
   cypher: string;
   params?: Record<string, unknown>;
   columns: string[];

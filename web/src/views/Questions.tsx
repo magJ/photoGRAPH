@@ -122,6 +122,11 @@ function QueryRunner({ q, library, people, openPhoto, initial }: { q: NamedQuery
       </div>
       {err ? <div className="error">{err}</div> : null}
       {running && !result ? <Loading label="Querying Relate" /> : null}
+      {result?.offline ? (
+        <div className="chip" style={{ alignSelf: "flex-start" }}>
+          Offline mode: no OpenRouter key, so the text wasn't embedded. This is full-text search only.
+        </div>
+      ) : null}
       {result ? <ResultView result={result} onOpenPhoto={openPhoto} features={q.features} /> : null}
       {picking ? (
         <PhotoPicker

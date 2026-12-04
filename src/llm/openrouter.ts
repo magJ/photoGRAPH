@@ -27,6 +27,18 @@ export interface ChatUsage {
 
 export class BudgetExceededError extends Error {}
 
+/** No API key and no cached answer: callers fall back to offline behaviour. */
+export class OfflineError extends Error {
+  constructor() {
+    super("No OPENROUTER_API_KEY set and this request is not in the local cache (data/cache/openrouter). Set the key in .env to enable it.");
+  }
+}
+
+export function hasApiKey(): boolean {
+  loadEnv();
+  return !!process.env.OPENROUTER_API_KEY;
+}
+
 function cacheDir(): string {
   return process.env.PHOTOGRAPH_CACHE_DIR ?? join(process.cwd(), "data", "cache", "openrouter");
 }
@@ -64,13 +76,12 @@ async function cachedPost<T>(path: string, body: unknown, opts: CallOptions = {}
   if (!opts.refresh && existsSync(file)) {
     return { data: JSON.parse(readFileSync(file, "utf8")) as T, cached: true };
   }
+  if (!hasApiKey()) throw new OfflineError();
   const spent = spentSoFar();
   if (spent >= budget()) {
     throw new BudgetExceededError(`OpenRouter budget reached: $${spent.toFixed(4)} >= $${budget()}`);
   }
-  loadEnv();
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) throw new Error("OPENROUTER_API_KEY is not set (put it in .env)");
+  const apiKey = process.env.OPENROUTER_API_KEY!;
 
   let lastErr: unknown;
   for (let attempt = 0; attempt < 4; attempt++) {

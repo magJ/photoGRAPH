@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# One-shot setup for a fresh clone: install deps, download the data pack, build the UI.
+#   PHOTOGRAPH_DATA_URL  base URL of the release assets (default: the GitHub release below)
+#   --rebuild            also download the rebuild pack and rebuild the store from cached model outputs
+set -euo pipefail
+cd "$(dirname "$0")/.."
+BASE=${PHOTOGRAPH_DATA_URL:-https://github.com/OWNER/photoGRAPH/releases/download/data-v1}
+VER=${PHOTOGRAPH_DATA_VERSION:-v1}
+
+echo "› installing dependencies"
+npm ci
+
+fetch() {
+  local name=$1
+  if [ ! -f "dist-data/$name" ]; then
+    mkdir -p dist-data
+    echo "› downloading $name"
+    curl -fL --progress-bar -o "dist-data/$name" "$BASE/$name"
+  fi
+  echo "› extracting $name"
+  tar -xzf "dist-data/$name"
+}
+
+fetch "photograph-app-$VER.tar.gz"
+if [[ "${1:-}" == "--rebuild" ]]; then
+  fetch "photograph-rebuild-$VER.tar.gz"
+  echo "› rebuilding the Relate store from cached ingest records (no API calls)"
+  npm run build-graph
+fi
+
+echo "› building the web UI"
+npm -w web run build
+echo
+echo "Done. Start it with:  npm start     then open http://localhost:8787"

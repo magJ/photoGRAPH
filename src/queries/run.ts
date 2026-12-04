@@ -1,6 +1,7 @@
 import { embedText } from "../ingest/pipeline.js";
 import { plain, rowsOf, type RelateConnection } from "../graph/relate.js";
 import { getQuery, type NamedQuery } from "./catalog.js";
+import { OfflineError } from "../llm/openrouter.js";
 
 export interface GraphNode {
   id: string;
@@ -17,6 +18,8 @@ export interface GraphRel {
 
 export interface QueryRun {
   name: string;
+  /** true when the vector part was skipped (no API key) */
+  offline?: boolean;
   cypher: string;
   params: Record<string, unknown>;
   columns: string[];
@@ -95,20 +98,30 @@ export async function runNamedQuery(
   const q = getQuery(name);
   if (!q) throw new Error(`unknown query: ${name}`);
   const params: Record<string, unknown> = { ...suggestDefaults(conn, library, q), ...given, library };
+  let cypher = q.cypher;
+  let offline = false;
   for (const p of q.params) {
     if (p.type === "vector-text" && p.vectorParam && params[p.vectorParam] === undefined) {
-      params[p.vectorParam] = await embedText(String(params[p.name] ?? ""));
+      try {
+        params[p.vectorParam] = await embedText(String(params[p.name] ?? ""));
+      } catch (e) {
+        if (!(e instanceof OfflineError) || !q.offlineCypher) throw e;
+        cypher = q.offlineCypher;
+        offline = true;
+      }
     }
   }
   const bound = coerce(q, params);
   const t0 = performance.now();
-  const result = conn.query(q.cypher, bound);
+  const result = conn.query(cypher, bound);
   const elapsedMs = result.consume?.().elapsedMs ?? performance.now() - t0;
   const shown = { ...bound };
-  for (const p of q.params) if (p.vectorParam) shown[p.vectorParam] = `[${(bound[p.vectorParam] as number[]).length}-d embedding of "${bound[p.name]}"]`;
+  for (const p of q.params)
+    if (p.vectorParam && Array.isArray(bound[p.vectorParam])) shown[p.vectorParam] = `[${(bound[p.vectorParam] as number[]).length}-d embedding of "${bound[p.name]}"]`;
   return {
     name,
-    cypher: q.cypher.trim(),
+    offline,
+    cypher: cypher.trim(),
     params: shown,
     columns: result.columns,
     rows: rowsOf(result),
