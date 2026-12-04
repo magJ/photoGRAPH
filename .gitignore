@@ -1,0 +1,17 @@
+# data and secrets — never commit
+data/
+.env
+.env.*
+misc.md
+# build / deps
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+# editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# downloaded model weights (scripts/download-models.sh)
+models/

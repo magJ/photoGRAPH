@@ -1,0 +1,39 @@
+{
+  "name": "photograph",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local-first photo library explorer built on Relate, the embedded graph database from Neo4j.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "ingest": "tsx src/cli.ts ingest",
+    "build-graph": "tsx src/cli.ts build",
+    "query": "tsx src/cli.ts query",
+    "ask": "tsx src/cli.ts ask",
+    "server": "tsx src/server/index.ts",
+    "dev": "concurrently -n api,web \"npm:server\" \"npm -w web run dev\"",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@relate/relate": "^1.5.0",
+    "exifr": "^7.1.3",
+    "hono": "^4.13.23",
+    "onnxruntime-node": "^1.31.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
