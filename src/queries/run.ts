@@ -29,7 +29,7 @@ export interface QueryRun {
 }
 
 /** Sensible defaults for person/photo params so every query runs out of the box. */
-export function suggestDefaults(conn: RelateConnection, library: string, q: NamedQuery): Record<string, unknown> {
+export function suggestDefaults(conn: RelateConnection, library: string, q: NamedQuery, given: Record<string, unknown> = {}): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   const people = rowsOf(
     conn.query(
@@ -54,6 +54,28 @@ export function suggestDefaults(conn: RelateConnection, library: string, q: Name
       ),
     )[0];
     for (const p of q.params) if (p.type === "photo" && out[p.name] === undefined) out[p.name] = row?.id ?? null;
+  }
+  Object.assign(out, Object.fromEntries(Object.entries(given).filter(([, v]) => v !== undefined && v !== null && v !== "")));
+  // per-question defaults that show each one at its best
+  if (q.name === "present-not-pictured" && out.person && !given.photoId) {
+    // a scenic photo (no people) from a trip this person was on
+    const scenic = rowsOf(
+      conn.query(
+        `MATCH (x:Person {library: $library, name: $person})<-[:DEPICTS]-(:Photo)-[:PART_OF]->(:Event)-[:PART_OF]->(t:Trip)
+         MATCH (t)<-[:PART_OF]-(:Event)<-[:PART_OF]-(ph:Photo)
+         WHERE coalesce(ph.peopleCount, 0) = 0 AND NOT (ph)-[:DEPICTS]->()
+           AND EXISTS { (ph)-[:IN_CATEGORY]->(c:Category) WHERE c.id IN ['Nature', 'Sunsets & Sky', 'Beach & Water', 'Buildings', 'City & Streets'] }
+         WITH ph, count(*) AS n ORDER BY n DESC, ph.ts LIMIT 1 RETURN ph.id AS id`,
+        { library, person: out.person },
+      ),
+    )[0];
+    if (scenic?.id) out.photoId = scenic.id;
+  }
+  if (q.name === "near-here-with-them") {
+    const home = rowsOf(conn.query("MATCH (l:Library {id: $library}) RETURN l.homeLat AS lat, l.homeLon AS lon", { library }))[0];
+    if (home?.lat != null) Object.assign(out, { lat: Math.round(Number(home.lat) * 1e4) / 1e4, lon: Math.round(Number(home.lon) * 1e4) / 1e4, radiusKm: 15 });
+    const last = rowsOf(conn.query("MATCH (p:Photo {library: $library}) RETURN max(p.year) AS y", { library }))[0];
+    if (last?.y) out.notSinceYear = Number(last.y);
   }
   return out;
 }
@@ -97,7 +119,7 @@ export async function runNamedQuery(
 ): Promise<QueryRun> {
   const q = getQuery(name);
   if (!q) throw new Error(`unknown query: ${name}`);
-  const params: Record<string, unknown> = { ...suggestDefaults(conn, library, q), ...given, library };
+  const params: Record<string, unknown> = { ...suggestDefaults(conn, library, q, given), ...given, library };
   let cypher = q.cypher;
   let offline = false;
   for (const p of q.params) {

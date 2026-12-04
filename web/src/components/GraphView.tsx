@@ -104,26 +104,77 @@ export function GraphView({ data, sequences, animate = true, tall, onOpenPhoto, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function layoutStep(iterations = 2) {
+  // ---- continuous animation: one gentle layout step and attribute easing per frame ----
+  const anim = useRef<{ raf: number; until: number; grow: Map<string, { t0: number; size: number }>; fade: Map<string, number> }>({
+    raf: 0,
+    until: 0,
+    grow: new Map(),
+    fade: new Map(),
+  });
+
+  function layoutStep(iterations = 1) {
     const g = graphRef.current!;
     if (g.order < 2) return;
     forceAtlas2.assign(g, {
       iterations,
-      settings: { gravity: 0.6, scalingRatio: 14, slowDown: 6, barnesHutOptimize: g.order > 300, adjustSizes: true, strongGravityMode: false },
+      settings: { gravity: 0.8, scalingRatio: 12, slowDown: 14, barnesHutOptimize: g.order > 300, adjustSizes: true, strongGravityMode: false },
     });
   }
 
-  function addNode(n: GraphNode, near?: string) {
+  const easeOutBack = (t: number) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
+
+  /** keep the frame loop alive for at least `ms` more */
+  function animateFor(ms: number) {
+    const a = anim.current;
+    a.until = Math.max(a.until, performance.now() + ms);
+    if (a.raf) return;
+    const frame = () => {
+      const g = graphRef.current;
+      const now = performance.now();
+      if (!g) return;
+      layoutStep(1);
+      for (const [id, { t0, size }] of a.grow) {
+        if (!g.hasNode(id)) {
+          a.grow.delete(id);
+          continue;
+        }
+        const t = Math.min(1, (now - t0) / 420);
+        g.setNodeAttribute(id, "size", Math.max(0.5, size * easeOutBack(t)));
+        if (t >= 1) a.grow.delete(id);
+      }
+      for (const [id, t0] of a.fade) {
+        if (!g.hasEdge(id)) {
+          a.fade.delete(id);
+          continue;
+        }
+        const t = Math.min(1, Math.max(0, (now - t0 - 500) / 900));
+        // highlight blue -> resting grey-blue
+        const alpha = 1 - 0.55 * t;
+        g.mergeEdgeAttributes(id, { size: 3 - 1.4 * t, color: `rgba(10,132,255,${alpha.toFixed(3)})` });
+        if (t >= 1) a.fade.delete(id);
+      }
+      if (now < a.until || a.grow.size || a.fade.size) a.raf = requestAnimationFrame(frame);
+      else a.raf = 0;
+    };
+    a.raf = requestAnimationFrame(frame);
+  }
+
+  useEffect(() => () => cancelAnimationFrame(anim.current.raf), []);
+
+  function addNode(n: GraphNode, near?: string, grow = true) {
     const g = graphRef.current!;
     if (g.hasNode(n.id)) return false;
     let x = Math.random() * 10 - 5, y = Math.random() * 10 - 5;
     if (near && g.hasNode(near)) {
+      // start right next to the node we came from, then let the layout carry it out
       const a = g.getNodeAttributes(near);
       const ang = Math.random() * Math.PI * 2;
-      x = a.x + Math.cos(ang) * 3;
-      y = a.y + Math.sin(ang) * 3;
+      x = a.x + Math.cos(ang) * 0.6;
+      y = a.y + Math.sin(ang) * 0.6;
     }
-    g.addNode(n.id, { ...nodeAttrs(n), x, y });
+    const attrs = nodeAttrs(n);
+    g.addNode(n.id, { ...attrs, x, y, size: grow ? 0.5 : attrs.size });
+    if (grow) anim.current.grow.set(n.id, { t0: performance.now(), size: attrs.size });
     return true;
   }
 
@@ -136,20 +187,20 @@ export function GraphView({ data, sequences, animate = true, tall, onOpenPhoto, 
       color: highlight ? "#0a84ff" : "rgba(142,142,147,0.55)",
       type: "arrow",
     });
-    if (highlight) {
-      const t = window.setTimeout(() => {
-        if (g.hasEdge(r.id)) g.mergeEdgeAttributes(r.id, { size: 1.6, color: "rgba(10,132,255,0.45)" });
-      }, 900);
-      timers.current.push(t);
-    }
+    if (highlight) anim.current.fade.set(r.id, performance.now());
   }
 
   async function expand(n: GraphNode) {
     const extra = await get<GraphData>("/api/graph/expand", { id: n.id });
-    for (const m of extra.nodes) addNode(m, n.id);
-    for (const r of extra.relationships) addEdge(r, true);
-    for (let i = 0; i < 30; i++) layoutStep(2);
-    sigmaRef.current?.refresh();
+    extra.nodes.forEach((m, k) => {
+      timers.current.push(
+        window.setTimeout(() => {
+          addNode(m, n.id);
+          for (const r of extra.relationships) addEdge(r, true);
+          animateFor(1500);
+        }, k * 40),
+      );
+    });
   }
 
   // (re)build when data changes
@@ -159,6 +210,8 @@ export function GraphView({ data, sequences, animate = true, tall, onOpenPhoto, 
     if (!g || !renderer) return;
     timers.current.forEach(clearTimeout);
     timers.current = [];
+    anim.current.grow.clear();
+    anim.current.fade.clear();
     g.clear();
     setSelected(null);
     const byId = new Map(data.nodes.map((n) => [n.id, n]));
@@ -200,27 +253,33 @@ export function GraphView({ data, sequences, animate = true, tall, onOpenPhoto, 
 
     // edge labels only when they stay readable
     renderer.setSetting("renderEdgeLabels", data.relationships.length <= 45);
-    const reveal = (i: number) => {
-      const step = order[i];
-      if (!step) {
-        setPlaying(false);
-        for (let k = 0; k < 40; k++) layoutStep(2);
-        renderer.refresh();
-        return;
-      }
-      addNode(byId.get(step.id)!, step.near);
-      for (const r of relsByNode.get(step.id) ?? []) addEdge(r, animate);
-      layoutStep(animate ? 3 : 1);
-      if (animate) {
-        const delay = order.length > 120 ? 25 : order.length > 50 ? 60 : 160;
-        timers.current.push(window.setTimeout(() => reveal(i + 1), delay));
-      } else reveal(i + 1);
-    };
-    if (order.length) {
-      setPlaying(animate);
-      reveal(0);
+
+    if (!animate) {
+      // static: place everything, settle the layout off-screen, draw once
+      for (const step of order) addNode(byId.get(step.id)!, step.near, false);
+      for (const r of data.relationships) addEdge(r, false);
+      for (let k = 0; k < 150; k++) layoutStep(1);
+      renderer.getCamera().setState({ x: 0.5, y: 0.5, ratio: 1, angle: 0 });
+      return;
     }
-    renderer.getCamera().animatedReset({ duration: 300 });
+
+    // animated: reveal node by node on a schedule; the frame loop moves everything smoothly in between
+    const delay = order.length > 120 ? 30 : order.length > 50 ? 70 : 180;
+    setPlaying(true);
+    renderer.getCamera().setState({ x: 0.5, y: 0.5, ratio: 1.15, angle: 0 });
+    order.forEach((step, i) => {
+      timers.current.push(
+        window.setTimeout(() => {
+          addNode(byId.get(step.id)!, step.near);
+          for (const r of relsByNode.get(step.id) ?? []) addEdge(r, true);
+          animateFor(2500);
+          if (i === order.length - 1) {
+            setPlaying(false);
+            renderer.getCamera().animate({ x: 0.5, y: 0.5, ratio: 1, angle: 0 }, { duration: 900, easing: "cubicInOut" });
+          }
+        }, i * delay),
+      );
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, sequences, runKey]);
 
@@ -234,7 +293,7 @@ export function GraphView({ data, sequences, animate = true, tall, onOpenPhoto, 
         <button className="btn small" onClick={() => setRunKey((k) => k + 1)} title="Replay the traversal">
           ↻ Replay
         </button>
-        <button className="btn small" onClick={() => sigmaRef.current?.getCamera().animatedReset({ duration: 300 })}>
+        <button className="btn small" onClick={() => sigmaRef.current?.getCamera().animate({ x: 0.5, y: 0.5, ratio: 1, angle: 0 }, { duration: 500, easing: "cubicInOut" })}>
           Fit
         </button>
       </div>

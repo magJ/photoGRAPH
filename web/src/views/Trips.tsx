@@ -74,7 +74,7 @@ export function TripView({ library, openPhoto, id }: ViewProps & { id: string })
             {row?.onlyBehindCamera?.length ? ` · behind the camera: ${row.onlyBehindCamera.join(", ")}` : ""}
           </div>
         </div>
-        <button className="btn" onClick={() => navigate(`/explore?id=${encodeURIComponent(id)}`)}>
+        <button className="btn" onClick={() => navigate(`/demo/explore?id=${encodeURIComponent(id)}`)}>
           Show in graph
         </button>
       </header>

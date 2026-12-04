@@ -260,10 +260,10 @@ export function PhotoViewer({ id, list, library, onClose, onOpen }: { id: string
             </div>
 
             <div className="info-section row">
-              <button className="btn" onClick={() => go(`/explore?id=${encodeURIComponent(id)}`)}>
+              <button className="btn" onClick={() => go(`/demo/explore?id=${encodeURIComponent(id)}`)}>
                 Show in graph
               </button>
-              <button className="btn" onClick={() => go(`/questions/present-not-pictured?photoId=${encodeURIComponent(id)}`)}>
+              <button className="btn" onClick={() => go(`/search?question=present-not-pictured&photoId=${encodeURIComponent(id)}`)}>
                 Like this, with someone…
               </button>
             </div>

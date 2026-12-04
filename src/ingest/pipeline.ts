@@ -34,6 +34,7 @@ export interface PhotoRecord {
   embedModel?: string;
   faces?: FaceDetection[];
   facesModel?: string;
+  pets?: import("./pets.js").PetSighting[];
 }
 
 export interface IngestOptions {

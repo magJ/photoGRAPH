@@ -1,13 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
-import { get, LIBRARY_LABELS } from "./api";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { get } from "./api";
+import { DemoDock } from "./components/DemoDock";
 import { PhotoViewer } from "./components/PhotoViewer";
+import { Tour, tourSteps } from "./components/Tour";
 import { navigate, useRoute } from "./router";
+import examples from "./ask-examples.json";
+import { LibraryView } from "./views/Library";
+import { CollectionsView, PeopleAndPetsView } from "./views/Collections";
+import { SearchView } from "./views/Search";
 import { PhotosView } from "./views/Photos";
-import { PeopleView, PersonView } from "./views/People";
+import { PersonView } from "./views/People";
+import { PetView } from "./views/Pet";
 import { PlacesView } from "./views/Places";
 import { TripsView, TripView } from "./views/Trips";
 import { QuestionsView } from "./views/Questions";
-import { AskView } from "./views/Ask";
 import { ExploreView } from "./views/Explore";
 import { StoreView } from "./views/Store";
 
@@ -28,17 +34,10 @@ export interface ViewProps {
 }
 
 const NAV = [
-  { section: "Library" },
-  { path: "/photos", label: "Photos", ico: "▦" },
-  { path: "/people", label: "People", ico: "◉" },
-  { path: "/places", label: "Places", ico: "⌖" },
-  { path: "/trips", label: "Trips", ico: "✈︎" },
-  { section: "Graph" },
-  { path: "/questions", label: "Questions", ico: "?" },
-  { path: "/ask", label: "Ask", ico: "✦" },
-  { path: "/explore", label: "Explore", ico: "⟡" },
-  { path: "/store", label: "Relate store", ico: "⛁" },
-] as const;
+  { path: "/library", label: "Library", ico: "▦", match: ["library", "photos"] },
+  { path: "/collections", label: "Collections", ico: "◫", match: ["collections", "people", "pets", "places", "trips"] },
+  { path: "/search", label: "Search", ico: "⌕", match: ["search"] },
+];
 
 export function App() {
   const route = useRoute();
@@ -51,6 +50,8 @@ export function App() {
     }
   });
   const [viewer, setViewer] = useState<{ id: string; list: string[] } | null>(null);
+  const [touring, setTouring] = useState(false);
+  const [latestYear, setLatestYear] = useState<number | null>(null);
 
   useEffect(() => {
     get<Library[]>("/api/libraries").then((ls) => {
@@ -66,16 +67,28 @@ export function App() {
     } catch {
       /* private mode */
     }
+    get<{ year: number }[]>("/api/timeline", { library }).then((t) => setLatestYear(t[0]?.year ?? null));
   }, [library]);
 
   const openPhoto = useCallback((id: string, list?: string[]) => setViewer({ id, list: list ?? [id] }), []);
+  useEffect(() => {
+    const close = () => setViewer(null);
+    window.addEventListener("pg:close-photo", close);
+    return () => window.removeEventListener("pg:close-photo", close);
+  }, []);
+
   const props: ViewProps = { library, openPhoto };
   const [first, second] = route.segments;
-
   let view;
   switch (first) {
+    case "collections":
+      view = second === "people" ? <PeopleAndPetsView {...props} /> : <CollectionsView {...props} />;
+      break;
     case "people":
-      view = second ? <PersonView {...props} id={second} /> : <PeopleView {...props} />;
+      view = <PersonView {...props} id={second} />;
+      break;
+    case "pets":
+      view = <PetView {...props} id={second} />;
       break;
     case "places":
       view = <PlacesView {...props} />;
@@ -83,27 +96,31 @@ export function App() {
     case "trips":
       view = second ? <TripView {...props} id={second} /> : <TripsView {...props} />;
       break;
-    case "questions":
-      view = <QuestionsView {...props} name={second} query={route.query} />;
+    case "photos":
+      view = <PhotosView {...props} filters={route.query} />;
       break;
-    case "ask":
-      view = <AskView {...props} />;
+    case "search":
+      view = <SearchView {...props} query={route.query} />;
       break;
-    case "explore":
-      view = <ExploreView {...props} start={route.query.get("id")} />;
-      break;
-    case "store":
-      view = <StoreView {...props} />;
+    case "demo":
+      view =
+        second === "explore" ? (
+          <ExploreView {...props} start={route.query.get("id")} />
+        ) : second === "questions" ? (
+          <QuestionsView {...props} name={route.segments[2]} query={route.query} />
+        ) : (
+          <StoreView {...props} />
+        );
       break;
     default:
-      view = <PhotosView {...props} filters={route.query} />;
+      view = <LibraryView {...props} query={route.query} />;
   }
 
-  const current = libraries.find((l) => l.id === library);
+  const steps = useMemo(() => tourSteps(latestYear, (examples as Record<string, string[]>)[library]?.[0] ?? null), [latestYear, library]);
   return (
     <div className="app">
       <nav className="sidebar">
-        <div className="brand">
+        <div className="brand" onClick={() => navigate("/library")} style={{ cursor: "pointer" }}>
           <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
             <rect width="32" height="32" rx="8" fill="#1d1d1f" />
             <circle cx="10" cy="11" r="4" fill="#ff9f0a" />
@@ -111,44 +128,26 @@ export function App() {
             <circle cx="16" cy="22" r="4.5" fill="#0a84ff" />
             <path d="M10 11 22 10M10 11l6 11M22 10l-6 12" stroke="#f5f5f7" strokeWidth="1.4" opacity=".8" />
           </svg>
-          <div>
-            <div className="brand-name">
-              photo<b>GRAPH</b>
-            </div>
-            <div className="brand-sub">on Relate</div>
+          <div className="brand-name">
+            photo<b>GRAPH</b>
           </div>
         </div>
-        <select className="lib-select" value={library} onChange={(e) => setLibrary(e.target.value)} aria-label="Library">
-          {libraries.map((l) => (
-            <option key={l.id} value={l.id}>
-              {LIBRARY_LABELS[l.id] ?? l.name} · {l.photos}
-            </option>
-          ))}
-        </select>
-        {NAV.map((n, i) =>
-          "section" in n ? (
-            <div key={i} className="section-label">
-              {n.section}
-            </div>
-          ) : (
-            <button key={n.path} className={`nav-item ${route.path.startsWith(n.path) ? "active" : ""}`} onClick={() => navigate(n.path)}>
-              <span className="ico">{n.ico}</span>
-              {n.label}
-            </button>
-          ),
-        )}
-        <div className="spacer" />
-        {current ? (
-          <div className="brand-sub" style={{ padding: "12px 10px 0" }}>
-            {current.photos} photos · {current.people} people · {current.events} events · {current.trips} trips
-            {current.home ? ` · home: ${current.home}` : ""}
-          </div>
-        ) : null}
+        {NAV.map((n) => (
+          <button key={n.path} className={`nav-item ${n.match.includes(first ?? "library") ? "active" : ""}`} onClick={() => navigate(n.path)}>
+            <span className="ico">{n.ico}</span>
+            {n.label}
+          </button>
+        ))}
       </nav>
       <main className="main" key={library}>
         {view}
       </main>
       {viewer ? <PhotoViewer id={viewer.id} list={viewer.list} library={library} onClose={() => setViewer(null)} onOpen={openPhoto} /> : null}
+      {touring ? (
+        <Tour steps={steps} onClose={() => setTouring(false)} />
+      ) : (
+        <DemoDock libraries={libraries} library={library} setLibrary={setLibrary} onTour={() => setTouring(true)} />
+      )}
     </div>
   );
 }

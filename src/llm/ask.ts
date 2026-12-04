@@ -31,7 +31,10 @@ Nodes:
   (:Place {id, library, name, kind, category, address, location: POINT, radius, photoCount})
   (:District {id, name}) (:City {id, name, population, location}) (:Region {id, name}) (:Country {id, name, code})
   (:Device {id, library, name, make, model})
-  (:Tag {id, name, kind ('tag'|'object'|'animal'|'food'|'activity'), photoCount})
+  (:Tag {id, name, kind ('tag'|'object'|'animal'|'food'|'activity'), photoCount, embedding})
+  (:Pet {id, library, name (a description like 'Calico cat with striped tail'), species, description, photoCount})
+  (:Category {id, name}) one of: Food & Drink, Animals, Nature, Beach & Water, Sunsets & Sky, City & Streets, Buildings, Art & Museums, Flowers & Plants, Night, Celebrations, Sports & Play, Travel, Vehicles
+  Photo.mediaTypes: list containing any of 'Selfies', 'Panoramas', 'Screenshots', 'Documents'
 Relationships:
   (:Photo)-[:IN_LIBRARY]->(:Library)   (:Library)-[:OWNED_BY]->(:Person)   (:Library)-[:HOME]->(:City)
   (:Photo)-[:PART_OF]->(:Event)-[:PART_OF]->(:Trip)
@@ -43,6 +46,8 @@ Relationships:
   (:Photo)-[:HAS_FACE]->(:Face)-[:OF {similarity, source}]->(:Person)
   (:Photo)-[:SHOT_WITH]->(:Device)<-[:OWNS {confidence, evidence}]-(:Person)   the device owner was holding the camera
   (:Photo)-[:TAGGED]->(:Tag)
+  (:Photo)-[:DEPICTS]->(:Pet)           an individual pet (same relationship type as people; use the label)
+  (:Photo)-[:IN_CATEGORY]->(:Category)
   (:Person)-[:APPEARS_WITH {photos, events, first, last}]-(:Person)   (stored once per pair; match undirected)
 Indexes:
   VECTOR INDEX photo_embedding ON Photo.embedding WITH [library, year]  (768-d, image embedding; text queries live in the same space)

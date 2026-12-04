@@ -4,7 +4,7 @@ import type { ViewProps } from "../App";
 import { Empty, Loading, PhotoGrid } from "../components/common";
 import { navigate } from "../router";
 
-const FILTER_KEYS = ["person", "place", "event", "trip", "tag"] as const;
+const FILTER_KEYS = ["person", "pet", "place", "event", "trip", "tag", "category", "mediaType"] as const;
 
 export function PhotosView({ library, openPhoto, filters }: ViewProps & { filters: URLSearchParams }) {
   const [photos, setPhotos] = useState<PhotoLite[]>([]);
@@ -50,15 +50,13 @@ export function PhotosView({ library, openPhoto, filters }: ViewProps & { filter
           <h1>{title}</h1>
           <div className="sub">
             {photos.length}
-            {done ? "" : "+"} photos{active.length ? " · filtered by the graph" : ", newest first"}
+            {done ? "" : "+"} photos{", newest first"}
           </div>
         </div>
         <div className="row">
-          {active.length ? (
-            <button className="btn" onClick={() => navigate("/photos")}>
-              Clear filter
-            </button>
-          ) : null}
+          <button className="btn" onClick={() => history.back()}>
+            ‹ Back
+          </button>
           <input type="range" min={90} max={260} value={tile} onChange={(e) => setTile(Number(e.target.value))} aria-label="Tile size" />
         </div>
       </header>
@@ -74,6 +72,7 @@ export function PhotosView({ library, openPhoto, filters }: ViewProps & { filter
 function describe(active: (readonly [string, string | null])[], photos: PhotoLite[]): string {
   const [k, v] = active[0];
   if (k === "tag") return `Tagged “${v}”`;
+  if (k === "category" || k === "mediaType") return String(v);
   if (k === "event") return photos[0]?.event ?? "Event";
   if (k === "place") return photos[0]?.place && v?.includes(":place:") ? photos[0].place : "Place";
   if (k === "trip") return "Trip";

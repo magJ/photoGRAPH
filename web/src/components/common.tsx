@@ -58,7 +58,7 @@ export function PhotoGrid({
     <>
       {groups.map((g) => (
         <section key={g.day + g.items[0].id}>
-          <div className="day-header">
+          <div className="day-header" data-day={g.day}>
             <span className="d">{g.day === "Undated" ? g.day : fmtDate(g.day, { weekday: "short", day: "numeric", month: "long", year: "numeric" })}</span>
             {g.place ? <span className="muted">{g.place}</span> : null}
           </div>

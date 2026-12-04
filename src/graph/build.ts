@@ -26,6 +26,8 @@ import {
 import { Geocoder, haversine, osmReverse, type OsmPlace } from "./geo.js";
 import { hasCjk, nameEvents, translateNames, type NamingInput } from "./naming.js";
 import { assignPeople, type FaceRef, type Seeds } from "./people.js";
+import { groupPets } from "../ingest/pets.js";
+import { categoriesFor, mediaTypesFor, CATEGORIES } from "./categories.js";
 import { openStore, type RelateConnection, type RelateDatabase } from "./relate.js";
 
 /** Directory store (WAL + Parquet checkpoints): lets `relate --read-only=live` follow the running app. */
@@ -63,6 +65,8 @@ const SCHEMA = [
   "CREATE CONSTRAINT region_id IF NOT EXISTS FOR (n:Region) REQUIRE n.id IS UNIQUE",
   "CREATE CONSTRAINT country_id IF NOT EXISTS FOR (n:Country) REQUIRE n.id IS UNIQUE",
   "CREATE CONSTRAINT library_id IF NOT EXISTS FOR (n:Library) REQUIRE n.id IS UNIQUE",
+  "CREATE CONSTRAINT pet_id IF NOT EXISTS FOR (n:Pet) REQUIRE n.id IS UNIQUE",
+  "CREATE CONSTRAINT category_id IF NOT EXISTS FOR (n:Category) REQUIRE n.id IS UNIQUE",
   "CREATE INDEX photo_ts IF NOT EXISTS FOR (n:Photo) ON (n.ts)",
   "CREATE INDEX photo_file IF NOT EXISTS FOR (n:Photo) ON (n.file)",
   "CREATE INDEX person_name IF NOT EXISTS FOR (n:Person) ON (n.name)",
@@ -72,12 +76,13 @@ const SCHEMA = [
   "CREATE POINT INDEX photo_location IF NOT EXISTS FOR (n:Photo) ON (n.location)",
   "CREATE POINT INDEX place_location IF NOT EXISTS FOR (n:Place) ON (n.location)",
   "CREATE FULLTEXT INDEX photo_text IF NOT EXISTS FOR (n:Photo) ON EACH [n.caption, n.searchText] OPTIONS {indexConfig: {`fulltext.analyzer`: 'english'}}",
-  "CREATE FULLTEXT INDEX name_text IF NOT EXISTS FOR (n:Person|Place|City|District|Event|Trip) ON EACH [n.name, n.aliasText] OPTIONS {indexConfig: {`fulltext.analyzer`: 'standard-folding'}}",
+  "CREATE FULLTEXT INDEX name_text IF NOT EXISTS FOR (n:Person|Pet|Place|City|District|Event|Trip|Category) ON EACH [n.name, n.aliasText] OPTIONS {indexConfig: {`fulltext.analyzer`: 'standard-folding'}}",
 ];
 
 function vectorIndexes(photoDims: number, faceDims: number): string[] {
   return [
     `CREATE VECTOR INDEX photo_embedding IF NOT EXISTS FOR (n:Photo) ON (n.embedding) WITH [n.library, n.year] OPTIONS {indexConfig: {\`vector.dimensions\`: ${photoDims}, \`vector.similarity_function\`: 'cosine'}}`,
+    `CREATE VECTOR INDEX tag_embedding IF NOT EXISTS FOR (n:Tag) ON (n.embedding) OPTIONS {indexConfig: {\`vector.dimensions\`: ${photoDims}, \`vector.similarity_function\`: 'cosine'}}`,
     `CREATE VECTOR INDEX face_embedding IF NOT EXISTS FOR (n:Face) ON (n.embedding) WITH [n.library] OPTIONS {indexConfig: {\`vector.dimensions\`: ${faceDims}, \`vector.similarity_function\`: 'cosine'}}`,
   ];
 }
@@ -87,8 +92,8 @@ function loadSeeds(library: string, root: string): Seeds | null {
   return existsSync(p) ? (JSON.parse(readFileSync(p, "utf8")) as Seeds) : null;
 }
 
-const STOP_TAGS = new Set(["photo", "image", "picture", "indoor", "outdoor", "indoors", "outdoors", "day", "daytime", "none", "n/a"]);
-function normTag(t: string): string {
+export const STOP_TAGS = new Set(["photo", "image", "picture", "indoor", "outdoor", "indoors", "outdoors", "day", "daytime", "none", "n/a"]);
+export function normTag(t: string): string {
   return t.toLowerCase().trim().replace(/\s+/g, " ").slice(0, 40);
 }
 
@@ -143,6 +148,9 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
   const libs = opts.libraries ?? (existsSync(join(root, "ingest")) ? readdirSync(join(root, "ingest")).sort() : []);
   const geocoder = new Geocoder(join(root, "geo"));
   const osmCache = join(root, "cache", "osm-reverse-v2.json");
+  // tag vocabulary embeddings (scripts/embed-tags.ts): lets a one-word search skip the embedding API
+  const tagVecFile = join(root, "cache", "tag-embeddings.json");
+  const tagVectors: Record<string, number[]> = existsSync(tagVecFile) ? JSON.parse(readFileSync(tagVecFile, "utf8")) : {};
 
   if (existsSync(store)) {
     // only ever delete something that is clearly a Relate store
@@ -479,6 +487,7 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
         peopleCount: v?.people_count ?? null,
         searchText: v ? searchText(v) : null,
         selfie: p.frontCamera,
+        mediaTypes: mediaTypesFor(r, p.frontCamera),
         camera: p.device,
         embedding: r.embedding ?? null,
         device: p.device ? `${lib}:device:${p.device}` : null,
@@ -494,7 +503,7 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
          location: CASE WHEN r.lat IS NULL THEN null ELSE point({latitude: r.lat, longitude: r.lon}) END,
          width: r.width, height: r.height, thumb: r.thumb, preview: r.preview, caption: r.caption, scene: r.scene, setting: r.setting,
          placeType: r.placeType, timeOfDay: r.timeOfDay, weather: r.weather, mood: r.mood, kind: r.kind, landmark: r.landmark, text: r.text,
-         tags: r.tags, objects: r.objects, peopleCount: r.peopleCount, searchText: r.searchText, selfie: r.selfie, camera: r.camera,
+         tags: r.tags, objects: r.objects, peopleCount: r.peopleCount, searchText: r.searchText, selfie: r.selfie, mediaTypes: r.mediaTypes, camera: r.camera,
          embedding: r.embedding})
        WITH p, r
        MATCH (l:Library {id: r.library}) CREATE (p)-[:IN_LIBRARY]->(l)
@@ -545,11 +554,30 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
       v.food.forEach((t) => add(t, "food"));
       v.activities.forEach((t) => add(t, "activity"));
     }
-    const uniqTags = [...new Map(tagRows.map((t) => [t.tag, t])).values()];
-    load(conn, "UNWIND $rows AS r MERGE (t:Tag {id: r.tag}) ON CREATE SET t.name = r.tag, t.kind = r.kind", uniqTags);
+    const uniqTags = [...new Map(tagRows.map((t) => [t.tag, t])).values()].map((t) => ({ ...t, embedding: tagVectors[t.tag] ?? null }));
+    load(conn, "UNWIND $rows AS r MERGE (t:Tag {id: r.tag}) ON CREATE SET t.name = r.tag, t.kind = r.kind, t.embedding = r.embedding", uniqTags);
     load(conn, "UNWIND $rows AS r MATCH (p:Photo {id: r.photo}), (t:Tag {id: r.tag}) MERGE (p)-[:TAGGED]->(t)", tagRows);
 
-    log(`  places ${placeRows.length}, events ${eventRows.length}, trips ${tripRows.length}, people ${people.length}, faces ${faceRows.length}, devices ${devices.length}, owned ${ownership.length}, tags ${uniqTags.length}`);
+    // categories (Apple-style groupings derived from tags, objects and scene)
+    const catRows: { photo: string; category: string }[] = [];
+    for (const r of records) for (const c of categoriesFor(r)) catRows.push({ photo: r.id, category: c });
+    load(conn, "UNWIND $rows AS r MERGE (c:Category {id: r.id}) ON CREATE SET c.name = r.name, c.icon = r.icon, c.order = r.order", CATEGORIES.map((c, i) => ({ id: c.name, name: c.name, icon: c.icon, order: i })));
+    load(conn, "UNWIND $rows AS r MATCH (p:Photo {id: r.photo}), (c:Category {id: r.category}) MERGE (p)-[:IN_CATEGORY]->(c)", catRows);
+
+    // pets: individual animals recurring across the library
+    const pets = await groupPets(records, opts.nameWithLlm ?? true);
+    load(
+      conn,
+      "UNWIND $rows AS r CREATE (:Pet {id: r.id, library: r.library, name: r.name, aliasText: r.species, species: r.species, description: r.description})",
+      pets.map((g) => ({ id: `${lib}:${g.key}`, library: lib, name: g.name, species: g.species, description: g.description })),
+    );
+    load(
+      conn,
+      "UNWIND $rows AS r MATCH (p:Photo {id: r.photo}), (pet:Pet {id: r.pet}) MERGE (p)-[:DEPICTS]->(pet)",
+      pets.flatMap((g) => g.photos.map((photo) => ({ photo, pet: `${lib}:${g.key}` }))),
+    );
+
+    log(`  places ${placeRows.length}, events ${eventRows.length}, trips ${tripRows.length}, people ${people.length}, pets ${pets.length}, faces ${faceRows.length}, devices ${devices.length}, owned ${ownership.length}, tags ${uniqTags.length}, categorised ${catRows.length}`);
   }
 
   // ---------- derived relationships, computed in Cypher ----------
@@ -567,6 +595,11 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
      SET person.photoCount = n, person.firstSeen = first, person.lastSeen = last`,
   );
   conn.query(`MATCH (t:Tag)<-[:TAGGED]-(p:Photo) WITH t, count(p) AS n SET t.photoCount = n`);
+  conn.query(
+    `MATCH (pet:Pet)<-[:DEPICTS]-(p:Photo)
+     WITH pet, count(p) AS n, min(p.takenAt) AS first, max(p.takenAt) AS last
+     SET pet.photoCount = n, pet.firstSeen = first, pet.lastSeen = last`,
+  );
 
   db.checkpoint();
   const counts: Record<string, number> = {};

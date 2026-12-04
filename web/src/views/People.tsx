@@ -119,7 +119,7 @@ export function PersonView({ library, openPhoto, id }: ViewProps & { id: string 
             {err ? <div className="error">{err}</div> : null}
           </div>
         </div>
-        <button className="btn" onClick={() => navigate(`/explore?id=${encodeURIComponent(id)}`)}>
+        <button className="btn" onClick={() => navigate(`/demo/explore?id=${encodeURIComponent(id)}`)}>
           Show in graph
         </button>
       </header>
@@ -160,9 +160,22 @@ export function PersonView({ library, openPhoto, id }: ViewProps & { id: string 
           <div className="panel">
             <h3>Ask about {p.isOwner ? "me" : p.name}</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <a onClick={() => navigate(`/questions/places-never-with?person=${encodeURIComponent(p.name)}`)}>Places I go, never with {p.name}</a>
-              <a onClick={() => navigate(`/questions/present-not-pictured?person=${encodeURIComponent(p.name)}`)}>Photos from trips {p.name} was on, without them in frame</a>
-              <a onClick={() => navigate(`/questions/how-connected?personA=${encodeURIComponent(p.name)}`)}>How is {p.name} connected to…</a>
+              {p.isOwner ? (
+                <>
+                  <a onClick={() => navigate(`/search?question=reunions`)}>Who haven't I photographed in a while?</a>
+                  <a onClick={() => navigate(`/search?question=trip-roster`)}>Who came on each of my trips?</a>
+                </>
+              ) : (
+                <>
+                  <a onClick={() => navigate(`/search?question=places-never-with&person=${encodeURIComponent(p.name)}`)}>Places I go often, but never with {p.name}</a>
+                  <a onClick={() => navigate(`/search?question=present-not-pictured&person=${encodeURIComponent(p.name)}`)}>Photos from trips {p.name} was on, without them in frame</a>
+                </>
+              )}
+              {d.together[0] ? (
+                <a onClick={() => navigate(`/search?question=how-connected&personA=${encodeURIComponent(p.name)}&personB=${encodeURIComponent([...d.together].sort((a, b) => a.photos - b.photos)[0].name)}`)}>
+                  How is {p.isOwner ? "me" : p.name} connected to {[...d.together].sort((a, b) => a.photos - b.photos)[0].name}?
+                </a>
+              ) : null}
             </div>
           </div>
         </div>

@@ -30,19 +30,16 @@ Built for the **Relate by Neo4j Hackathon 2026**.
 
 ## What it does
 
-A web app that looks and feels like a photo library (Photos, People, Places, Trips), with a graph engine underneath:
+A read-only web photo library that looks and works like Apple Photos, with a graph engine underneath. Three places to go:
 
 | | |
 |---|---|
-| **Photos** | timeline grouped by day, labelled with the derived event ("Hotpot dinner in Hangzhou") |
-| **People** | faces found and recognised locally; open a person to see who they appear with, their trips, their phone |
-| **Places** | map of GPS clusters, named from OpenStreetMap and GeoNames, rolled up District → City → Region → Country |
-| **Trips** | runs of events away from home, detected from time and GPS alone |
-| **Photo viewer** | face boxes, place breadcrumb, the event before/after, the device and who owns it, **"Who took this?"**, visually similar photos |
-| **Questions** | 14 named graph queries with parameters, results as photos, rows, Cypher, and an **animated graph** of the evidence paths |
-| **Ask** | natural language → one Cypher query (shown, with automatic repair from Relate's error messages) |
-| **Explore** | the graph itself, photos drawn as their thumbnails and people as their faces; double-click to expand |
-| **Relate store** | live counts, indexes, `db.schema.visualization()` |
+| **Library** | every photo in time order, Years → Months → All Photos, with a scrubber to jump to any month; each day labelled with the event found in it ("Hotpot dinner in Hangzhou") |
+| **Collections** | **People & Pets** (faces recognised locally; pets told apart by their markings), **Trips** (runs of events away from home), **Places** (map, District → City → Region → Country), **Categories** (Food & Drink, Animals, Nature, Night…), **Media Types** (Selfies, Panoramas, Screenshots, Documents) |
+| **Search** | one box: search-as-you-type over people, pets, places, trips and photos (hybrid image-vector + keyword, ~80 ms), **or ask a question** in plain English. Empty, it offers the graph questions a photo app can't answer ("Photos like this one from trips Mingming was on, even when they're not in them"). Answers show photos first; **Show how** animates the evidence through the graph; **Advanced** reveals the Cypher. |
+| **Photo viewer** | face boxes, place breadcrumb, the events before and after, the trip, the device and who owns it, **"Who took this?"**, visually similar photos |
+
+A floating **Demo** panel (minimisable) holds what's there for the hackathon rather than for everyday use: a **guided tour** that drives the app through its features, the **dataset** switcher (three PhotoBench albums), and the **Relate** internals (store stats, schema, indexes, the graph explorer, every named query with its Cypher).
 
 ## How it uses Relate
 
@@ -70,6 +67,7 @@ Relate features the project depends on:
 | **Writes from the UI** (rename a person) | People page, persisted to the WAL |
 | **`relate serve --mcp`** (the store as MCP tools for an agent) | [use with Claude Desktop / Claude Code](#use-the-graph-from-an-ai-agent-mcp) |
 | **`result.graph()`** (de-duplicated nodes/relationships of a result) | every graph view |
+| **A third vector index, on `Tag` nodes** (the tag vocabulary, pre-embedded) | search-as-you-type: a known word gets its vector from the graph, so semantic search needs no API call |
 
 Relate does not ship embedding generation or graph algorithms; both are done outside (see [Limits](#limits)).
 
@@ -185,6 +183,8 @@ Or ingest your own photos (needs an OpenRouter key; about $1.50 per 1,000 photos
 bash scripts/download-models.sh                          # face models, ~39 MB
 npm run ingest -- --library mine --dir ~/Pictures/some-folder --stages exif,derive,vision,embed
 npm run faces -- mine                                    # local face detection, free
+npx tsx scripts/pets.ts mine                             # tell pets apart (~$0.002 per animal photo)
+npx tsx scripts/embed-tags.ts                            # embed the tag vocabulary for instant search (~$0.01)
 PHOTOGRAPH_OSM=1 npm run build-graph                     # build the store (OSM naming is optional)
 ```
 
@@ -220,6 +220,7 @@ folder of photos
   └─ trips: runs of events > 60 km from home (home = most days photographed)
   └─ people: seed prototypes + nearest-prototype matching + clustering of strangers
   └─ devices: ownership from selfies (front camera + one face) or dominant usage
+  └─ pets: per-animal descriptions grouped into individuals by an LLM; categories and media types from tags/EXIF
   └─ load into Relate with UNWIND batches; APPEARS_WITH etc. derived in Cypher
 ```
 

@@ -30,7 +30,9 @@ One Relate store holds several photo libraries; every node except shared geograp
 | `Place` | `id`, `library`, `name`, `localName`, `kind`, `osmType`, `category`, `address`, `location`, `radius`, `photoCount` |
 | `District`, `City`, `Region`, `Country` | `id`, `name` (+ `population`, `location` on City; `code` on Country) |
 | `Device` | `id`, `library`, `name`, `make`, `model` |
-| `Tag` | `id` (= name), `name`, `kind` (`tag`, `object`, `animal`, `food`, `activity`), `photoCount` |
+| `Tag` | `id` (= name), `name`, `kind` (`tag`, `object`, `animal`, `food`, `activity`), `photoCount`, `embedding` (768-d, same space as photos) |
+| `Pet` | `id`, `library`, `name` (a description, e.g. "Calico cat with striped tail"), `species`, `description`, `photoCount`, `firstSeen`, `lastSeen` |
+| `Category` | `id` (= name), `name`, `icon`, `order`: Food & Drink, Animals, Nature, Beach & Water, Night… |
 
 ## Relationships
 
@@ -45,12 +47,15 @@ One Relate store holds several photo libraries; every node except shared geograp
 | `(:Photo)-[:SHOT_WITH]->(:Device)<-[:OWNS {confidence, evidence}]-(:Person)` | who was holding the camera |
 | `(:Person)-[:APPEARS_WITH]-(:Person)` | derived: photographed together (stored once per pair) |
 | `(:Photo)-[:TAGGED]->(:Tag)` | vision-model tags, objects, animals, food, activities |
+| `(:Photo)-[:DEPICTS]->(:Pet)` | an individual pet is in the photo |
+| `(:Photo)-[:IN_CATEGORY]->(:Category)` | content category; `Photo.mediaTypes` lists Selfies / Panoramas / Screenshots / Documents |
 | `(:Library)-[:OWNED_BY]->(:Person)`, `(:Library)-[:HOME]->(:City)` | the library owner ("me") and home city |
 
 ## Indexes
 
 - `VECTOR INDEX photo_embedding ON Photo.embedding WITH [library, year]` (768-d, cosine)
 - `VECTOR INDEX face_embedding ON Face.embedding WITH [library]` (128-d, cosine)
+- `VECTOR INDEX tag_embedding ON Tag.embedding` (768-d): a known word's vector without calling the embedding API
 - `FULLTEXT INDEX photo_text ON Photo [caption, searchText]` (english analyzer)
 - `FULLTEXT INDEX name_text ON Person|Place|City|District|Event|Trip [name, aliasText]` (standard-folding)
 - `POINT INDEX` on `Photo.location` and `Place.location`

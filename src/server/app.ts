@@ -15,6 +15,7 @@ import { QUERIES } from "../queries/catalog.js";
 import { graphOf, runNamedQuery, suggestDefaults } from "../queries/run.js";
 import { ask } from "../llm/ask.js";
 import { hasApiKey } from "../llm/openrouter.js";
+import { search } from "./search.js";
 
 export interface AppOptions {
   store: string;
@@ -79,30 +80,101 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
     return c.json({ labels, rels, indexes, store: opts.store, readOnly: !!opts.readOnly, llm: hasApiKey() });
   });
 
+  // the timeline, optionally filtered by one graph entity; starts from that entity when given
   app.get("/api/photos", (c) => {
-    const library = c.req.query("library") ?? "album1";
-    const limit = Math.min(500, Number(c.req.query("limit") ?? 200));
-    const before = c.req.query("before") ? Number(c.req.query("before")) : null;
-    const person = c.req.query("person") ?? null;
-    const place = c.req.query("place") ?? null;
-    const event = c.req.query("event") ?? null;
-    const trip = c.req.query("trip") ?? null;
-    const tag = c.req.query("tag") ?? null;
+    const qp = (k: string) => c.req.query(k) ?? null;
+    const library = qp("library") ?? "album1";
+    const limit = Math.min(500, Number(qp("limit") ?? 200));
+    const before = qp("before") ? Number(qp("before")) : null;
+    const params: Record<string, unknown> = { library, limit, before };
+    let match = "MATCH (p:Photo {library: $library})";
+    const filters: [string, string][] = [
+      ["person", "MATCH (:Person|Pet {id: $person})<-[:DEPICTS]-(p:Photo)"],
+      ["pet", "MATCH (:Pet {id: $pet})<-[:DEPICTS]-(p:Photo)"],
+      ["event", "MATCH (:Event {id: $event})<-[:PART_OF]-(p:Photo)"],
+      ["trip", "MATCH (:Trip {id: $trip})<-[:PART_OF]-(:Event)<-[:PART_OF]-(p:Photo)"],
+      ["tag", "MATCH (:Tag {id: $tag})<-[:TAGGED]-(p:Photo {library: $library})"],
+      ["category", "MATCH (:Category {id: $category})<-[:IN_CATEGORY]-(p:Photo {library: $library})"],
+      ["mediaType", "MATCH (p:Photo {library: $library}) WHERE $mediaType IN p.mediaTypes"],
+      ["place", "MATCH (area {id: $place})<-[:IN*0..4]-(:Place)<-[:TAKEN_AT]-(p:Photo {library: $library})"],
+    ];
+    for (const [k, m] of filters)
+      if (qp(k)) {
+        params[k] = qp(k);
+        match = m;
+        break;
+      }
     const rows = q(
-      `MATCH (p:Photo {library: $library})
-       WHERE ($before IS NULL OR coalesce(p.ts, 0) < $before)
-         AND ($person IS NULL OR EXISTS { (p)-[:DEPICTS]->(:Person {id: $person}) })
-         AND ($place IS NULL OR EXISTS { (p)-[:TAKEN_AT]->(:Place)-[:IN*0..4]->({id: $place}) } OR EXISTS { (p)-[:TAKEN_AT]->(:Place {id: $place}) })
-         AND ($event IS NULL OR EXISTS { (p)-[:PART_OF]->(:Event {id: $event}) })
-         AND ($trip IS NULL OR EXISTS { (p)-[:PART_OF]->(:Event)-[:PART_OF]->(:Trip {id: $trip}) })
-         AND ($tag IS NULL OR EXISTS { (p)-[:TAGGED]->(:Tag {id: $tag}) })
+      `${match}
+       WITH DISTINCT p WHERE $before IS NULL OR coalesce(p.ts, 0) < $before
+       WITH p ORDER BY coalesce(p.ts, 0) DESC, p.id LIMIT $limit
+       OPTIONAL MATCH (p)-[:PART_OF]->(e:Event)
        RETURN p.id AS id, p.thumb AS thumb, p.width AS width, p.height AS height, p.takenAt AS takenAt, coalesce(p.ts, 0) AS ts,
-              p.caption AS caption, [(p)-[:TAKEN_AT]->(pl:Place) | pl.name][0] AS place,
-              [(p)-[:PART_OF]->(e:Event) | e.name][0] AS event
-       ORDER BY coalesce(p.ts, 0) DESC, p.id LIMIT $limit`,
-      { library, limit, before, person, place, event, trip, tag },
+              p.caption AS caption, e.name AS event, e.city AS place`,
+      params,
     );
     return c.json(rows);
+  });
+
+  // month-by-month index of the library, for the Years / Months views and the scrubber
+  app.get("/api/timeline", (c) => {
+    const library = c.req.query("library") ?? "album1";
+    return c.json(
+      q(
+        `MATCH (p:Photo {library: $library}) WHERE p.ts IS NOT NULL
+         WITH p.year AS year, p.month AS month, p ORDER BY p.ts DESC
+         WITH year, month, collect(p) AS ps
+         WITH year, month, size(ps) AS count, ps[0].ts AS lastTs, ps[toInteger(size(ps) / 2)] AS cover,
+              [x IN ps[..60] | x.id] AS sample
+         OPTIONAL MATCH (e:Event {library: $library}) WHERE e.date.year = year AND e.date.month = month
+         WITH year, month, count, lastTs, cover, e ORDER BY e.photoCount DESC
+         WITH year, month, count, lastTs, cover, collect(e.name)[..3] AS highlights, collect(DISTINCT e.city)[..3] AS cities
+         RETURN year, month, count, lastTs + 1 AS before, cover.thumb AS cover, highlights, cities
+         ORDER BY year DESC, month DESC`,
+        { library },
+      ),
+    );
+  });
+
+  // everything the Collections page shows, in one round trip
+  app.get("/api/collections", (c) => {
+    const library = c.req.query("library") ?? "album1";
+    const one = (cypher: string) => q(cypher, { library });
+    const people = one(
+      `MATCH (p:Person {library: $library}) WHERE coalesce(p.photoCount, 0) > 0
+       RETURN p.id AS id, p.name AS name, p.relation AS relation, p.isOwner AS isOwner, p.anonymous AS anonymous, p.photoCount AS photos, 'person' AS kind
+       ORDER BY p.isOwner DESC, p.anonymous, p.photoCount DESC`,
+    );
+    const pets = one(
+      `MATCH (p:Pet {library: $library})
+       RETURN p.id AS id, p.name AS name, p.species AS relation, false AS isOwner, false AS anonymous, p.photoCount AS photos, 'pet' AS kind,
+              [(p)<-[:DEPICTS]-(ph:Photo) | ph.thumb][0] AS cover
+       ORDER BY p.photoCount DESC`,
+    );
+    const trips = one(
+      `MATCH (t:Trip {library: $library})
+       RETURN t.id AS id, t.name AS name, t.start AS start, t.days AS days,
+              [(t)<-[:PART_OF]-(:Event)<-[:PART_OF]-(p:Photo) | p.thumb][..3] AS thumbs,
+              COUNT { (t)<-[:PART_OF]-(:Event)<-[:PART_OF]-(:Photo) } AS photos
+       ORDER BY t.startTs DESC`,
+    );
+    const places = one(
+      `MATCH (p:Photo {library: $library})-[:TAKEN_AT]->(:Place)-[:IN*1..2]->(c:City)
+       WITH c, count(p) AS photos, collect(p.thumb)[0] AS cover
+       RETURN c.id AS id, c.name AS name, photos, cover ORDER BY photos DESC LIMIT 12`,
+    );
+    const mediaTypes = one(
+      `MATCH (p:Photo {library: $library}) UNWIND p.mediaTypes AS mt
+       WITH mt, count(p) AS n, collect(p.thumb)[0] AS cover
+       RETURN mt AS name, n AS photos, cover ORDER BY photos DESC`,
+    );
+    const categories = one(
+      `MATCH (c:Category)<-[:IN_CATEGORY]-(p:Photo {library: $library})
+       WITH c, count(p) AS n, collect(p)[..40] AS ps
+       WITH c, n, [x IN ps WHERE x.peopleCount = 0 | x.thumb] + [x IN ps | x.thumb] AS thumbs
+       RETURN c.id AS id, c.name AS name, c.icon AS icon, n AS photos, thumbs[0] AS cover, thumbs[..12] AS thumbs ORDER BY c.order`,
+    );
+    return c.json({ people, pets, trips, places, mediaTypes, categories });
   });
 
   app.get("/api/photo/:id", (c) => {
@@ -136,6 +208,24 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
       { id },
     );
     return c.json({ ...row, similar });
+  });
+
+  app.get("/api/search", async (c) => {
+    const library = c.req.query("library") ?? "album1";
+    const mode = c.req.query("mode") === "full" ? "full" : "instant";
+    return c.json(await search(conn, library, c.req.query("q") ?? "", mode));
+  });
+
+  app.get("/api/pet/:id", (c) => {
+    const row = q(
+      `MATCH (p:Pet {id: $id})
+       RETURN p {.*} AS pet, [(p)<-[:DEPICTS]-(ph:Photo)-[:DEPICTS]->(who:Person) | who.name] AS withPeople`,
+      { id: c.req.param("id") },
+    )[0];
+    if (!row) return c.json({ error: "not found" }, 404);
+    const counts = new Map<string, number>();
+    for (const n of row.withPeople as string[]) counts.set(n, (counts.get(n) ?? 0) + 1);
+    return c.json({ ...row, withPeople: [...counts].sort((a, b) => b[1] - a[1]).map(([name, photos]) => ({ name, photos })) });
   });
 
   app.get("/api/people", (c) => {
