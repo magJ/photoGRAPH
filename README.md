@@ -1,3 +1,5 @@
+<img src="web/public/brand/photoGRAPH-app-icon.svg" width="88" alt="photoGRAPH logo" />
+
 # photoGRAPH
 
 **A local-first photo library explorer built on [Relate](https://github.com/relatedb/relate), the embedded graph database from Neo4j.**

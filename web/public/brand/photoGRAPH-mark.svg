@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 17 104 88" role="img" aria-label="photoGRAPH">
+  <title>photoGRAPH</title>
+  <style>
+    /* Change these two colours to recolour the logo */
+    .ink-stroke { fill: none; stroke: #14161C; stroke-linecap: round; stroke-linejoin: round; }
+    .ink-fill { fill: #14161C; }
+    .accent-fill { fill: #0A84FF; }
+  </style>
+  <path class="ink-stroke" stroke-width="6" d="M14 42 a10 10 0 0 1 10 -10 h16 l6 -9 h28 l6 9 h16 a10 10 0 0 1 10 10 v46 a10 10 0 0 1 -10 10 h-72 a10 10 0 0 1 -10 -10 z"/>
+  <g class="ink-stroke" stroke-width="3">
+    <line x1="69.84" y1="58.71" x2="89" y2="48"/>
+    <line x1="70.45" y1="74.1" x2="92" y2="84"/>
+    <line x1="41.34" y1="56.88" x2="28" y2="47"/>
+    <line x1="41.67" y1="77.55" x2="31" y2="86"/>
+    <line x1="57.79" y1="50.23" x2="60" y2="37"/>
+    <line x1="89" y1="48" x2="92" y2="84"/>
+    <line x1="28" y1="47" x2="60" y2="37"/>
+  </g>
+  <circle class="ink-stroke" stroke-width="5" cx="55" cy="67" r="17"/>
+  <circle class="accent-fill" cx="55" cy="67" r="5.5"/>
+    <circle class="accent-fill" cx="89" cy="48" r="6"/>
+    <circle class="ink-fill" cx="92" cy="84" r="3.5"/>
+    <circle class="ink-fill" cx="28" cy="47" r="4.5"/>
+    <circle class="ink-fill" cx="31" cy="86" r="3"/>
+    <circle class="ink-fill" cx="60" cy="37" r="3.5"/>
+</svg>

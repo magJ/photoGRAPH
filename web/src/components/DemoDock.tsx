@@ -1,5 +1,5 @@
 import { Minus, Play } from "lucide-react";
-import { GraphPhotos } from "../icons";
+import { Logo } from "../icons";
 import { useEffect, useState } from "react";
 import { get, LIBRARY_LABELS } from "../api";
 import type { Library } from "../App";
@@ -48,7 +48,7 @@ export function DemoDock({
   if (!open)
     return (
       <button className="dock-pill" onClick={() => setOpen(true)} title="Demo: tour, dataset, Relate internals">
-        <GraphPhotos size={16} /> Hackathon Demo
+        <Logo size={20} /> Hackathon Demo
       </button>
     );
 
@@ -57,9 +57,7 @@ export function DemoDock({
   return (
     <div className="dock fade-in">
       <div className="dock-head">
-        <span className="dock-mark">
-          <GraphPhotos size={16} />
-        </span>
+        <Logo size={24} />
         <b>Hackathon Demo</b>
         <span className="spacer" />
         <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Minimise">

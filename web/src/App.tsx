@@ -5,7 +5,7 @@ import { PhotoViewer } from "./components/PhotoViewer";
 import { Tour, tourSteps } from "./components/Tour";
 import { navigate, useRoute } from "./router";
 import examples from "./ask-examples.json";
-import { GraphPhotos, Ico, NAV_ICONS, SECTION_ICONS } from "./icons";
+import { Ico, Logo, NAV_ICONS, SECTION_ICONS } from "./icons";
 import { LIBRARY_LABELS } from "./api";
 import { LibraryView } from "./views/Library";
 import { CollectionsView, PeopleAndPetsView } from "./views/Collections";
@@ -138,9 +138,7 @@ export function App() {
     <div className="app">
       <nav className="sidebar">
         <div className="brand" onClick={() => navigate("/library")} style={{ cursor: "pointer" }}>
-          <span className="brand-mark">
-            <GraphPhotos size={20} />
-          </span>
+          <Logo size={34} />
           <div className="brand-name">
             photo<b>GRAPH</b>
           </div>

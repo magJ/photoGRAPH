@@ -412,3 +412,8 @@ button.link.back { display: inline-flex; align-items: center; gap: 2px; margin-b
 @keyframes tour-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .tour-copy { animation: copy-in 0.3s ease; min-height: 64px; }
 @keyframes copy-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* logo */
+.logo { color: var(--text); flex: none; display: block; }
+.brand .logo { margin-right: 2px; }
+.dock-pill .logo { color: var(--text); }
