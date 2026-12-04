@@ -96,7 +96,18 @@ Each is one parameterised Cypher query in [`src/queries/catalog.ts`](src/queries
 
 `npm run eval` answers [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench) validation queries, which come with ground-truth photo sets, three ways: image-vector search only (what a "smart search" photo app does), Relate hybrid search (vector + full-text), and the graph (an LLM writes one Cypher query over people, places, time and vectors).
 
-EVAL_SUMMARY
+Results (30 questions, 10 per album, stratified by PhotoBench's query type; run 4 Dec 2026):
+
+| Query type | n | vector recall@10 | hybrid recall@10 | **graph recall@10** | vector hit@10 | **graph hit@10** |
+|---|---|---|---|---|---|---|
+| all | 30 | 67% | 65% | **79%** | 77% | **90%** |
+| V: visual only ("kitten sleeping") | 12 | 90% | 81% | **90%** | 92% | **92%** |
+| M: time / place ("photos taken in Keqiao", "Labor Day 2023") | 9 | 69% | 68% | **83%** | 78% | **89%** |
+| F: people ("night out with Hao and Chenyang") | 9 | 36% | 40% | **60%** | 56% | **89%** |
+
+The graph ties pure vector search on purely visual questions, and wins where the answer depends on *who* and *where/when*: the facts a photo's pixels don't contain. It also finds more of the full answer set (recall over its returned set: 91% vs 65%), at lower precision, because it returns up to 50 photos where the baselines return 10.
+
+Caveats: 30 questions is a small sample. People are identified with the help of PhotoBench's own face-ID labels (part of the dataset's provided metadata, used here as tagged seed photos, the way a user tags a few faces in a photo app), so the F row partly measures the labels. The eval costs about $0.25 per run.
 
 Full per-question results: [`eval/REPORT.md`](eval/REPORT.md).
 
@@ -150,7 +161,7 @@ For Claude Code: `claude mcp add photograph -- relate serve --database "$PWD/dat
 relate serve --database data/photograph --read-only=live --bolt 7687
 ```
 
-Then open [browser.neo4j.io](https://browser.neo4j.io), connect to `bolt://localhost:7687` (auth: the credentials `relate serve` prints), and run any query from [`src/queries/catalog.ts`](src/queries/catalog.ts).
+Then open [browser.neo4j.io](https://browser.neo4j.io), connect to `bolt://localhost:7687` as user `relate` with the token `relate serve` prints (it is also saved to `data/photograph.auth-token`), and run any query from [`src/queries/catalog.ts`](src/queries/catalog.ts).
 
 ### CLI
 
@@ -219,12 +230,13 @@ Tests: `npm test` builds a synthetic library (home, a trip with Grandma, her pho
 - **Faces are the weakest link.** The local SFace model identified the right person for 86% of PhotoBench's tagged faces from a single reference photo; recognition improves with the tagged photos used as seeds, but it still misses small, blurred and profile faces. Wrong or missing faces flow into every people query.
 - **Events and trips are heuristics.** Time gaps and distance thresholds; a long all-day outing can split, two dinners an hour apart can merge.
 - **"Present" is inferred.** Behind-the-camera presence relies on device ownership, which is inferred from selfies and usage share, and only for phones with enough evidence.
+- **Face detection has false positives.** In the family album one anonymous "person" is a teddy bear, and children's faces are the hardest to keep apart.
 - **Two photos have no captions.** The vision model refused them (content filter); they still have time, place, faces and embeddings.
 - **Timestamps are wall-clock.** Times are compared as local time; a trip across time zones will be off by the offset.
 - **No graph algorithms in Relate.** Community detection or centrality would need to run outside the database; the "bridges" query is a pattern query instead.
 - **Everything is in RAM.** Fine at thousands of photos; Relate holds the whole graph in memory.
 - **Node client has no `close()`.** A single-file `.rl` can't be reopened in the same process after a write; another reason the app uses a directory store.
-- **Ask can be wrong.** The generated Cypher is always shown, and the eval measures how often it's right.
+- **Ask can be wrong.** The generated Cypher is always shown, Relate's error messages are fed back for up to two repairs, and the eval measures how often the answer is right. One of our first example questions never produced a valid query and was replaced.
 
 ## Credits, data and AI disclosure
 

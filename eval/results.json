@@ -1,0 +1,1075 @@
+{
+  "date": "2026-12-04T02:27:12.320Z",
+  "store": "data/photograph",
+  "perAlbum": 10,
+  "seed": 7,
+  "spendUsd": 0.10589645000000125,
+  "summary": {
+    "all": {
+      "vector": {
+        "n": 30,
+        "hit10": 0.7666666666666667,
+        "recall10": 0.6733333333333335,
+        "precision": 0.20333333333333334,
+        "recall": 0.6478860028860028,
+        "f1": 0.25048544048544047
+      },
+      "hybrid": {
+        "n": 30,
+        "hit10": 0.7666666666666667,
+        "recall10": 0.6466666666666666,
+        "precision": 0.2033333333333334,
+        "recall": 0.6219336219336219,
+        "f1": 0.24942483442483437
+      },
+      "graph": {
+        "n": 30,
+        "hit10": 0.9,
+        "recall10": 0.7911111111111111,
+        "precision": 0.1153421052631579,
+        "recall": 0.9137518037518038,
+        "f1": 0.16833621088120643
+      }
+    },
+    "V (visual only)": {
+      "vector": {
+        "n": 12,
+        "hit10": 0.9166666666666666,
+        "recall10": 0.9,
+        "precision": 0.25833333333333336,
+        "recall": 0.8888888888888888,
+        "f1": 0.34291634291634293
+      },
+      "hybrid": {
+        "n": 12,
+        "hit10": 0.8333333333333334,
+        "recall10": 0.8083333333333332,
+        "precision": 0.2416666666666667,
+        "recall": 0.7986111111111112,
+        "f1": 0.3201890701890702
+      },
+      "graph": {
+        "n": 12,
+        "hit10": 0.9166666666666666,
+        "recall10": 0.9,
+        "precision": 0.060000000000000005,
+        "recall": 1,
+        "f1": 0.10654285074932507
+      }
+    },
+    "M (time/place)": {
+      "vector": {
+        "n": 9,
+        "hit10": 0.7777777777777778,
+        "recall10": 0.6888888888888889,
+        "precision": 0.16666666666666666,
+        "recall": 0.6499999999999999,
+        "f1": 0.20505050505050507
+      },
+      "hybrid": {
+        "n": 9,
+        "hit10": 0.7777777777777778,
+        "recall10": 0.6777777777777777,
+        "precision": 0.15555555555555556,
+        "recall": 0.6444444444444444,
+        "f1": 0.19764309764309765
+      },
+      "graph": {
+        "n": 9,
+        "hit10": 0.8888888888888888,
+        "recall10": 0.8333333333333334,
+        "precision": 0.12388888888888891,
+        "recall": 0.9444444444444444,
+        "f1": 0.19505566329095744
+      }
+    },
+    "F (people)": {
+      "vector": {
+        "n": 9,
+        "hit10": 0.5555555555555556,
+        "recall10": 0.35555555555555557,
+        "precision": 0.16666666666666669,
+        "recall": 0.3244348244348244,
+        "f1": 0.17267917267917268
+      },
+      "hybrid": {
+        "n": 9,
+        "hit10": 0.6666666666666666,
+        "recall10": 0.4,
+        "precision": 0.2,
+        "recall": 0.36385281385281387,
+        "f1": 0.20685425685425687
+      },
+      "graph": {
+        "n": 9,
+        "hit10": 0.8888888888888888,
+        "recall10": 0.6037037037037037,
+        "precision": 0.18058479532163743,
+        "recall": 0.7680615680615681,
+        "f1": 0.22400790531396414
+      }
+    }
+  },
+  "results": [
+    {
+      "album": "album1",
+      "query": "beautifully lit cat lying sideways",
+      "source": "V",
+      "gt": 1,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.02,
+        "recall": 1,
+        "f1": 0.0392156862745098,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC",
+        "error": null
+      }
+    },
+    {
+      "album": "album1",
+      "query": "lying on the dorm bed",
+      "source": "V",
+      "gt": 1,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.02,
+        "recall": 1,
+        "f1": 0.0392156862745098,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album1",
+      "query": "pig-like museum exhibit",
+      "source": "V",
+      "gt": 3,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.3,
+        "recall": 1,
+        "f1": 0.4615384615384615,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.3,
+        "recall": 1,
+        "f1": 0.4615384615384615,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.06,
+        "recall": 1,
+        "f1": 0.11320754716981131,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo\nORDER BY score DESC",
+        "error": null
+      }
+    },
+    {
+      "album": "album1",
+      "query": "golden ginkgo",
+      "source": "V",
+      "gt": 8,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.8,
+        "recall": 1,
+        "f1": 0.888888888888889,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.8,
+        "recall": 1,
+        "f1": 0.888888888888889,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.16,
+        "recall": 1,
+        "f1": 0.2758620689655173,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC",
+        "error": null
+      }
+    },
+    {
+      "album": "album1",
+      "query": "celebrating Labor Day in 2023",
+      "source": "M",
+      "gt": 1,
+      "vector": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.3333333333333333,
+        "recall": 1,
+        "f1": 0.5,
+        "returned": 3,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library AND p.year = 2023 LIMIT 100)\nSCORE AS visualScore\nWHERE p.takenAt >= localdatetime('2023-04-29T00:00:00') AND p.takenAt <= localdatetime('2023-05-04T23:59:59')\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo\nORDER BY visualScore DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album1",
+      "query": "driving through a toll booth",
+      "source": "VM",
+      "gt": 2,
+      "vector": {
+        "hit10": 1,
+        "recall10": 0.5,
+        "precision": 0.1,
+        "recall": 0.5,
+        "f1": 0.16666666666666669,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 0.5,
+        "precision": 0.1,
+        "recall": 0.5,
+        "f1": 0.16666666666666669,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 0.5,
+        "precision": 0.02,
+        "recall": 0.5,
+        "f1": 0.038461538461538464,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album1",
+      "query": "hotel room in Zunyi",
+      "source": "VM",
+      "gt": 20,
+      "vector": {
+        "hit10": 1,
+        "recall10": 0.7,
+        "precision": 0.7,
+        "recall": 0.35,
+        "f1": 0.4666666666666667,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 0.6,
+        "precision": 0.6,
+        "recall": 0.3,
+        "f1": 0.4,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.4,
+        "recall": 1,
+        "f1": 0.5714285714285715,
+        "returned": 50,
+        "cypher": "MATCH (city:City) WHERE toLower(city.name) = 'zunyi'\nMATCH (p:Photo {library: $library})\nWHERE (p)-[:TAKEN_AT]->(:Place)-[:IN*1..4]->(city)\n   OR (p)-[:PART_OF]->(:Event)-[:AT]->(:Place)-[:IN*1..4]->(city)\n   OR (p)-[:PART_OF]->(:Event {city: 'Zunyi'})\n   OR (p)-[:PART_OF]->(:Event)-[:PART_OF]->(:Trip)-[:VISITED]->(city)\nWITH collect(DISTINCT p) AS pool\nMATCH (cand:Photo)\nSEARCH cand IN (VECTOR INDEX photo_embedding FOR $vector WHERE cand IN pool LIMIT 50)\nSCORE AS score\nRETURN {id: cand.id, thumb: cand.thumb, caption: cand.caption, takenAt: cand.takenAt} AS photo\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album1",
+      "query": "night visit to the old town with Hao and Chenyang",
+      "source": "VMF",
+      "gt": 11,
+      "vector": {
+        "hit10": 1,
+        "recall10": 0.2,
+        "precision": 0.2,
+        "recall": 0.18181818181818182,
+        "f1": 0.1904761904761905,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 0.2,
+        "precision": 0.2,
+        "recall": 0.18181818181818182,
+        "f1": 0.1904761904761905,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 0.2,
+        "precision": 0.14,
+        "recall": 0.6363636363636364,
+        "f1": 0.22950819672131148,
+        "returned": 50,
+        "cypher": "MATCH (p1:Person {library: $library})\nWHERE toLower(p1.name) = 'wang zhihao' OR any(a IN p1.aliases WHERE toLower(a) = 'hao ge' OR toLower(a) = 'zhihao')\nMATCH (p2:Person {library: $library})\nWHERE toLower(p2.name) = 'zhang chenyang' OR any(a IN p2.aliases WHERE toLower(a) = 'chenyang')\nMATCH (cand:Photo {library: $library})\nWHERE cand.timeOfDay = 'night' OR cand.hour >= 18 OR cand.hour <= 5\n  AND (cand)-[:PART_OF]->(:Event)-[:PART_OF*0..1]->()<-[:PART_OF*0..1]-(:Photo)-[:DEPICTS]->(p1)\n  AND (cand)-[:PART_OF]->(:Event)-[:PART_OF*0..1]->()<-[:PART_OF*0..1]-(:Photo)-[:DEPICTS]->(p2)\nWITH collect(DISTINCT cand) AS pool\nMATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p IN pool LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album1",
+      "query": "chatting with friends at night",
+      "source": "VF",
+      "gt": 5,
+      "vector": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 0.2,
+        "precision": 0.1,
+        "recall": 0.2,
+        "f1": 0.13333333333333333,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0.08,
+        "recall": 0.8,
+        "f1": 0.14545454545454545,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 100)\nSCORE AS score\nWHERE p.timeOfDay IN ['night', 'evening'] OR p.hour >= 18 OR p.hour <= 5 OR p.peopleCount >= 2\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album1",
+      "query": "close-up of Chenyang",
+      "source": "VF",
+      "gt": 12,
+      "vector": {
+        "hit10": 1,
+        "recall10": 0.2,
+        "precision": 0.2,
+        "recall": 0.16666666666666666,
+        "f1": 0.1818181818181818,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 0.3,
+        "precision": 0.3,
+        "recall": 0.25,
+        "f1": 0.2727272727272727,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 0.2,
+        "precision": 0.10526315789473684,
+        "recall": 0.16666666666666666,
+        "f1": 0.12903225806451615,
+        "returned": 19,
+        "cypher": "MATCH (person:Person {library: $library}) WHERE toLower(person.name) = toLower('Zhang Chenyang') OR toLower(person.name) = toLower('Chenyang') OR any(a IN person.aliases WHERE toLower(a) = toLower('Chenyang'))\nMATCH (cand:Photo {library: $library})-[:DEPICTS]->(person)\nWITH person, collect(cand) AS pool\nMATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p IN pool LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, preview: p.preview, caption: p.caption, takenAt: p.takenAt, file: p.file} AS photo\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album2",
+      "query": "cocoa croissant",
+      "source": "V",
+      "gt": 1,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.02,
+        "recall": 1,
+        "f1": 0.0392156862745098,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album2",
+      "query": "Black Myth Four Sisters life-size statue",
+      "source": "V",
+      "gt": 1,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.02,
+        "recall": 1,
+        "f1": 0.0392156862745098,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, preview: p.preview, caption: p.caption, takenAt: p.takenAt, file: p.file} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album2",
+      "query": "art studio wall decor",
+      "source": "V",
+      "gt": 1,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.02,
+        "recall": 1,
+        "f1": 0.0392156862745098,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album2",
+      "query": "handmade noodles",
+      "source": "V",
+      "gt": 1,
+      "vector": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0.02,
+        "recall": 1,
+        "f1": 0.0392156862745098,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt, score: score} AS photo\nORDER BY score DESC",
+        "error": null
+      }
+    },
+    {
+      "album": "album2",
+      "query": "authentic spicy tteokbokki in Seoul",
+      "source": "VM",
+      "gt": 1,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.041666666666666664,
+        "recall": 1,
+        "f1": 0.07999999999999999,
+        "returned": 24,
+        "cypher": "MATCH (c:City) WHERE toLower(c.name) = 'seoul'\nMATCH (p:Photo {library: $library})\nWHERE (p)-[:TAKEN_AT]->(:Place)-[:IN*1..3]->(c)\n   OR (p)-[:PART_OF]->(:Event)-[:PART_OF]->(:Trip)-[:VISITED]->(c)\n   OR (p)-[:PART_OF]->(:Event {city: 'Seoul'})\n   OR (p)-[:PART_OF]->(:Event)-[:PART_OF]->(:Trip {destination: 'Seoul'})\nWITH collect(DISTINCT p) AS pool\nMATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p IN pool LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album2",
+      "query": "driving over bridge at sunset",
+      "source": "VM",
+      "gt": 1,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.02,
+        "recall": 1,
+        "f1": 0.0392156862745098,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album2",
+      "query": "Hangzhou Qingchun Road subway sunset",
+      "source": "VM",
+      "gt": 2,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "f1": 0.33333333333333337,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "f1": 0.33333333333333337,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.04,
+        "recall": 1,
+        "f1": 0.07692307692307693,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nOPTIONAL MATCH (p)-[:TAKEN_AT]->(pl:Place)\nOPTIONAL MATCH (p)-[:PART_OF]->(e:Event)\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt, score: score, place: pl.name, event: e.name} AS photo\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album2",
+      "query": "me and boyfriend pics with sun necklace",
+      "source": "VF",
+      "gt": 3,
+      "vector": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 0.3333333333333333,
+        "precision": 0.04,
+        "recall": 0.6666666666666666,
+        "f1": 0.07547169811320754,
+        "returned": 50,
+        "cypher": "MATCH (me:Person {library: $library, isOwner: true})\nMATCH (bf:Person {library: $library})\nWHERE toLower(bf.name) = 'boyfriend' OR toLower(bf.relation) = 'boyfriend' OR any(a IN bf.aliases WHERE toLower(a) = 'boyfriend')\nMATCH (p:Photo {library: $library})-[:DEPICTS]->(me)\nMATCH (p)-[:DEPICTS]->(bf)\nWITH collect(DISTINCT p) AS pool\nMATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p IN pool LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album2",
+      "query": "subway photo with boyfriend",
+      "source": "VMF",
+      "gt": 14,
+      "vector": {
+        "hit10": 1,
+        "recall10": 0.8,
+        "precision": 0.8,
+        "recall": 0.5714285714285714,
+        "f1": 0.6666666666666666,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 0.9,
+        "precision": 0.9,
+        "recall": 0.6428571428571429,
+        "f1": 0.75,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 0.7,
+        "precision": 0.18,
+        "recall": 0.6428571428571429,
+        "f1": 0.28124999999999994,
+        "returned": 50,
+        "cypher": "MATCH (bf:Person {library: $library}) WHERE toLower(bf.name) = 'boyfriend' OR toLower(bf.relation) = 'boyfriend' OR any(a IN bf.aliases WHERE toLower(a) = 'boyfriend')\nMATCH (bf)<-[:DEPICTS]-(cand:Photo {library: $library})\nWITH collect(cand) AS pool\nMATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p IN pool LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album2",
+      "query": "Fall 2024 my photos",
+      "source": "MF",
+      "gt": 2,
+      "vector": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "returned": 2,
+        "cypher": "MATCH (me:Person {library: $library, isOwner: true})\nMATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library AND p.year = 2024 LIMIT 100)\nSCORE AS score\nWHERE p.month IN [9, 10, 11]\n  AND ((p)-[:DEPICTS]->(me) OR (p)-[:SHOT_WITH]->(:Device)<-[:OWNS]-(me))\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album3",
+      "query": "handmade dough bunny",
+      "source": "V",
+      "gt": 2,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "f1": 0.33333333333333337,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "f1": 0.33333333333333337,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.04,
+        "recall": 1,
+        "f1": 0.07692307692307693,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo\nORDER BY score DESC",
+        "error": null
+      }
+    },
+    {
+      "album": "album3",
+      "query": "mopping floor at home",
+      "source": "V",
+      "gt": 3,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.3,
+        "recall": 1,
+        "f1": 0.4615384615384615,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.3,
+        "recall": 1,
+        "f1": 0.4615384615384615,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.06,
+        "recall": 1,
+        "f1": 0.11320754716981131,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album3",
+      "query": "dam machinery stretching to the horizon",
+      "source": "V",
+      "gt": 12,
+      "vector": {
+        "hit10": 1,
+        "recall10": 0.8,
+        "precision": 0.8,
+        "recall": 0.6666666666666666,
+        "f1": 0.7272727272727272,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 0.7,
+        "precision": 0.7,
+        "recall": 0.5833333333333334,
+        "f1": 0.6363636363636365,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 0.8,
+        "precision": 0.24,
+        "recall": 1,
+        "f1": 0.3870967741935484,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album3",
+      "query": "passport check queue at airport",
+      "source": "V",
+      "gt": 2,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "f1": 0.33333333333333337,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "f1": 0.33333333333333337,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.04,
+        "recall": 1,
+        "f1": 0.07692307692307693,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album3",
+      "query": "2023 Chinese New Year photos",
+      "source": "M",
+      "gt": 3,
+      "vector": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0.2,
+        "recall": 1,
+        "f1": 0.33333333333333337,
+        "returned": 15,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library AND p.year = 2023 LIMIT 100)\nSCORE AS score\nWHERE p.takenAt >= localdatetime('2023-01-20T00:00:00') AND p.takenAt <= localdatetime('2023-02-06T23:59:59')\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album3",
+      "query": "Nandaihe cable car",
+      "source": "VM",
+      "gt": 1,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.02,
+        "recall": 1,
+        "f1": 0.0392156862745098,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC",
+        "error": null
+      }
+    },
+    {
+      "album": "album3",
+      "query": "picking tomatoes",
+      "source": "VM",
+      "gt": 2,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "f1": 0.33333333333333337,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "f1": 0.33333333333333337,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.04,
+        "recall": 1,
+        "f1": 0.07692307692307693,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, round(score * 1000) / 1000 AS score\nORDER BY score DESC",
+        "error": null
+      }
+    },
+    {
+      "album": "album3",
+      "query": "Mingming, Zhang Xiaoli, Xiaole, dad photos",
+      "source": "F",
+      "gt": 1,
+      "vector": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 0,
+        "recall10": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.02,
+        "recall": 1,
+        "f1": 0.0392156862745098,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo {library: $library})\nMATCH (person:Person {library: $library})\nWHERE (toLower(person.name) IN ['mingming', 'zhang xiaoli', 'xiao le', 'wang jianguo']\n   OR toLower(coalesce(person.relation, '')) = 'dad'\n   OR any(a IN person.aliases WHERE toLower(a) IN ['mingming', 'zhang xiaoli', 'xiaole', 'xiao le', 'dad']))\n  AND (p)-[:DEPICTS]->(person)\nWITH p, count(DISTINCT person) AS matchedPeople\nMATCH (p)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 100)\nSCORE AS visualScore\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo,\n       matchedPeople,\n       round(visualScore * 1000) / 1000 AS score\nORDER BY matchedPeople DESC, visualScore DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album3",
+      "query": "three brothers in the kitchen",
+      "source": "VF",
+      "gt": 2,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "f1": 0.33333333333333337,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.2,
+        "recall": 1,
+        "f1": 0.33333333333333337,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.04,
+        "recall": 1,
+        "f1": 0.07692307692307693,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    },
+    {
+      "album": "album3",
+      "query": "Huawei store kids with fake dinosaur",
+      "source": "VMF",
+      "gt": 1,
+      "vector": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "hybrid": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.1,
+        "recall": 1,
+        "f1": 0.18181818181818182,
+        "returned": 10
+      },
+      "graph": {
+        "hit10": 1,
+        "recall10": 1,
+        "precision": 0.02,
+        "recall": 1,
+        "f1": 0.0392156862745098,
+        "returned": 50,
+        "cypher": "MATCH (p:Photo)\nSEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50)\nSCORE AS score\nRETURN {id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt} AS photo, score\nORDER BY score DESC\nLIMIT 50",
+        "error": null
+      }
+    }
+  ]
+}

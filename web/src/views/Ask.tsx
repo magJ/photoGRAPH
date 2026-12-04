@@ -3,29 +3,10 @@ import { post, type QueryResult } from "../api";
 import type { ViewProps } from "../App";
 import { Cypher, Loading } from "../components/common";
 import { ResultView } from "../components/ResultView";
+import examples from "../ask-examples.json";
 
-const EXAMPLES: Record<string, string[]> = {
-  album1: [
-    "Which trips was my boyfriend on, and how many photos of him from each?",
-    "Where did we eat the night before the museum in Zunyi?",
-    "Who have I photographed with Wang Zhihao, and where?",
-    "Photos of cats taken in Nanjing",
-    "What's the shortest chain linking Lin Kexin and Zhang Chenyang?",
-    "Sunset photos from trips, not at home",
-  ],
-  album2: [
-    "Which cities did we visit together, and when was the first time?",
-    "Photos of my boyfriend near the sea",
-    "What did we eat on our trips?",
-    "Selfies of the two of us at night",
-  ],
-  album3: [
-    "Photos of Mom and Dad together, by year",
-    "Where did the family go for Chinese New Year each year?",
-    "Which trips did my wife come on?",
-    "Photos of my nephew outdoors",
-  ],
-};
+// cached by scripts/warm-ask-cache.ts, so they work without an API key
+const EXAMPLES: Record<string, string[]> = examples;
 
 export function AskView({ library, openPhoto }: ViewProps) {
   const [question, setQuestion] = useState("");
