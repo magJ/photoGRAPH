@@ -209,6 +209,8 @@ export class Geocoder {
 
 export interface OsmPlace {
   name: string | null;
+  /** English name when OSM has one (name:en) */
+  nameEn?: string | null;
   category: string | null;
   type: string | null;
   road: string | null;
@@ -230,7 +232,7 @@ export async function osmReverse(p: LatLon, cacheFile: string): Promise<OsmPlace
   const wait = lastOsm + 1100 - Date.now();
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   lastOsm = Date.now();
-  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.lat}&lon=${p.lon}&zoom=18&addressdetails=1&accept-language=en`;
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.lat}&lon=${p.lon}&zoom=18&addressdetails=1&namedetails=1&accept-language=en`;
   let place: OsmPlace | null = null;
   try {
     const res = await fetch(url, { headers: { "User-Agent": "photoGRAPH/0.1 (Relate hackathon demo; local photo indexer)" } });
@@ -239,6 +241,7 @@ export async function osmReverse(p: LatLon, cacheFile: string): Promise<OsmPlace
       const a = j.address ?? {};
       place = {
         name: j.name || null,
+        nameEn: j.namedetails?.["name:en"] ?? null,
         category: j.category ?? null,
         type: j.type ?? null,
         road: a.road ?? null,

@@ -1,6 +1,10 @@
 /** Thin typed wrapper around @relate/relate (CommonJS package, loaded via createRequire). */
 import { createRequire } from "node:module";
 
+// Preview features used by photoGRAPH (must be set before the engine loads):
+//   hybrid-search: SEARCH ... COMBINE (vector + full-text, weighted reciprocal rank fusion)
+process.env.RELATE_PREVIEW = [...new Set([...(process.env.RELATE_PREVIEW ?? "").split(",").filter(Boolean), "hybrid-search"])].join(",");
+
 const require = createRequire(import.meta.url);
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const relate = require("@relate/relate") as {
@@ -41,7 +45,7 @@ export function plain(v: unknown): unknown {
     const o = v as Record<string, unknown>;
     const ctor = (o.constructor && o.constructor.name) || "";
     if (ctor === "CypherPoint") {
-      return { latitude: (o as any).y ?? (o as any).latitude, longitude: (o as any).x ?? (o as any).longitude, ...pointFields(o) };
+      return { latitude: (o as any).y, longitude: (o as any).x };
     }
     if (ctor === "CypherLocalDateTime" || ctor === "CypherDateTime" || ctor === "CypherDate") return temporalString(o);
     if (ctor === "CypherVector") return Array.from(((o as any).values ?? (o as any).data ?? []) as number[]);
@@ -55,12 +59,6 @@ export function plain(v: unknown): unknown {
     return out;
   }
   return v;
-}
-
-function pointFields(o: Record<string, unknown>): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const k of ["latitude", "longitude", "x", "y", "srid"]) if (k in o) out[k] = o[k];
-  return out;
 }
 
 const pad = (n: unknown, w = 2) => String(n ?? 0).padStart(w, "0");

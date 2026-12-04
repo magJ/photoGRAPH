@@ -24,7 +24,7 @@ import {
   type PhotoLite,
 } from "./derive.js";
 import { Geocoder, haversine, osmReverse, type OsmPlace } from "./geo.js";
-import { nameEvents, type NamingInput } from "./naming.js";
+import { hasCjk, nameEvents, translateNames, type NamingInput } from "./naming.js";
 import { assignPeople, type FaceRef, type Seeds } from "./people.js";
 import { openStore, type RelateConnection } from "./relate.js";
 
@@ -91,6 +91,39 @@ function normTag(t: string): string {
   return t.toLowerCase().trim().replace(/\s+/g, " ").slice(0, 40);
 }
 
+function capitalise(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/**
+ * OSM often names several 200 m clusters with the same venue (a campus, a park).
+ * Merge same-named places within 1.5 km into the biggest one, rewriting placeOf.
+ */
+function mergeNamedPlaces(rows: any[], placeOf: Map<string, string>): void {
+  const byName = new Map<string, any[]>();
+  for (const r of rows) byName.set(r.name, [...(byName.get(r.name) ?? []), r]);
+  const drop = new Set<string>();
+  for (const group of byName.values()) {
+    if (group.length < 2) continue;
+    group.sort((a, b) => b.photoCount - a.photoCount);
+    for (const keeper of group) {
+      if (drop.has(keeper.id)) continue;
+      for (const other of group) {
+        if (other === keeper || drop.has(other.id)) continue;
+        if (haversine({ lat: keeper.lat, lon: keeper.lon }, { lat: other.lat, lon: other.lon }) > 1500) continue;
+        const total = keeper.photoCount + other.photoCount;
+        keeper.lat = (keeper.lat * keeper.photoCount + other.lat * other.photoCount) / total;
+        keeper.lon = (keeper.lon * keeper.photoCount + other.lon * other.photoCount) / total;
+        keeper.radius = Math.max(keeper.radius, Math.round(haversine({ lat: keeper.lat, lon: keeper.lon }, { lat: other.lat, lon: other.lon }) + other.radius));
+        keeper.photoCount = total;
+        drop.add(other.id);
+        for (const [pid, plid] of placeOf) if (plid === other.id) placeOf.set(pid, keeper.id);
+      }
+    }
+  }
+  for (let i = rows.length - 1; i >= 0; i--) if (drop.has(rows[i].id)) rows.splice(i, 1);
+}
+
 function hhmm(epoch: number): string {
   return new Date(epoch * 1000).toISOString().slice(11, 16);
 }
@@ -104,7 +137,7 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
   const store = opts.store ?? process.env.PHOTOGRAPH_STORE ?? DEFAULT_STORE;
   const libs = opts.libraries ?? (existsSync(join(root, "ingest")) ? readdirSync(join(root, "ingest")).sort() : []);
   const geocoder = new Geocoder(join(root, "geo"));
-  const osmCache = join(root, "cache", "osm-reverse.json");
+  const osmCache = join(root, "cache", "osm-reverse-v2.json");
 
   if (existsSync(store)) rmSync(store, { recursive: true, force: true });
   if (existsSync(`${store}.wal`)) rmSync(`${store}.wal`, { force: true });
@@ -163,16 +196,21 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
         districtId = `${cityId}:district:${districtName}`;
         geoNodes.districts.set(districtId, { id: districtId, name: districtName, city: cityId });
       }
+      const area = districtName ?? geoNodes.cities.get(cityId ?? "")?.name ?? "unknown area";
+      const osmName = osm && osm.category !== "highway" ? osm.nameEn || osm.name : null;
       const name =
-        osm?.name ||
+        osmName ||
         landmark ||
-        (osm?.road ? `${osm.road}${osm.suburb ? `, ${osm.suburb}` : ""}` : null) ||
-        `${scene ?? "Place"} in ${districtName ?? geoNodes.cities.get(cityId ?? "")?.name ?? "unknown area"}`;
+        (osm?.road ? `${capitalise(scene ?? "Place")} on ${osm.road}` : null) ||
+        `${capitalise(scene ?? "Place")} in ${area}`;
       placeRows.push({
         id: pl.id,
         library: lib,
         name,
-        kind: osm?.type ?? placeType ?? null,
+        localName: osm?.name && osm.name !== name ? osm.name : null,
+        roadLocal: !osmName && !landmark && osm?.road ? osm.road : null,
+        kind: placeType ?? osm?.type ?? null,
+        osmType: osm?.type ?? null,
         category: osm?.category ?? null,
         address: osm?.displayName ?? null,
         lat: pl.center.lat,
@@ -181,6 +219,21 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
         photoCount: pl.photoIds.length,
         parent: districtId ?? cityId,
       });
+    }
+
+    mergeNamedPlaces(placeRows, placeOf);
+    // English names for CJK venue/road names (original kept as localName)
+    const translated = await translateNames(
+      placeRows.flatMap((r) => [r.name, r.roadLocal].filter(Boolean)),
+      opts.nameWithLlm ?? true,
+    );
+    for (const r of placeRows) {
+      if (hasCjk(r.name)) {
+        r.localName = r.localName ?? r.name;
+        r.name = translated.get(r.name) ?? r.name;
+      }
+      if (r.roadLocal && translated.has(r.roadLocal)) r.name = r.name.replace(r.roadLocal, translated.get(r.roadLocal)!);
+      delete r.roadLocal;
     }
 
     // ---------- events + trips ----------
@@ -317,7 +370,7 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
     load(conn, "UNWIND $rows AS r MERGE (x:District {id: r.id}) SET x.name = r.name WITH x, r MATCH (c:City {id: r.city}) MERGE (x)-[:IN]->(c)", [...geoNodes.districts.values()]);
     load(
       conn,
-      `UNWIND $rows AS r CREATE (p:Place {id: r.id, library: r.library, name: r.name, kind: r.kind, category: r.category, address: r.address,
+      `UNWIND $rows AS r CREATE (p:Place {id: r.id, library: r.library, name: r.name, localName: r.localName, aliasText: r.localName, kind: r.kind, osmType: r.osmType, category: r.category, address: r.address,
          location: point({latitude: r.lat, longitude: r.lon}), radius: r.radius, photoCount: r.photoCount})
        WITH p, r MATCH (parent) WHERE (parent:District OR parent:City) AND parent.id = r.parent CREATE (p)-[:IN]->(parent)`,
       placeRows,

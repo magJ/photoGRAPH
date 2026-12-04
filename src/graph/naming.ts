@@ -55,3 +55,34 @@ export async function nameEvents(items: NamingInput[], allowNetwork = true): Pro
   }
   return out;
 }
+
+const CJK = /[぀-ヿ㐀-䶿一-鿿가-힯]/;
+export function hasCjk(s: string): boolean {
+  return CJK.test(s);
+}
+
+/** Translate place names containing CJK text to concise English (pinyin for proper names). Cached; identity on failure. */
+export async function translateNames(names: string[], allowNetwork = true): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const todo = [...new Set(names.filter(hasCjk))].sort();
+  if (!allowNetwork || !todo.length) return out;
+  for (let i = 0; i < todo.length; i += 120) {
+    const batch = todo.slice(i, i + 120);
+    const prompt =
+      "Translate these Chinese place names (venues, roads, campuses, shops) into concise English as they would appear on an English map. " +
+      "Use pinyin for proper names and translate generic parts (路 -> Road, 公园 -> Park, 学院 -> College). Keep any non-Chinese words. " +
+      'Reply as JSON {"names": {"<original>": "<english>"}}.\n' +
+      batch.join("\n");
+    try {
+      const { text } = await chat(
+        { model: NAMING_MODEL, temperature: 0, max_tokens: 6000, messages: [{ role: "user", content: prompt }], response_format: { type: "json_object" } },
+        { purpose: "naming:places" },
+      );
+      const j = parseJsonReply<{ names: Record<string, string> }>(text);
+      for (const [k, v] of Object.entries(j.names ?? {})) if (typeof v === "string" && v.trim()) out.set(k, v.trim());
+    } catch (e) {
+      console.warn(`place translation failed: ${(e as Error).message.slice(0, 120)}`);
+    }
+  }
+  return out;
+}
