@@ -2,13 +2,79 @@
 
 # photoGRAPH
 
-A web photo library built on [Relate](https://github.com/relatedb/relate), the embedded graph database from Neo4j. It reads a folder of photos and works out who is in them, where and when they were taken, and which events and trips they belong to. All of that is stored as a graph, so you can ask questions that no single photo answers, such as:
-
-> Photos that look like this sunset, from trips Grandma was on, even when she isn't in the frame.
+A photo library on Relate that answers questions no single photo can, such as which photos came from trips Grandma was on, even when she isn't in them.
 
 Made for the Relate by Neo4j Hackathon 2026.
 
 ![A question answered with the graph behind it](docs/img/answer.png)
+
+## Use case
+
+Photo apps are good at finding what is *in* a picture. Many of the questions people actually have are about how pictures relate to each other:
+
+> Photos that look like this sunset, from trips Grandma was on, even when she isn't in the frame.
+
+> Who took this photo? They aren't in it.
+
+> What did we do the night before the museum? Which places do I go often, but never with Sam?
+
+The answers aren't in any one photo. They come from the relationships between photos, people, places, events, trips and phones, so photoGRAPH reads a folder of photos, works out those relationships, and stores them as a graph in [Relate](https://github.com/relatedb/relate), the embedded graph database from Neo4j.
+
+The relationships that matter most:
+
+- **Photo → person** (a recognised face) and **person ↔ person** (photographed together)
+- **Photo → event → trip**, and **event → next event**, built from timestamps and GPS
+- **Photo → place → city → country**
+- **Photo → phone ← person**: who owns the phone that took the photo, which tells you who was holding the camera
+
+## How it uses Relate
+
+- **Mode:** directory store (`data/photograph/`: write-ahead log plus Parquet checkpoints), opened in-process by the Node API through `@relate/relate`. There is no separate database server.
+- **Why this mode:** the store is persistent, so the slow, paid part (describing and embedding photos) happens once, and the app just opens the result. A directory store can also be read by a second process while the app runs, which a single `.rl` file can't (one process only, even read-only). That makes it possible to watch the live store from a terminal:
+
+  ```bash
+  npm start
+  # in another terminal (install the CLI: brew install relatedb/tap/relate)
+  relate -d data/photograph --read-only=live "MATCH (p:Person) RETURN p.name, p.photoCount ORDER BY p.photoCount DESC"
+  ```
+
+  Rename someone in the app and run the query again to see the write. `npm run build-graph -- --store data/photograph.rl` builds a single-file store instead.
+- **What the graph models:** photos, people, pets, places, events, trips, phones, categories and tags, with relationships such as `DEPICTS`, `PART_OF`, `THEN`, `TAKEN_AT`, `SHOT_WITH`, `OWNS` and `APPEARS_WITH`. Every screen in the app is a Cypher query against it. The full model is in [docs/graph-model.md](docs/graph-model.md).
+
+Relate features the app uses:
+
+- Vector indexes on photos, faces and tags; `SEARCH` with a `WHERE` that restricts the search to a set computed by a graph traversal (the "present but not pictured" question)
+- Full-text indexes, a point index for radius queries, and hybrid `SEARCH … COMBINE` (preview feature, used by the `search` question in the demo panel)
+- Quantified path patterns for "what happened before", `SHORTEST` paths for "how are they connected", variable-length `[:IN*]` for place hierarchies
+- `CALL` subqueries with `UNION`, `EXISTS {}`, `COUNT {}`, `COLLECT {}`, pattern comprehensions, and temporal types
+- Constraints and indexes, derived relationships written in Cypher, `db.schema.visualization()`, `result.graph()` for the graph views, and live read-only followers
+
+Relate has no built-in embedding generation or graph algorithms, so embeddings come from an API and the graph is queried with patterns.
+
+## Setup and run
+
+Needs Node 20 or later (tested on 22) on macOS, Linux or Windows x64.
+
+```bash
+git clone https://github.com/magJ/photoGRAPH
+cd photoGRAPH
+npm run setup    # installs dependencies, downloads the sample data (about 720 MB), builds the UI
+npm start        # http://localhost:8787
+```
+
+The sample data is three real personal photo albums from [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench), already indexed. It's downloaded from this repo's `data-v1` release and checked against a checksum file.
+
+No API key is needed to run the app. Without one, search uses keyword matching for text it hasn't seen before, and only the example questions on the Search page work in "ask" mode. To enable the rest, put an [OpenRouter](https://openrouter.ai) key in `.env`:
+
+```
+OPENROUTER_API_KEY=sk-or-...
+```
+
+When it starts, an introduction lets you pick a sample collection and take a two-minute tour, which is the quickest way to see the questions the graph can answer.
+
+## Where the data lives
+
+The persistent Relate store is **`data/photograph/`**. It's built from the ingest records in `data/ingest/`, with thumbnails and previews in `data/derived/`. `npm run setup` downloads all of it, already built, from this repo's `data-v1` release, and `npm run ingest` creates it from your own photos. Nothing in `data/` is committed to git.
 
 ## What it does
 
@@ -23,25 +89,6 @@ Opening a photo shows its faces, place, the events before and after it, the trip
 The first time you open it, an introduction lets you pick a sample collection and start the tour. After that, a floating **Hackathon Demo Tour** panel has the parts that exist for the demo: a guided tour, the dataset switcher, and Relate internals (store statistics, schema, a graph explorer, and every named query with its Cypher).
 
 ![Photo view](docs/img/viewer.png)
-
-## Quick start
-
-Needs Node 20 or later (tested on 22) on macOS, Linux or Windows x64.
-
-```bash
-git clone https://github.com/magJ/photoGRAPH
-cd photoGRAPH
-npm run setup    # installs dependencies, downloads the sample data (about 720 MB), builds the UI
-npm start        # http://localhost:8787
-```
-
-The sample data is three real personal photo albums from [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench), already indexed. It's downloaded from this repo's `data-v1` release and checked against a checksum file. Nothing in `data/` is committed to git.
-
-No API key is needed to run the app. Without one, search uses keyword matching for text it hasn't seen before, and only the example questions on the Search page work in "ask" mode. To enable the rest, put an [OpenRouter](https://openrouter.ai) key in `.env`:
-
-```
-OPENROUTER_API_KEY=sk-or-...
-```
 
 ## Use your own photos
 
@@ -95,30 +142,6 @@ photos ──► EXIF, thumbnails ──► vision description + image embedding
 ```
 
 The node and relationship types are described in [docs/graph-model.md](docs/graph-model.md). Choices of models, with measured cost and quality, are in [docs/model-bakeoff.md](docs/model-bakeoff.md).
-
-## How it uses Relate
-
-Relate runs inside the Node API process (`@relate/relate`, no separate server). Every screen is a Cypher query against one store.
-
-**Storage mode: a directory store** (`data/photograph/`, WAL plus Parquet checkpoints). A directory store can be read by a second process while the app writes to it, which a single `.rl` file can't. That lets you inspect the live store:
-
-```bash
-npm start
-# in another terminal (install the CLI: brew install relatedb/tap/relate)
-relate -d data/photograph --read-only=live "MATCH (p:Person) RETURN p.name, p.photoCount ORDER BY p.photoCount DESC"
-```
-
-Rename someone in the app and run the query again to see the write. `npm run build-graph -- --store data/photograph.rl` builds a single-file store instead.
-
-What the app uses:
-
-- Vector indexes on photos, faces and tags; `SEARCH` with a `WHERE` that restricts the search to a set computed by a graph traversal (the "present but not pictured" question)
-- Full-text indexes, a point index for radius queries, and hybrid `SEARCH … COMBINE` (preview feature, used by the `search` question in the demo panel)
-- Quantified path patterns for "what happened before", `SHORTEST` paths for "how are they connected", variable-length `[:IN*]` for place hierarchies
-- `CALL` subqueries with `UNION`, `EXISTS {}`, `COUNT {}`, `COLLECT {}`, pattern comprehensions, and temporal types
-- Constraints and indexes, derived relationships written in Cypher, `db.schema.visualization()`, `result.graph()` for the graph views, and live read-only followers
-
-Relate has no built-in embedding generation or graph algorithms, so embeddings come from an API and the graph is queried with patterns.
 
 ## Search and how well it works
 
