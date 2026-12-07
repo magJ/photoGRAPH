@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { get, media, post, type NamedQuery, type PhotoLite, type QueryResult } from "../api";
 import type { ViewProps } from "../App";
 import { Answer } from "../components/Answer";
-import { Loading, PhotoGrid } from "../components/common";
+import { PhotoGrid } from "../components/common";
 import { navigate } from "../router";
 import examples from "../ask-examples.json";
 
@@ -17,6 +17,7 @@ interface Entity {
   photos: number | null;
 }
 interface SearchResult {
+  degraded: "no-key" | "unavailable" | null;
   text: string;
   semantic: boolean;
   vectorSource: string | null;
@@ -313,7 +314,13 @@ export function SearchView({ library, openPhoto, query }: ViewProps & { query: U
                 <h3 style={{ margin: 0 }}>
                   Photos{" "}
                   <span className="faint" style={{ textTransform: "none", fontWeight: 400 }}>
-                    {res.semantic ? "· by what they look like and what's in them" : searching ? "" : "· matching words (looking deeper…)"}
+                    {res.semantic
+                      ? "· by what they look like and what's in them"
+                      : res.degraded
+                        ? `· matching words only (${res.degraded === "no-key" ? "no embedding API key set" : "the embedding service isn't reachable"})`
+                        : searching
+                          ? ""
+                          : "· matching words (looking deeper…)"}
                   </span>
                 </h3>
                 <span className="faint small">{Math.round(res.elapsedMs)} ms</span>

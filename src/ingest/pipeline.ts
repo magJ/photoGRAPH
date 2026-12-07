@@ -52,6 +52,20 @@ export function dataRoot(opts?: { dataRoot?: string }): string {
   return opts?.dataRoot ?? process.env.PHOTOGRAPH_DATA ?? join(process.cwd(), "data");
 }
 
+/** Friendly names for libraries (data/libraries.json: {"album1": "Friends & campus"}); the id is the fallback. */
+export function libraryLabels(root = dataRoot()): Record<string, string> {
+  const f = join(root, "libraries.json");
+  return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : {};
+}
+
+export function setLibraryLabel(library: string, label: string, root = dataRoot()): void {
+  const labels = libraryLabels(root);
+  if (labels[library] === label) return;
+  labels[library] = label;
+  mkdirSync(root, { recursive: true });
+  writeFileSync(join(root, "libraries.json"), JSON.stringify(labels, null, 2) + "\n");
+}
+
 export function recordDir(library: string, root = dataRoot()): string {
   return join(root, "ingest", library);
 }
@@ -189,8 +203,11 @@ export async function ingest(opts: IngestOptions): Promise<PhotoRecord[]> {
   return records;
 }
 
-/** Embed a free-text query into the same space as the photos. */
+/**
+ * Embed a free-text query into the same space as the photos. Used while a person waits, so it
+ * fails fast (one 6 s attempt) and callers fall back to keyword search on any error.
+ */
 export async function embedText(text: string): Promise<number[]> {
-  const res = await embed(EMBED_MODEL, [text], { purpose: "embed:query", dimensions: EMBED_DIMS });
+  const res = await embed(EMBED_MODEL, [text], { purpose: "embed:query", dimensions: EMBED_DIMS, attempts: 1, timeoutMs: 6000 });
   return res.vectors[0];
 }

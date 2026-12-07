@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { get, type PhotoLite } from "../api";
 import type { ViewProps } from "../App";
 import { BackLink, Empty, Loading, PhotoGrid, ZoomSlider } from "../components/common";
-import { navigate } from "../router";
 
 const FILTER_KEYS = ["person", "pet", "place", "event", "trip", "tag", "category", "mediaType"] as const;
 

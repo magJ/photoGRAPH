@@ -1,55 +1,8 @@
 import { useEffect, useState } from "react";
 import { fmtDate, get, post, type PhotoLite } from "../api";
 import type { ViewProps } from "../App";
-import { Empty, Loading, PhotoGrid } from "../components/common";
+import { Loading, PhotoGrid } from "../components/common";
 import { navigate } from "../router";
-
-interface PersonRow {
-  id: string;
-  name: string;
-  relation: string | null;
-  aliases: string[];
-  isOwner: boolean;
-  anonymous: boolean;
-  photos: number;
-  firstSeen: string | null;
-  lastSeen: string | null;
-  face: string | null;
-  devices: string[];
-}
-
-export function PeopleView({ library }: ViewProps) {
-  const [people, setPeople] = useState<PersonRow[] | null>(null);
-  useEffect(() => {
-    get<PersonRow[]>("/api/people", { library }).then(setPeople);
-  }, [library]);
-  if (!people) return <Loading />;
-  return (
-    <>
-      <header className="main-header">
-        <div>
-          <h1>People</h1>
-          <div className="sub">Faces found locally (YuNet + SFace), matched to names, clustered when unknown.</div>
-        </div>
-      </header>
-      <div className="content">
-        {people.length === 0 ? <Empty>No people yet. Run face detection during ingest.</Empty> : null}
-        <div className="people">
-          {people.map((p) => (
-            <div key={p.id} className="person" onClick={() => navigate(`/people/${encodeURIComponent(p.id)}`)}>
-              <img className="avatar" src={`/media/person/${encodeURIComponent(p.id)}`} alt="" loading="lazy" />
-              <div className="n">{p.name}</div>
-              <div className="muted">
-                {p.relation ? `${p.relation} · ` : ""}
-                {p.photos} photos
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </>
-  );
-}
 
 interface PersonDetail {
   person: Record<string, any>;

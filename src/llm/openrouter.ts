@@ -10,13 +10,17 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { dirname, join } from "node:path";
 import { loadEnv } from "../env.js";
 
-const API = "https://openrouter.ai/api/v1";
+const API = process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
 
 export interface CallOptions {
   /** Label written to the cost ledger, e.g. "vision:album1". */
   purpose?: string;
   /** Skip the cache read (still writes). */
   refresh?: boolean;
+  /** Give up on a single HTTP request after this long (default 120 s; interactive calls use less). */
+  timeoutMs?: number;
+  /** Total attempts including the first (default 4, with exponential backoff). */
+  attempts?: number;
 }
 
 export interface ChatUsage {
@@ -40,7 +44,7 @@ export function hasApiKey(): boolean {
 }
 
 function cacheDir(): string {
-  return process.env.PHOTOGRAPH_CACHE_DIR ?? join(process.cwd(), "data", "cache", "openrouter");
+  return process.env.PHOTOGRAPH_CACHE_DIR ?? join(process.env.PHOTOGRAPH_DATA ?? join(process.cwd(), "data"), "cache", "openrouter");
 }
 
 function ledgerPath(): string {
@@ -84,16 +88,26 @@ async function cachedPost<T>(path: string, body: unknown, opts: CallOptions = {}
   const apiKey = process.env.OPENROUTER_API_KEY!;
 
   let lastErr: unknown;
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const res = await fetch(`${API}${path}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "X-Title": "photoGRAPH",
-      },
-      body: JSON.stringify(body),
-    });
+  const attempts = opts.attempts ?? 4;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    let res: Response;
+    try {
+      res = await fetch(`${API}${path}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "X-Title": "photoGRAPH",
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(opts.timeoutMs ?? 120_000),
+      });
+    } catch (e) {
+      // offline, DNS failure, timeout: retry, then surface a plain message
+      lastErr = new Error(`OpenRouter unreachable: ${(e as Error).name === "TimeoutError" ? "timed out" : (e as Error).message}`);
+      if (attempt < attempts - 1) await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+      continue;
+    }
     const text = await res.text();
     if (res.ok) {
       const data = JSON.parse(text) as T & { usage?: ChatUsage; error?: unknown };
@@ -121,7 +135,7 @@ async function cachedPost<T>(path: string, body: unknown, opts: CallOptions = {}
       lastErr = new Error(`OpenRouter HTTP ${res.status}: ${text.slice(0, 500)}`);
       if (res.status !== 429 && res.status < 500) break;
     }
-    await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+    if (attempt < attempts - 1) await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
   }
   throw lastErr;
 }

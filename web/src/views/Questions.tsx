@@ -124,7 +124,7 @@ function QueryRunner({ q, library, people, openPhoto, initial }: { q: NamedQuery
       {running && !result ? <Loading label="Querying Relate" /> : null}
       {result?.offline ? (
         <div className="chip" style={{ alignSelf: "flex-start" }}>
-          Offline mode: no OpenRouter key, so the text wasn't embedded. This is full-text search only.
+          Semantic search isn't available (no API key, or the service can't be reached), so these are keyword matches only.
         </div>
       ) : null}
       {result ? <ResultView result={result} onOpenPhoto={openPhoto} features={q.features} /> : null}

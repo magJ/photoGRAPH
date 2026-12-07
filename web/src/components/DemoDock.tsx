@@ -1,7 +1,7 @@
 import { Minus, Play } from "lucide-react";
 import { Logo } from "../icons";
 import { useEffect, useState } from "react";
-import { get, LIBRARY_LABELS } from "../api";
+import { get } from "../api";
 import type { Library } from "../App";
 import { navigate } from "../router";
 
@@ -93,7 +93,7 @@ export function DemoDock({
         <div className="dock-body">
           {libraries.map((l) => (
             <button key={l.id} className={`lib-card ${l.id === library ? "on" : ""}`} onClick={() => setLibrary(l.id)}>
-              <b>{LIBRARY_LABELS[l.id] ?? l.name}</b>
+              <b>{l.name}</b>
               <span className="faint small">
                 {l.photos.toLocaleString()} photos · {l.people} people · {l.trips} trips{l.home ? ` · home ${l.home}` : ""}
               </span>

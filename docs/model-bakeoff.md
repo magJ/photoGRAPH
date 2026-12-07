@@ -1,6 +1,6 @@
 # Model bake-off (2 Dec 2026)
 
-Small, measured comparisons on PhotoBench album1 before choosing ingest models. Script: [`scripts/bakeoff.ts`](../scripts/bakeoff.ts). All calls via OpenRouter; costs are the `usage.cost` OpenRouter reported.
+Small, measured comparisons on PhotoBench album1 before choosing ingest models. Script: [`eval/model-bakeoff.ts`](../eval/model-bakeoff.ts). All calls via OpenRouter; costs are the `usage.cost` OpenRouter reported.
 
 ## Vision (caption + tags + OCR + people, structured JSON)
 
@@ -32,7 +32,7 @@ Small, measured comparisons on PhotoBench album1 before choosing ingest models. 
 
 OpenRouter has no face-identity embedding models, so faces run locally: OpenCV Zoo **YuNet** (detection, 5 landmarks) and **SFace** (128-d identity embedding) through onnxruntime-node, ~0.1 s/photo on an M2 Pro.
 
-Check: for PhotoBench album1's tagged photos, match each tagged person to the best face in the photo using only one reference crop per person, and count how often that face's nearest reference is the right person: **75 / 87 = 86%** (`scripts/eval-face-refs.ts`).
+Check: for PhotoBench album1's tagged photos, match each tagged person to the best face in the photo using only one reference crop per person, and count how often that face's nearest reference is the right person: **75 / 87 = 86%** (`eval/face-refs.ts`).
 
 ## Totals
 

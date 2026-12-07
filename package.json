@@ -12,20 +12,15 @@
     "web"
   ],
   "scripts": {
+    "start": "tsx src/server/index.ts",
+    "dev": "concurrently -n api,web \"npm:start\" \"npm -w web run dev\"",
+    "setup": "bash scripts/setup.sh",
     "ingest": "tsx src/cli.ts ingest",
     "build-graph": "tsx src/cli.ts build",
-    "query": "tsx src/cli.ts query",
-    "ask": "tsx src/cli.ts ask",
-    "server": "tsx src/server/index.ts",
-    "dev": "concurrently -n api,web \"npm:server\" \"npm -w web run dev\"",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "start": "tsx src/server/index.ts",
-    "setup": "bash scripts/setup.sh",
-    "eval": "tsx eval/run.ts",
-    "faces": "tsx scripts/faces.ts",
     "build-web": "npm -w web run build",
-    "screenshots": "tsx scripts/screenshot.ts"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && npm -w web exec tsc -- --noEmit",
+    "eval": "tsx eval/run.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

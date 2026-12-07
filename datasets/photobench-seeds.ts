@@ -1,7 +1,7 @@
 /**
  * Build a people seed file (data/seeds/<album>.json) from PhotoBench's face_info:
  * names/nicknames per face id, reference face crops (embedded locally), and the
- * labelled photo -> face ids map. Usage: tsx scripts/photobench-seeds.ts album1 [album2 ...]
+ * labelled photo -> face ids map. Usage: tsx datasets/photobench-seeds.ts album1 [album2 ...]
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

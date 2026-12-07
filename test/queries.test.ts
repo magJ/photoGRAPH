@@ -10,10 +10,15 @@ import { writeFixture } from "./fixture.js";
 const root = mkdtempSync(join(tmpdir(), "photograph-test-"));
 process.env.PHOTOGRAPH_DATA = root;
 process.env.PHOTOGRAPH_OSM = "0";
+process.env.PHOTOGRAPH_CACHE_DIR = join(root, "cache", "openrouter");
+// a key, but an API that refuses connections: embedding calls fail the way an outage would
+process.env.OPENROUTER_API_KEY = "test-key";
+process.env.OPENROUTER_BASE_URL = "http://127.0.0.1:1";
 
 const { buildStore } = await import("../src/graph/build.js");
 const { rowsOf } = await import("../src/graph/relate.js");
 const { runNamedQuery } = await import("../src/queries/run.js");
+const { search } = await import("../src/server/search.js");
 
 let conn: import("../src/graph/relate.js").RelateConnection;
 let counts: Record<string, number>;
@@ -107,5 +112,29 @@ describe("other queries", () => {
     const country = run.rows.find((r: any) => r.level === "Country") as any;
     expect(country.name).toBe("Australia");
     expect(country.photos).toBe(34);
+  });
+});
+
+describe("when the embedding API is unavailable", () => {
+  it("search falls back to keyword results and says why", async () => {
+    const r = await search(conn, "fx", "seafood dinner", "full");
+    expect(r.semantic).toBe(false);
+    expect(r.degraded).toBe("unavailable");
+    expect(r.photos.map((p) => p.id)).toContain("dinner");
+  });
+
+  it("the search question falls back to full-text and still answers", async () => {
+    const run = await runNamedQuery(conn, "search", "fx", { text: "museum", limit: 5 });
+    expect(run.offline).toBe(true);
+    expect(run.rows.length).toBeGreaterThan(0);
+  });
+
+  it("with no key at all it degrades the same way", async () => {
+    const key = process.env.OPENROUTER_API_KEY;
+    process.env.OPENROUTER_API_KEY = "";
+    const r = await search(conn, "fx", "museum gallery", "full");
+    process.env.OPENROUTER_API_KEY = key;
+    expect(r.degraded).toBe("no-key");
+    expect(r.photos.length).toBeGreaterThan(0);
   });
 });

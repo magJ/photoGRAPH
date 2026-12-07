@@ -224,14 +224,15 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
     return c.json(await search(conn, library, c.req.query("q") ?? "", mode));
   });
 
-  // a photo with interesting connections for the guided tour: several named people, not a selfie
+  // a photo with interesting connections for the guided tour: a few faces (not a crowd), 2+ named, not a selfie
   // (so someone else held the camera), a place, an event, ideally on a trip
   app.get("/api/demo-photo", (c) => {
     const library = c.req.query("library") ?? "album1";
     const pick = (minPeople: number) =>
       q(
         `MATCH (p:Photo {library: $library})-[:DEPICTS]->(x:Person) WHERE NOT x.anonymous
-         WITH p, count(x) AS people WHERE people >= $minPeople AND NOT coalesce(p.selfie, false)
+         WITH p, count(x) AS people
+         WHERE people >= $minPeople AND NOT coalesce(p.selfie, false) AND COUNT { (p)-[:HAS_FACE]->() } <= 6
          MATCH (p)-[:PART_OF]->(e:Event)
          MATCH (p)-[:TAKEN_AT]->(:Place)
          OPTIONAL MATCH (e)-[:PART_OF]->(t:Trip)
@@ -324,20 +325,6 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
                 reduce(acc = [], n IN [(t)<-[:PART_OF]-(:Event)<-[:PART_OF]-(:Photo)-[:DEPICTS]->(who:Person) WHERE NOT who.isOwner | who.name] |
                   CASE WHEN n IN acc THEN acc ELSE acc + n END) AS people
          ORDER BY t.startTs DESC`,
-        { library },
-      ),
-    );
-  });
-
-  app.get("/api/events", (c) => {
-    const library = c.req.query("library") ?? "album1";
-    return c.json(
-      q(
-        `MATCH (e:Event {library: $library})
-         RETURN e.id AS id, e.name AS name, e.start AS start, e.photoCount AS photos, e.city AS city,
-                [(e)<-[:PART_OF]-(p:Photo) | p.thumb][..3] AS thumbs,
-                [(e)-[:PART_OF]->(t:Trip) | t.name][0] AS trip
-         ORDER BY e.startTs DESC`,
         { library },
       ),
     );

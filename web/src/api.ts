@@ -65,7 +65,6 @@ export interface QueryResult {
 }
 
 export const media = (p?: string | null) => (p ? `/media/${p.split("/").map(encodeURIComponent).join("/")}` : "");
-export const faceUrl = (faceId?: string | null) => (faceId ? `/media/face/${encodeURIComponent(faceId)}` : "");
 
 async function handle<T>(res: Response): Promise<T> {
   const body = await res.json().catch(() => ({ error: res.statusText }));
@@ -117,8 +116,3 @@ export function photosFromRows(rows: Record<string, any>[]): PhotoLite[] {
   return out;
 }
 
-export const LIBRARY_LABELS: Record<string, string> = {
-  album1: "Friends & campus",
-  album2: "Couple",
-  album3: "Family",
-};

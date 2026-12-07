@@ -10,9 +10,6 @@ import { graphOf } from "../queries/run.js";
 import { rowsOf, type RelateConnection } from "../graph/relate.js";
 import { QUERIES } from "../queries/catalog.js";
 import { chat, parseJsonReply } from "./openrouter.js";
-import { DEFAULT_STORE } from "../graph/build.js";
-import { openStore } from "../graph/relate.js";
-import { cell } from "../queries/cli.js";
 
 export const ASK_MODEL = process.env.PHOTOGRAPH_ASK_MODEL ?? "google/gemini-3.8-flash";
 
@@ -182,17 +179,4 @@ export function libraryContext(conn: RelateConnection, library: string): string 
     `cities: ${uniq(facts.cities).slice(0, 40).join(", ")}`,
     `trips: ${uniq(facts.trips).slice(0, 30).join("; ")}`,
   ].join("\n");
-}
-
-export async function askCli(question: string, flags: Record<string, string>): Promise<void> {
-  const db = openStore(flags.store ?? process.env.PHOTOGRAPH_STORE ?? DEFAULT_STORE, { readOnly: true });
-  const conn = db.connect();
-  const r = await ask(conn, question, flags.library ?? "album1", flags.model ?? ASK_MODEL);
-  console.log(r.cypher + "\n");
-  if (r.embed) console.log(`(embedded "${r.embed}" as $vector)`);
-  console.log(r.explanation);
-  for (const a of r.attempts.filter((a) => a.error)) console.log(`  retry after error: ${a.error}`);
-  console.log(`\n${r.rows.length} rows`);
-  const cols = r.columns.filter((c) => c !== "path");
-  for (const row of r.rows.slice(0, 15)) console.log("• " + cols.map((c) => `${c}: ${cell(row[c])}`).join(" | "));
 }

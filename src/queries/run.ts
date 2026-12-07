@@ -1,7 +1,6 @@
 import { embedText } from "../ingest/pipeline.js";
 import { plain, rowsOf, type RelateConnection } from "../graph/relate.js";
 import { getQuery, type NamedQuery } from "./catalog.js";
-import { OfflineError } from "../llm/openrouter.js";
 
 export interface GraphNode {
   id: string;
@@ -127,7 +126,7 @@ export async function runNamedQuery(
       try {
         params[p.vectorParam] = await embedText(String(params[p.name] ?? ""));
       } catch (e) {
-        if (!(e instanceof OfflineError) || !q.offlineCypher) throw e;
+        if (!q.offlineCypher) throw e; // any embedding failure (no key, no network, API error) falls back
         cypher = q.offlineCypher;
         offline = true;
       }

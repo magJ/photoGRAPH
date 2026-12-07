@@ -2,7 +2,7 @@
  * Model bake-off on a small PhotoBench sample.
  *   A) vision: N photos x vision models -> cost, latency, output saved for review
  *   B) embeddings: text->image retrieval on PhotoBench validation queries (recall@k, MRR)
- * Usage: tsx scripts/bakeoff.ts [vision|embed|all]
+ * Usage: tsx eval/model-bakeoff.ts [vision|embed|all]
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -72,7 +72,7 @@ async function embedBakeoff() {
   const r = rng(7);
   while (pool.size < 150) pool.add(names[Math.floor(r() * names.length)]);
   const files = [...pool];
-  const prepped = [];
+  const prepped: Awaited<ReturnType<typeof prep>>[] = [];
   for (const f of files) prepped.push(await prep(f));
   console.log(`pool ${files.length} images, ${vq.length} queries`);
 

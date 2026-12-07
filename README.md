@@ -1,266 +1,177 @@
-<img src="web/public/brand/photoGRAPH-app-icon.svg" width="88" alt="photoGRAPH logo" />
+<img src="web/public/brand/photoGRAPH-app-icon.svg" width="72" alt="photoGRAPH logo" />
 
 # photoGRAPH
 
-**A local-first photo library explorer built on [Relate](https://github.com/relatedb/relate), the embedded graph database from Neo4j.**
+A web photo library built on [Relate](https://github.com/relatedb/relate), the embedded graph database from Neo4j. It reads a folder of photos, works out who is in them, where and when they were taken, and which events and trips they belong to, and stores all of it as a graph. That makes questions possible that no single photo can answer, such as:
 
-photoGRAPH turns a folder of photos into a graph of photos, people, faces, devices, places, events and trips, adds image embeddings, and answers questions a normal photo app can't, because the answer isn't in any single photo:
+> Photos that look like this sunset, from trips Grandma was on, even when she isn't in the frame.
 
-> *"Photos that look like this sunset, from trips Grandma was on, even when she isn't in the frame."*
+Made for the Relate by Neo4j Hackathon 2026.
 
-That is one Cypher query: a vector search whose candidate set is computed by a four-hop traversal (person → photos of them or the phone they own → events → whole trips → every photo on those trips, minus the ones they're in).
-
-![Present but not pictured: the evidence graph, photos drawn as thumbnails and people as faces](docs/img/questions.png)
-
-![The photo viewer: faces, place hierarchy, the events before and after, and "who took this?"](docs/img/viewer.png)
-
-Built for the **Relate by Neo4j Hackathon 2026**.
-
----
-
-## Contents
-
-- [What it does](#what-it-does)
-- [How it uses Relate](#how-it-uses-relate)
-- [The questions](#the-questions)
-- [Does the graph help? (eval)](#does-the-graph-help)
-- [Run it](#run-it)
-- [Where the data lives](#where-the-data-lives)
-- [How the graph is built](#how-the-graph-is-built)
-- [Limits](#limits)
-- [Credits, data and AI disclosure](#credits-data-and-ai-disclosure)
+![A question answered with the graph behind it](docs/img/answer.png)
 
 ## What it does
 
-A read-only web photo library that looks and works like Apple Photos, with a graph engine underneath. Three places to go:
+The app is read-only and has three sections, modelled on Apple Photos.
 
-| | |
+- **Library**: every photo in time order, as Years, Months or All Photos, with a scrubber to jump to any month.
+- **Collections**: People & Pets, Trips, Places (on a map), Categories such as Food or Nature, and Media Types such as Selfies.
+- **Search**: one box. It searches people, places, trips and photos as you type, and answers plain-English questions. Behind "Show how" is the path through the graph that produced the answer, and behind "Advanced" is the Cypher.
+
+Opening a photo shows its faces, place, the events before and after it, the trip it belongs to, and the phone it was taken on. "Who took this?" infers the photographer from who owns the phone and who else was at the event.
+
+A floating **Hackathon Demo** panel holds the parts that are for the demo rather than everyday use: a guided tour, the dataset switcher, and Relate internals (store statistics, schema, a graph explorer, and every named query with its Cypher).
+
+![Photo view](docs/img/viewer.png)
+
+## Quick start
+
+Needs Node 20 or later (tested on 22) on macOS, Linux or Windows x64.
+
+```bash
+git clone https://github.com/magJ/photoGRAPH
+cd photoGRAPH
+npm run setup    # installs dependencies, downloads the sample data (about 720 MB), builds the UI
+npm start        # http://localhost:8787
+```
+
+The sample data is three real personal photo albums from [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench), already indexed. It's downloaded from this repo's `data-v1` release and checked against a checksum file. Nothing in `data/` is committed to git.
+
+No API key is needed to run the app. Without one, search uses keyword matching for text it hasn't seen before, and only the example questions on the Search page work in "ask" mode. To enable the rest, put an [OpenRouter](https://openrouter.ai) key in `.env`:
+
+```
+OPENROUTER_API_KEY=sk-or-...
+```
+
+## Use your own photos
+
+```bash
+npm run ingest -- ~/Pictures/holiday
+```
+
+This adds the folder as a library, whatever its size. It reads EXIF, makes thumbnails, describes and embeds each photo, finds faces, and rebuilds the store. Any folder of JPEG, PNG, HEIC, WebP or TIFF works, and sub-folders are included. The command is safe to re-run; only missing work is done.
+
+Describing and embedding costs about $1.60 per 1,000 photos with the default models (Gemini 3.5 Flash Lite and Gemini Embedding 2, through OpenRouter). The command shows an estimate and asks before spending. Try a small batch first with `--limit 50`. Face detection runs locally and is free.
+
+| Option | |
 |---|---|
-| **Library** | every photo in time order, Years → Months → All Photos, with a scrubber to jump to any month; each day labelled with the event found in it ("Hotpot dinner in Hangzhou") |
-| **Collections** | **People & Pets** (faces recognised locally; pets told apart by their markings), **Trips** (runs of events away from home), **Places** (map, District → City → Region → Country), **Categories** (Food & Drink, Animals, Nature, Night…), **Media Types** (Selfies, Panoramas, Screenshots, Documents) |
-| **Search** | one box: search-as-you-type over people, pets, places, trips and photos (image-vector search, typically 20–100 ms), **or ask a question** in plain English. Empty, it offers the graph questions a photo app can't answer ("Photos like this one from trips Mingming was on, even when they're not in them"). Answers show photos first; **Show how** animates the evidence through the graph; **Advanced** reveals the Cypher. |
-| **Photo viewer** | face boxes, place breadcrumb, the events before and after, the trip, the device and who owns it, **"Who took this?"**, visually similar photos |
+| `--library <id>` | library id (default: the folder name) |
+| `--label <name>` | name shown in the app |
+| `--seeds <file>` | people you already know, see below |
+| `--limit <n>` | only the first n photos |
+| `--yes` | don't ask before spending |
+| `--local` | no API calls: EXIF, thumbnails and faces only |
+| `--no-llm` | skip event titles, place-name translation and pet grouping |
+| `--osm` | name places using OpenStreetMap (sends photo coordinates to openstreetmap.org) |
+| `--no-build` | don't rebuild the store; run `npm run build-graph` later |
 
-A floating **Demo** panel (minimisable) holds what's there for the hackathon rather than for everyday use: a **guided tour** that drives the app through its features, the **dataset** switcher (three PhotoBench albums), and the **Relate** internals (store stats, schema, indexes, the graph explorer, every named query with its Cypher).
+Rebuilding the store replaces `data/photograph`, so stop `npm start` first. Relate allows only one writer per store.
+
+**Naming people.** Without help, faces are grouped into "Person 1, 2, …" which you can rename in the app. To name them up front, pass a seeds file with one or more photos of each person:
+
+```json
+{ "people": [
+  { "name": "Me", "isOwner": true, "images": ["faces/me.jpg"] },
+  { "name": "Anna", "relation": "wife", "images": ["faces/anna1.jpg", "faces/anna2.jpg"] }
+] }
+```
+
+Paths are relative to the seeds file. Marking one person as `isOwner` lets the app infer which phones are theirs.
+
+**New datasets.** Dataset-specific preparation lives in `datasets/`. `datasets/photobench-seeds.ts` shows an adapter that turns PhotoBench's face labels into a seeds file.
+
+## How it works
+
+```
+photos ──► EXIF, thumbnails ──► vision description + image embedding (OpenRouter)
+                          └──► faces: YuNet detect + SFace recognise (local, ONNX)
+                                      │
+                                      ▼
+            places (GPS clusters, named via GeoNames/OSM), events (time gaps), trips (away from home),
+            people (seeds + clustering), phone ownership (selfies, usage), pets, categories
+                                      │
+                                      ▼
+                         Relate store (data/photograph)  ◄── Node API ◄── React app
+```
+
+The node and relationship types are described in [docs/graph-model.md](docs/graph-model.md). Choices of models, with measured cost and quality, are in [docs/model-bakeoff.md](docs/model-bakeoff.md).
 
 ## How it uses Relate
 
-Relate is embedded in the Node API process (`@relate/relate`, in-process, no server). Everything the app knows is in one store, and every screen is a Cypher query against it.
+Relate runs inside the Node API process (`@relate/relate`, no separate server). Every screen is a Cypher query against one store.
 
-**Storage mode: a directory store** (`data/photograph/`: WAL + Parquet checkpoints). We chose the directory over a single `.rl` file for one reason: a directory store can be followed by a **live read-only reader** while the app is writing (`relate --read-only=live`), so you can inspect the exact store the app is using, as it changes. A `.rl` file refuses any second open while a writer holds it. (`npm run build-graph -- --store data/photograph.rl` still builds a single-file store if you want one.)
-
-Relate features the project depends on:
-
-| Feature | Where |
-|---|---|
-| **Vector index + `SEARCH`** (768-d image embeddings, `WITH [library, year]` pre-filter) | similar photos, search, query 1 |
-| **Vector search restricted to a graph-computed set** (`SEARCH p IN (VECTOR INDEX … WHERE p IN pool …)`) | *present but not pictured* |
-| **Second vector index** (128-d face embeddings) | *find this face* |
-| **Full-text index** (english analyzer, fuzzy, Lucene syntax) and a second one over names (`standard-folding`) | search, *what happened before* |
-| **Hybrid `SEARCH … COMBINE`** (vector + full-text, weighted reciprocal rank fusion; preview gate `hybrid-search`) | the `search` question in the demo area. The search bar itself uses vector-only: [measured](eval/SEARCH-MODES.md) no less accurate and 7× faster |
-| **Point index + `point.distance`** | *near here, with them*, places |
-| **Quantified path patterns** `(:Event)-[:THEN]->{1,8}(:Event)` | *what happened before/after* |
-| **`SHORTEST 1` path selector** over mixed node types | *how are they connected* |
-| **Variable-length containment** `[:IN*1..4]` | place hierarchy roll-ups |
-| **`CALL (x) { … UNION … }`**, `EXISTS {}`, `COUNT {}`, `COLLECT {}`, pattern comprehensions | presence evidence, rosters |
-| **Temporal types** (`localdatetime`, `date.ordinalDay`, `duration.inDays`) | traditions, reunions |
-| **Constraints + range indexes**, `SHOW INDEXES`, `db.schema.visualization()` | build, Store page |
-| **Derived relationships written in Cypher** (`APPEARS_WITH` with counts and first/last dates) | social queries |
-| **Writes from the UI** (rename a person) | People page, persisted to the WAL |
-| **`relate serve --mcp`** (the store as MCP tools for an agent) | [use with Claude Desktop / Claude Code](#use-the-graph-from-an-ai-agent-mcp) |
-| **`result.graph()`** (de-duplicated nodes/relationships of a result) | every graph view |
-| **A third vector index, on `Tag` nodes** (the tag vocabulary, pre-embedded) | search-as-you-type: a known word gets its vector from the graph, so semantic search needs no API call |
-
-Relate does not ship embedding generation or graph algorithms; both are done outside (see [Limits](#limits)).
-
-## The questions
-
-Each is one parameterised Cypher query in [`src/queries/catalog.ts`](src/queries/catalog.ts), runnable from the UI or the CLI (`npm run query -- <name> --library album3`).
-
-| Query | Question | What makes it a graph question |
-|---|---|---|
-| `present-not-pictured` | Photos like this one, from trips a person was on, without them in the frame | presence = pictured **or** owns the phone that shot it; widened to whole trips; vector search over that set |
-| `who-took-this` | Who was holding the camera? | device ownership (inferred from selfies/usage) + who else was at the event + who appears with the people in frame |
-| `what-happened-before` | Where did we eat the night before the museum? | full-text anchor → walk the `:THEN` event chain → filter by content |
-| `bridges` | Who connects people who never appear together? | negated pattern + evidence photos for both sides |
-| `social-graph` | Who appears with whom, how often, since when? | derived `APPEARS_WITH` edges |
-| `traditions` | Places we return to at the same time of year, with whom | events × city × day-of-year across years |
-| `near-here-with-them` | Photos near a point, from events with people I haven't seen since… | point index → event → people → `lastSeen` |
-| `how-connected` | Shortest chain of photos/events linking two people | `SHORTEST 1` over `DEPICTS|PART_OF` |
-| `places-never-with` | Places I go 3+ times but never with X | visits per place, `NONE` over presence evidence |
-| `trip-roster` | Who came on each trip (in frame vs only behind the camera) | photos → events → trips, faces vs device owners |
-| `reunions` | People I used to photograph and haven't for a while | derived `photoCount` / `lastSeen` |
-| `find-face` | Where else does this face appear? | face vector index → photo → event → person |
-| `world` | Photos per country / region / city | `[:IN*1..4]` roll-up |
-| `search` | Find photos by description (demo area) | `SEARCH … COMBINE` hybrid; the search bar uses plain vector search |
-
-## Does the graph help?
-
-`npm run eval` answers [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench) validation queries, which come with ground-truth photo sets, three ways: image-vector search only (what a "smart search" photo app does), Relate hybrid search (vector + full-text), and the graph (an LLM writes one Cypher query over people, places, time and vectors).
-
-Results (30 questions, 10 per album, stratified by PhotoBench's query type; run 4 Dec 2026):
-
-| Query type | n | vector recall@10 | hybrid recall@10 | **graph recall@10** | vector hit@10 | **graph hit@10** |
-|---|---|---|---|---|---|---|
-| all | 30 | 67% | 65% | **79%** | 77% | **90%** |
-| V: visual only ("kitten sleeping") | 12 | 90% | 81% | **90%** | 92% | **92%** |
-| M: time / place ("photos taken in Keqiao", "Labor Day 2023") | 9 | 69% | 68% | **83%** | 78% | **89%** |
-| F: people ("night out with Hao and Chenyang") | 9 | 36% | 40% | **60%** | 56% | **89%** |
-
-The graph ties pure vector search on purely visual questions, and wins where the answer depends on *who* and *where/when*: the facts a photo's pixels don't contain. It also finds more of the full answer set (recall over its returned set: 91% vs 65%), at lower precision, because it returns up to 50 photos where the baselines return 10.
-
-Caveats: 30 questions is a small sample. People are identified with the help of PhotoBench's own face-ID labels (part of the dataset's provided metadata, used here as tagged seed photos, the way a user tags a few faces in a photo app), so the F row partly measures the labels. The eval costs about $0.25 per run.
-
-Full per-question results: [`eval/REPORT.md`](eval/REPORT.md).
-
-**Do the image embeddings earn their keep for search?** Yes, clearly. On all 270 PhotoBench validation queries with ground truth ([`eval/SEARCH-MODES.md`](eval/SEARCH-MODES.md), `npx tsx eval/search-modes.ts`):
-
-| Search mode | hit@10 | recall@10 | Relate query time (median) |
-|---|---|---|---|
-| keyword only (captions, tags, OCR text) | 58% | 42% | 61 ms |
-| **vector only** | **77%** | **63%** | **9 ms** |
-| hybrid (`COMBINE`) | 76% | 61% | 65 ms |
-
-Vector search beats the text labels on every query type, including time/place and people questions. Fusing the two added nothing, so the search bar is vector-only. The slowness people feel is the API call to embed *new* query text (median 700 ms), not the search. So the app avoids that call where it can: the tag vocabulary is pre-embedded and stored on the `Tag` nodes (behind a third vector index), and a query made only of known words gets its vector by summing theirs, with no network call. That is 24% of the validation queries, at 95% hit / 83% recall against 97% / 91% for the real embedding ([`eval/composed-vectors.ts`](eval/composed-vectors.ts)). Anything else shows keyword results immediately and swaps in vector results when the embedding returns.
-
-## Run it
-
-Requirements: Node 20+ (tested on 22), macOS or Linux (the Relate npm package ships macOS arm64/x64, Linux x64/arm64, Windows x64 binaries). No API key is needed to run the app.
+**Storage mode: a directory store** (`data/photograph/`, WAL plus Parquet checkpoints). A directory store can be read by a second process while the app writes to it, which a single `.rl` file can't. That lets you inspect the live store:
 
 ```bash
-git clone <this repo> && cd photoGRAPH
-npm run setup            # npm ci, download + verify the data packs from the GitHub release (~720 MB), build the UI
-npm start                # http://localhost:8787
-```
-
-Without an `OPENROUTER_API_KEY`, everything works except free-text **Ask** questions that aren't cached, and the search bar falls back to full-text only (the UI says so). To enable them, put a key in `.env`:
-
-```bash
-echo "OPENROUTER_API_KEY=sk-or-..." > .env
-```
-
-### Inspect the store while the app runs
-
-```bash
-# terminal 1
 npm start
-# terminal 2: a live read-only follower of the same store
+# in another terminal (install the CLI: brew install relatedb/tap/relate)
 relate -d data/photograph --read-only=live "MATCH (p:Person) RETURN p.name, p.photoCount ORDER BY p.photoCount DESC"
 ```
 
-Rename someone on the People page and run the second command again: the follower sees the write. (Install the CLI with `brew install relatedb/tap/relate` or `curl -sSfL https://relatedb.ai/install.sh | bash`.)
+Rename someone in the app and run the query again to see the write. `npm run build-graph -- --store data/photograph.rl` builds a single-file store instead.
 
-### Use the graph from an AI agent (MCP)
+What the app uses:
 
-Relate serves a store as MCP tools (`get_schema` and `read_cypher`; `write_cypher` too when not read-only). For Claude Desktop, add to `claude_desktop_config.json`:
+- Vector indexes on photos, faces and tags; `SEARCH` with a `WHERE` that restricts the search to a set computed by a graph traversal (the "present but not pictured" question)
+- Full-text indexes, a point index for radius queries, and hybrid `SEARCH … COMBINE` (preview feature, used by the `search` question in the demo panel)
+- Quantified path patterns for "what happened before", `SHORTEST` paths for "how are they connected", variable-length `[:IN*]` for place hierarchies
+- `CALL` subqueries with `UNION`, `EXISTS {}`, `COUNT {}`, `COLLECT {}`, pattern comprehensions, and temporal types
+- Constraints and indexes, derived relationships written in Cypher, `db.schema.visualization()`, `result.graph()` for the graph views, and live read-only followers
 
-```json
-{
-  "mcpServers": {
-    "photograph": {
-      "command": "relate",
-      "args": ["serve", "--database", "/path/to/photoGRAPH/data/photograph", "--read-only=live", "--preview", "hybrid-search", "--mcp", "stdio"]
-    }
-  }
-}
-```
+Relate has no built-in embedding generation or graph algorithms, so embeddings come from an API and the graph is queried with patterns.
 
-For Claude Code: `claude mcp add photograph -- relate serve --database "$PWD/data/photograph" --read-only=live --mcp stdio`. [`docs/graph-model.md`](docs/graph-model.md) makes a good first message. `--read-only=live` lets the agent run beside the app and see its writes.
+## Search and how well it works
 
-### Browse it in Neo4j Browser
+Two measurements on PhotoBench's validation queries, which come with ground-truth photo sets:
 
-```bash
-relate serve --database data/photograph --read-only=live --bolt 7687
-```
+| | hit@10 | recall@10 | Relate time |
+|---|---|---|---|
+| keyword search over captions and tags | 58% | 42% | 61 ms |
+| **vector search over image embeddings** | **77%** | **63%** | **9 ms** |
+| keyword and vector fused (`COMBINE`) | 76% | 61% | 65 ms |
 
-Then open [browser.neo4j.io](https://browser.neo4j.io), connect to `bolt://localhost:7687` as user `relate` with the token `relate serve` prints (it is also saved to `data/photograph.auth-token`), and run any query from [`src/queries/catalog.ts`](src/queries/catalog.ts).
+The search bar uses vector search alone, since fusing added no accuracy. Embedding *new* query text needs an API call (about 700 ms), so the tag vocabulary is pre-embedded and a query made only of known words is composed locally with no network call. If the embedding service is unreachable, search falls back to keyword results and says so. See [eval/SEARCH-MODES.md](eval/SEARCH-MODES.md).
 
-### CLI
+For people and place questions, letting a language model write Cypher over the graph beats image search alone: on 30 sampled questions, recall@10 was 79% against 67% overall, and 60% against 36% for questions about people. Details, including where it doesn't help, are in [eval/REPORT.md](eval/REPORT.md). Run it with `npm run eval`.
 
-```bash
-npm run query -- list                                  # the named queries
-npm run query -- present-not-pictured --library album3 --person "Zhang Xiaoli" --cypher
-npm run ask -- "which trips was my boyfriend on?" --library album1
-```
-
-### Rebuild everything from scratch
+## Development
 
 ```bash
-npm run setup -- --rebuild      # downloads cached model outputs + ingest records, rebuilds the store: $0, no key
+npm run dev          # API on :8787 and the Vite dev server on :5173
+npm test             # unit tests, plus an end-to-end test on a synthetic library in a real Relate store
+npm run typecheck
 ```
 
-Or ingest your own photos (needs an OpenRouter key; about $1.50 per 1,000 photos with the default models):
+| Path | |
+|---|---|
+| `src/ingest/` | photo scanning, vision, embeddings, faces, pets |
+| `src/graph/` | events, trips, places, people, and the store builder |
+| `src/queries/` | the named graph questions and their parameters |
+| `src/server/` | the API, search, and media serving |
+| `src/llm/` | OpenRouter client (cached, with a spend ledger) and natural-language-to-Cypher |
+| `web/` | the React app |
+| `eval/` | the evaluations referenced above |
+| `scripts/` | setup, data packaging, screenshots |
+| `datasets/` | per-dataset adapters |
 
-```bash
-bash scripts/download-models.sh                          # face models, ~39 MB
-npm run ingest -- --library mine --dir ~/Pictures/some-folder --stages exif,derive,vision,embed
-npm run faces -- mine                                    # local face detection, free
-npx tsx scripts/pets.ts mine                             # tell pets apart (~$0.002 per animal photo)
-npx tsx scripts/embed-tags.ts                            # embed the tag vocabulary for instant search (~$0.01)
-PHOTOGRAPH_OSM=1 npm run build-graph                     # build the store (OSM naming is optional)
-```
-
-Any folder of JPEG/PNG/HEIC/WebP works; EXIF supplies time, GPS and camera. Without seeds, faces are clustered into "Person 1, 2, …" that you can rename in the UI.
-
-## Where the data lives
-
-| Path | What | In git? |
-|---|---|---|
-| `data/photograph/` | **the Relate store** (directory store: `manifest.json`, `wal/`, Parquet shards; ~43 MB) | no, in the data pack |
-| `data/derived/thumbs`, `data/derived/previews` | 320px / 1600px WebP renditions served by the app | no, in the data pack |
-| `data/ingest/<library>/<photo>.json` | per-photo ingest record: EXIF, vision output, image embedding, faces | no, in the rebuild pack |
-| `data/cache/openrouter/` | every model call, keyed by request hash (so rebuilds cost nothing) | no, in the rebuild pack |
-| `data/cache/cost-ledger.jsonl` | the cost of every paid call | no |
-| `data/seeds/<library>.json` | known people: names, reference face embeddings, labelled photos | no, in the rebuild pack |
-| `data/geo/` | GeoNames extract for offline reverse geocoding | no, in the rebuild pack |
-| `data/photobench/` | the original photos (only needed to re-ingest) | no |
-| `src/`, `web/`, `eval/`, `test/` | code | yes |
-
-## How the graph is built
-
-```
-folder of photos
-  └─ scan: EXIF (time, GPS, camera, lens)                      src/ingest/scan.ts
-  └─ derive: rotate, 768px model JPEG, 320px/1600px WebP         src/ingest/images.ts
-  └─ vision: caption, scene, objects, OCR text, people (Gemini)  src/ingest/vision.ts
-  └─ embed: 768-d image embedding (gemini-embedding-2)           src/ingest/pipeline.ts
-  └─ faces: YuNet detect + SFace embed, local ONNX               src/ingest/faces-onnx.ts
-       ↓ per-photo JSON records
-  build                                                           src/graph/build.ts
-  └─ places: 200 m leader clustering → OSM / GeoNames names, CJK names translated
-  └─ events: split on 3 h gaps or 25 km jumps; titled by an LLM
-  └─ trips: runs of events > 60 km from home (home = most days photographed)
-  └─ people: seed prototypes + nearest-prototype matching + clustering of strangers
-  └─ devices: ownership from selfies (front camera + one face) or dominant usage
-  └─ pets: per-animal descriptions grouped into individuals by an LLM; categories and media types from tags/EXIF
-  └─ load into Relate with UNWIND batches; APPEARS_WITH etc. derived in Cypher
-```
-
-Graph model: [`docs/graph-model.md`](docs/graph-model.md). Model choices and their measured cost/quality: [`docs/model-bakeoff.md`](docs/model-bakeoff.md).
-
-Tests: `npm test` builds a synthetic library (home, a trip with Grandma, her phone) into a real Relate store and checks the queries end to end.
+Settings come from environment variables or `.env`: `OPENROUTER_API_KEY`, `PHOTOGRAPH_BUDGET_USD` (hard stop on spend, default 10), `PHOTOGRAPH_DATA` (default `./data`), `PHOTOGRAPH_STORE`, `PHOTOGRAPH_READ_ONLY=1`, `PORT`, `HOST`, and `PHOTOGRAPH_VISION_MODEL`, `PHOTOGRAPH_EMBED_MODEL`, `PHOTOGRAPH_ASK_MODEL` to change models. Every model call is cached in `data/cache/openrouter`, so rebuilds cost nothing, and every paid call is logged to `data/cache/cost-ledger.jsonl`.
 
 ## Limits
 
-- **Faces are the weakest link.** The local SFace model identified the right person for 86% of PhotoBench's tagged faces from a single reference photo; recognition improves with the tagged photos used as seeds, but it still misses small, blurred and profile faces. Wrong or missing faces flow into every people query.
-- **Events and trips are heuristics.** Time gaps and distance thresholds; a long all-day outing can split, two dinners an hour apart can merge.
-- **"Present" is inferred.** Behind-the-camera presence relies on device ownership, which is inferred from selfies and usage share, and only for phones with enough evidence.
-- **Face detection has false positives.** In the family album one anonymous "person" is a teddy bear, and children's faces are the hardest to keep apart.
-- **Two photos have no captions.** The vision model refused them (content filter); they still have time, place, faces and embeddings.
-- **Timestamps are wall-clock.** Times are compared as local time; a trip across time zones will be off by the offset.
-- **No graph algorithms in Relate.** Community detection or centrality would need to run outside the database; the "bridges" query is a pattern query instead.
-- **Everything is in RAM.** Fine at thousands of photos; Relate holds the whole graph in memory.
-- **Node client has no `close()`.** A single-file `.rl` can't be reopened in the same process after a write; another reason the app uses a directory store.
-- **Ask can be wrong.** The generated Cypher is always shown, Relate's error messages are fed back for up to two repairs, and the eval measures how often the answer is right. One of our first example questions never produced a valid query and was replaced.
+- Face recognition is the weakest part. A single reference photo identifies the right person 86% of the time on PhotoBench; small, blurred or profile faces are missed, and detection occasionally finds faces that aren't (one "person" in the family album is a teddy bear).
+- Events and trips come from time gaps and distance thresholds. A long outing can split in two, and two dinners an hour apart can merge.
+- Who was "present" at an event is inferred from faces and from phone ownership, which itself is inferred from selfies and usage.
+- Timestamps are treated as local wall-clock time, so trips across time zones are off by the offset.
+- The whole graph lives in memory, which is fine for thousands of photos.
+- Natural-language questions are translated to Cypher by a model and can be wrong. The query is always available under "Advanced".
+- The vision model refused two photos from the sample data, so they have no captions.
 
-## Credits, data and AI disclosure
+## Credits
 
-- **Photos:** [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench) (KDD 2026 Datasets & Benchmarks), three real personal albums, **CC BY-NC 4.0**. Images, metadata, face IDs and validation queries are the dataset authors'. Used here non-commercially for a hackathon demo. Person names come from the dataset's own nickname lists.
-- **Place names:** © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors via Nominatim (ODbL); [GeoNames](https://www.geonames.org/) cities1000 (CC BY 4.0). Map tiles © OpenStreetMap.
-- **Face models:** [OpenCV Zoo](https://github.com/opencv/opencv_zoo) YuNet (MIT) and SFace (Apache-2.0), run locally with onnxruntime.
-- **AI services used by the app** (via [OpenRouter](https://openrouter.ai)): Google `gemini-3.5-flash-lite` (photo descriptions, event titles, place-name translation), `gemini-embedding-2` (image and text embeddings), `gemini-3.8-flash` (natural language → Cypher). Total model spend to index all 3,582 photos: about $6.
-- **AI used to build it:** this project was written with Claude Code (Anthropic).
-- **Database:** [Relate](https://github.com/relatedb/relate) (Apache-2.0).
-- **UI:** React, Vite, sigma.js + graphology, Leaflet, [Lucide](https://lucide.dev) icons (ISC) plus a few custom glyphs in the same style.
+- Photos: [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench), CC BY-NC 4.0, used non-commercially. Person names are the dataset's own.
+- Place names: [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL) via Nominatim, and [GeoNames](https://www.geonames.org/) (CC BY 4.0). Map tiles are from OpenStreetMap.
+- Models: Google Gemini (descriptions, embeddings, question answering) through [OpenRouter](https://openrouter.ai); [YuNet and SFace](https://github.com/opencv/opencv_zoo) (MIT, Apache-2.0) for faces, run locally.
+- [Relate](https://github.com/relatedb/relate) (Apache-2.0), React, Vite, sigma.js, Leaflet, and [Lucide](https://lucide.dev) icons.
+- Written with Claude Code.
 
-License: Apache-2.0 for the code. The data pack inherits PhotoBench's CC BY-NC 4.0.
+Code license: Apache-2.0. The sample data keeps PhotoBench's CC BY-NC 4.0 license.

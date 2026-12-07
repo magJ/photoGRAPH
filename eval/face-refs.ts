@@ -1,3 +1,7 @@
+/**
+ * How well does one reference photo per person identify them? For PhotoBench's tagged photos: match each
+ * tagged person to the best face using only their reference crop. Usage: tsx eval/face-refs.ts album1
+ */
 import { detectFaces } from "../src/ingest/faces-onnx.js";
 import sharp from "sharp";
 import { readFileSync, mkdirSync, readdirSync } from "node:fs";

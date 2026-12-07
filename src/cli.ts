@@ -1,59 +1,62 @@
 #!/usr/bin/env node
 /**
  * photoGRAPH command line.
- *   ingest  --library <name> --dir <folder> [--sidecar metadata.json] [--limit N] [--stages exif,derive,vision,embed,faces]
- *   build   [--store data/photograph.rl] [--libraries a,b]
- *   query   <name> [--param value ...]     run a named query
- *   ask     "<question>"                    natural language -> Cypher -> rows
- *   cost                                     OpenRouter spend so far
+ *
+ *   npm run ingest -- <folder> [options]   add a folder of photos (see below)
+ *   npm run build-graph                    rebuild the Relate store from the ingested records
+ *
+ * ingest options:
+ *   --library <id>     library id (default: the folder name)
+ *   --label <name>     friendly name shown in the app (default: the folder name, tidied)
+ *   --seeds <file>     known people with reference photos (see README)
+ *   --sidecar <file>   optional {file: {latitude, longitude, time}} for photos without EXIF
+ *   --limit <n>        only the first n photos (try a small batch first)
+ *   --yes              don't ask before spending on OpenRouter
+ *   --local            no OpenRouter calls: EXIF, thumbnails and faces only
+ *   --no-llm           skip the LLM extras (event titles, place translation, pet grouping)
+ *   --osm              name places with OpenStreetMap (sends photo coordinates to nominatim.openstreetmap.org)
+ *   --no-build         don't rebuild the store afterwards
  */
-import { loadEnv } from "./env.js";
-import { spentSoFar } from "./llm/openrouter.js";
 import { parseArgs } from "./args.js";
+import { loadEnv } from "./env.js";
 
 loadEnv();
+
+const USAGE = `usage:
+  npm run ingest -- <folder> [--library id] [--label name] [--seeds file] [--limit n] [--yes] [--local] [--no-llm] [--osm] [--no-build]
+  npm run build-graph [-- --store path] [--no-llm]`;
 
 async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   const { positional, flags } = parseArgs(rest);
+  const on = (k: string) => flags[k] === "true";
   switch (cmd) {
     case "ingest": {
-      const { ingest } = await import("./ingest/pipeline.js");
-      if (!flags.library || !flags.dir) throw new Error("ingest needs --library and --dir");
-      await ingest({
+      if (!positional[0]) throw new Error(`ingest needs a folder of photos\n${USAGE}`);
+      const { ingestFolder } = await import("./ingest/run.js");
+      await ingestFolder({
+        dir: positional[0],
         library: flags.library,
-        dir: flags.dir,
+        label: flags.label,
         sidecar: flags.sidecar,
+        seeds: flags.seeds,
         limit: flags.limit ? Number(flags.limit) : undefined,
-        stages: flags.stages?.split(","),
+        yes: on("yes"),
+        local: on("local"),
+        noLlm: on("no-llm"),
+        osm: on("osm"),
+        noBuild: on("no-build"),
+        store: flags.store,
       });
-      if (flags.stages?.includes("faces")) {
-        const { detectFacesForLibrary } = await import("./ingest/faces-onnx.js");
-        await detectFacesForLibrary(flags.library);
-      }
-      console.log(`OpenRouter spend so far: $${spentSoFar().toFixed(4)}`);
       break;
     }
     case "build": {
       const { buildStore } = await import("./graph/build.js");
-      await buildStore({ store: flags.store, libraries: flags.libraries?.split(","), nameWithLlm: flags["no-llm"] !== "true" });
+      await buildStore({ store: flags.store, nameWithLlm: !on("no-llm") });
       break;
     }
-    case "query": {
-      const { runNamedQueryCli } = await import("./queries/cli.js");
-      await runNamedQueryCli(positional[0], flags);
-      break;
-    }
-    case "ask": {
-      const { askCli } = await import("./llm/ask.js");
-      await askCli(positional.join(" "), flags);
-      break;
-    }
-    case "cost":
-      console.log(`$${spentSoFar().toFixed(4)}`);
-      break;
     default:
-      console.log("usage: photograph <ingest|build|query|ask|cost> ... (see src/cli.ts)");
+      console.log(USAGE);
       process.exitCode = cmd ? 1 : 0;
   }
 }

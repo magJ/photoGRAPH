@@ -4,7 +4,7 @@
  *   - SFace (face_recognition_sface_2021dec.onnx, Apache-2.0) for 128-d identity embeddings
  * No network, no cost: runs on the derived 1600px previews.
  */
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import * as ort from "onnxruntime-node";
 import sharp from "sharp";
@@ -22,8 +22,27 @@ const MIN_FACE_PX = 28; // in preview pixels
 let det: ort.InferenceSession | undefined;
 let rec: ort.InferenceSession | undefined;
 
+const MODEL_URLS: Record<string, string> = {
+  "face_detection_yunet_2023mar.onnx": "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+  "face_recognition_sface_2021dec.onnx": "https://github.com/opencv/opencv_zoo/raw/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
+};
+
+/** Download the two face models (about 39 MB, OpenCV Zoo) on first use. */
+export async function ensureFaceModels(log: (m: string) => void = console.log): Promise<void> {
+  mkdirSync(MODELS, { recursive: true });
+  for (const [file, url] of Object.entries(MODEL_URLS)) {
+    const dest = join(MODELS, file);
+    if (existsSync(dest)) continue;
+    log(`downloading face model ${file}`);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`couldn't download ${url}: HTTP ${res.status}`);
+    writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
+  }
+}
+
 async function sessions() {
   if (!det) {
+    await ensureFaceModels();
     const opts: ort.InferenceSession.SessionOptions = { logSeverityLevel: 3 };
     det = await ort.InferenceSession.create(join(MODELS, "face_detection_yunet_2023mar.onnx"), opts);
     rec = await ort.InferenceSession.create(join(MODELS, "face_recognition_sface_2021dec.onnx"), opts);
@@ -142,7 +161,15 @@ function l2(v: Float32Array | number[]): number[] {
   return Array.from(v, (x) => Math.round((x / n) * 1e5) / 1e5);
 }
 
-export async function detectFaces(imagePath: string): Promise<FaceDetection[]> {
+/** The largest face in a reference photo of one person, or null if none is found. */
+export async function referenceEmbedding(imagePath: string): Promise<number[] | null> {
+  const buf = await sharp(imagePath, { failOn: "none" }).rotate().resize(1600, 1600, { fit: "inside", withoutEnlargement: true }).jpeg().toBuffer();
+  const faces = await detectFaces(buf);
+  if (!faces.length) return null;
+  return faces.sort((a, b) => b.box[2] * b.box[3] - a.box[2] * a.box[3])[0].embedding;
+}
+
+export async function detectFaces(imagePath: string | Buffer): Promise<FaceDetection[]> {
   const { det, rec } = await sessions();
   const { data: rgb, info } = await sharp(imagePath).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height;

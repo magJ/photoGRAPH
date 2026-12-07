@@ -11,7 +11,7 @@
  */
 import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { dataRoot, loadRecords, type PhotoRecord } from "../ingest/pipeline.js";
+import { dataRoot, libraryLabels, loadRecords } from "../ingest/pipeline.js";
 import { searchText } from "../ingest/vision.js";
 import {
   clusterPlaces,
@@ -27,6 +27,7 @@ import { Geocoder, haversine, osmReverse, type OsmPlace } from "./geo.js";
 import { hasCjk, nameEvents, translateNames, type NamingInput } from "./naming.js";
 import { assignPeople, type FaceRef, type Seeds } from "./people.js";
 import { groupPets } from "../ingest/pets.js";
+import { loadTagVectors, normTag, STOP_TAGS } from "../ingest/tags.js";
 import { categoriesFor, mediaTypesFor, CATEGORIES } from "./categories.js";
 import { openStore, type RelateConnection, type RelateDatabase } from "./relate.js";
 
@@ -92,10 +93,6 @@ function loadSeeds(library: string, root: string): Seeds | null {
   return existsSync(p) ? (JSON.parse(readFileSync(p, "utf8")) as Seeds) : null;
 }
 
-export const STOP_TAGS = new Set(["photo", "image", "picture", "indoor", "outdoor", "indoors", "outdoors", "day", "daytime", "none", "n/a"]);
-export function normTag(t: string): string {
-  return t.toLowerCase().trim().replace(/\s+/g, " ").slice(0, 40);
-}
 
 function capitalise(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -148,9 +145,9 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
   const libs = opts.libraries ?? (existsSync(join(root, "ingest")) ? readdirSync(join(root, "ingest")).sort() : []);
   const geocoder = new Geocoder(join(root, "geo"));
   const osmCache = join(root, "cache", "osm-reverse-v2.json");
-  // tag vocabulary embeddings (scripts/embed-tags.ts): lets a one-word search skip the embedding API
-  const tagVecFile = join(root, "cache", "tag-embeddings.json");
-  const tagVectors: Record<string, number[]> = existsSync(tagVecFile) ? JSON.parse(readFileSync(tagVecFile, "utf8")) : {};
+  // tag vocabulary embeddings: lets a one-word search skip the embedding API
+  const tagVectors = loadTagVectors(root);
+  const labels = libraryLabels(root);
 
   if (existsSync(store)) {
     // only ever delete something that is clearly a Relate store
@@ -374,7 +371,7 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
     }
     conn.query("CREATE (:Library {id: $id, name: $name, homeLat: $lat, homeLon: $lon})", {
       id: lib,
-      name: lib,
+      name: labels[lib] ?? lib,
       lat: home?.lat ?? null,
       lon: home?.lon ?? null,
     });

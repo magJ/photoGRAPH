@@ -61,17 +61,20 @@ export interface SearchResult {
   entities: { kind: string; id: string; name: string; sub: string | null; thumb: string | null; photos: number | null }[];
   photos: { id: string; thumb: string; caption: string | null; takenAt: string | null; score: number }[];
   elapsedMs: number;
+  /** why semantic search wasn't used, when it was wanted and couldn't be had */
+  degraded: "no-key" | "unavailable" | null;
 }
 
 export async function search(conn: RelateConnection, library: string, text: string, mode: "instant" | "full"): Promise<SearchResult> {
   const t0 = performance.now();
   const norm = text.trim().toLowerCase().replace(/\s+/g, " ");
-  const empty: SearchResult = { text, semantic: false, vectorSource: null, entities: [], photos: [], elapsedMs: 0 };
+  const empty: SearchResult = { text, semantic: false, vectorSource: null, entities: [], photos: [], elapsedMs: 0, degraded: null };
   if (!norm) return empty;
 
   // 1. a vector for the text, cheapest source first
   let vector: number[] | null = memo.get(norm) ?? null;
   let vectorSource: SearchResult["vectorSource"] = vector ? "memory" : null;
+  let degraded: SearchResult["degraded"] = null;
   if (!vector) {
     const row = rowsOf(conn.query("MATCH (t:Tag {id: $id}) WHERE t.embedding IS NOT NULL RETURN t.embedding AS e", { id: norm }))[0];
     if (row?.e) {
@@ -95,7 +98,8 @@ export async function search(conn: RelateConnection, library: string, text: stri
       vectorSource = "api";
       remember(norm, vector);
     } catch (e) {
-      if (!(e instanceof OfflineError)) throw e;
+      // no key, no network, a slow or failing API, budget used up: keyword search still works
+      degraded = e instanceof OfflineError ? "no-key" : "unavailable";
     }
   }
 
@@ -177,5 +181,6 @@ export async function search(conn: RelateConnection, library: string, text: stri
     entities: entities as SearchResult["entities"],
     photos: merged,
     elapsedMs: performance.now() - t0,
+    degraded,
   };
 }

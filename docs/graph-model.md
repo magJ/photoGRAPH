@@ -1,6 +1,6 @@
 # photoGRAPH graph model
 
-One Relate store holds several photo libraries; every node except shared geography and tags carries a `library` property. This file doubles as a system prompt for an agent querying the store over MCP.
+One Relate store holds several photo libraries; every node except shared geography and tags carries a `library` property.
 
 ```
                          (:Library)-[:HOME]->(:City)

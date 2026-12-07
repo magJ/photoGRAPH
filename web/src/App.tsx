@@ -6,7 +6,6 @@ import { Tour, tourSteps } from "./components/Tour";
 import { navigate, useRoute } from "./router";
 import examples from "./ask-examples.json";
 import { Ico, Logo, NAV_ICONS, SECTION_ICONS } from "./icons";
-import { LIBRARY_LABELS } from "./api";
 import { LibraryView } from "./views/Library";
 import { CollectionsView, PeopleAndPetsView } from "./views/Collections";
 import { SearchView } from "./views/Search";
@@ -77,6 +76,12 @@ export function App() {
       /* private mode */
     }
   }, [library]);
+
+  // deep link: #/anything?photo=<id> opens that photo
+  const photoParam = route.query.get("photo");
+  useEffect(() => {
+    if (photoParam) setViewer({ id: photoParam, list: [photoParam] });
+  }, [photoParam]);
 
   const openPhoto = useCallback((id: string, list?: string[]) => setViewer({ id, list: list ?? [id] }), []);
   useEffect(() => {
@@ -164,7 +169,7 @@ export function App() {
         <div className="spacer" />
         {libraries.find((l) => l.id === library) ? (
           <div className="lib-summary">
-            <div className="lib-summary-name">{LIBRARY_LABELS[library] ?? library}</div>
+            <div className="lib-summary-name">{libraries.find((l) => l.id === library)!.name}</div>
             <div className="faint small">
               {libraries.find((l) => l.id === library)!.photos.toLocaleString()} photos · {libraries.find((l) => l.id === library)!.people} people
               {libraries.find((l) => l.id === library)!.home ? ` · home ${libraries.find((l) => l.id === library)!.home}` : ""}

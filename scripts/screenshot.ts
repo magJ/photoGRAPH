@@ -1,20 +1,36 @@
 /**
- * Screenshot views of the running app with the system Chrome (playwright-core, no browser download).
- * Usage: tsx scripts/screenshot.ts [baseUrl] [route ...]   e.g. tsx scripts/screenshot.ts http://localhost:8787 /photos /people
+ * Screenshot routes of the running app with the system Chrome (playwright-core, no browser download).
+ *   tsx scripts/screenshot.ts [--lib album1] [--url http://localhost:8787] [--wait 3000] [--scale 2] [--click "Show how"] <route> [<route> ...]
+ * --click presses the first button containing that text before the shot (after the page loads).
+ * e.g. tsx scripts/screenshot.ts --lib album3 /library "/search?question=present-not-pictured"
+ * Files go to data/shots/.
  */
-import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
-const base = process.argv[2] ?? "http://localhost:8787";
-const routes = process.argv.slice(3).length ? process.argv.slice(3) : ["/photos", "/people", "/places", "/trips", "/questions", "/ask", "/explore", "/store"];
+import { chromium } from "playwright-core";
+import { parseArgs } from "../src/args.js";
+
+const { positional, flags } = parseArgs(process.argv.slice(2));
+const lib = flags.lib ?? "album1";
+const base = flags.url ?? "http://localhost:8787";
+const routes = positional.length ? positional : ["/library", "/collections", "/search"];
 mkdirSync("data/shots", { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") console.log(`[console.${m.type()}] ${m.text().slice(0, 300)}`); });
-page.on("pageerror", (e) => console.log(`[pageerror] ${e.message.slice(0, 400)}`));
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(flags.scale ?? 2) });
+await ctx.addInitScript((l) => {
+  localStorage.setItem("photograph.library", l);
+  localStorage.setItem("photograph.dock", "min");
+}, lib);
+const page = await ctx.newPage();
+page.on("pageerror", (e) => console.log(`[pageerror] ${e.message.slice(0, 300)}`));
+page.on("console", (m) => m.type() === "error" && console.log(`[console] ${m.text().slice(0, 200)}`));
 for (const r of routes) {
   await page.goto(`${base}/#${r}`, { waitUntil: "networkidle" });
-  await page.waitForTimeout(Number(process.env.WAIT ?? 2500));
-  const file = `data/shots/${r.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "home"}.png`;
+  await page.waitForTimeout(Number(flags.wait ?? 3000));
+  if (flags.click) {
+    await page.locator("button", { hasText: flags.click }).first().click();
+    await page.waitForTimeout(Number(flags["click-wait"] ?? 4500));
+  }
+  const file = `data/shots/${lib}_${r.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "home"}.png`;
   await page.screenshot({ path: file });
   console.log("shot", file);
 }
