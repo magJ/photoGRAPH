@@ -15,7 +15,7 @@ import { QUERIES } from "../queries/catalog.js";
 import { graphOf, runNamedQuery, suggestDefaults } from "../queries/run.js";
 import { ask } from "../llm/ask.js";
 import { hasApiKey } from "../llm/openrouter.js";
-import { search } from "./search.js";
+import { search, vocabulary } from "./search.js";
 
 export interface AppOptions {
   store: string;
@@ -51,6 +51,14 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
   const conn = db.connect();
   const root = dataRoot();
   const app = new Hono();
+  // load the tag vocabulary (query vectors are composed from it) before the first search needs it
+  setTimeout(() => {
+    try {
+      vocabulary(conn);
+    } catch {
+      /* no tag vectors in this store: search falls back to the embedding API */
+    }
+  }, 0);
   const q = (cypher: string, params: Record<string, unknown> = {}) => rowsOf(conn.query(cypher, params));
 
   app.onError((err, c) => {

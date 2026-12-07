@@ -39,7 +39,7 @@ export function tourSteps(demoPhoto: string | null, askExample: string | null): 
       : []),
     { closeViewer: true, route: "/collections", target: ".hscroll", title: "People & Pets", text: "Faces are clustered and named; pets are told apart by their markings. Collections also group trips, places, categories and media types." },
     { route: "/collections?section=categories", target: ".tiles-grid", title: "Categories", text: "Food & Drink, Animals, Nature, Night… worked out from what the vision model saw, and stored as relationships in the graph." },
-    { route: "/search?q=cat", target: ".content", title: "Search as you type", text: "People, pets and places by name, and photos by what they look like: a hybrid vector + full-text search that Relate fuses in a single query, in well under 100 ms.", ms: 8000 },
+    { route: "/search?q=cat", target: ".content", title: "Search as you type", text: "People, pets and places by name, and photos by what they look like: a vector search over image embeddings, answered by Relate in about 10 ms. Words the library already knows need no network call at all.", ms: 8000 },
     ...(askExample
       ? [{ route: `/search?ask=${encodeURIComponent(askExample)}`, target: ".answer", title: "Just ask", text: "Plain questions become a single Cypher query over the graph. The query is always there behind “Advanced” if you want to check it.", ms: 9000 }]
       : []),

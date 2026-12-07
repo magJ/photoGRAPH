@@ -2,9 +2,9 @@
  * Search-as-you-type.
  *
  *   instant: entity matches (people, pets, places, trips, events, categories) from the `name_text`
- *            full-text index, plus photos. Photos use the hybrid vector + full-text COMBINE when a
- *            vector is available without a network call (the word is a known Tag, whose embedding
- *            lives on the Tag node, or the text was embedded before); otherwise full-text only.
+ *            full-text index, plus photos by vector search when a vector is available without a network
+ *            call (a known Tag, whose embedding lives on the Tag node; a query composed from known tags;
+ *            or text embedded before); otherwise full-text results as a placeholder.
  *   full:    the same, embedding the text with the API if needed (a single ~0.5-1.5 s call).
  *
  * The UI fires `instant` on every keystroke and `full` when typing pauses.
@@ -12,6 +12,17 @@
 import { embedText } from "../ingest/pipeline.js";
 import { rowsOf, type RelateConnection } from "../graph/relate.js";
 import { OfflineError } from "../llm/openrouter.js";
+import { composeQueryVector } from "./compose.js";
+
+/** Tag vocabulary vectors, loaded once from the graph (the Tag nodes carry them). */
+let vocab: Record<string, number[]> | null = null;
+export function vocabulary(conn: RelateConnection): Record<string, number[]> {
+  if (!vocab) {
+    vocab = {};
+    for (const r of rowsOf(conn.query("MATCH (t:Tag) WHERE t.embedding IS NOT NULL RETURN t.id AS id, t.embedding AS e"))) vocab[String(r.id)] = r.e as number[];
+  }
+  return vocab;
+}
 
 const memo = new Map<string, number[]>();
 function remember(text: string, v: number[]) {
@@ -46,7 +57,7 @@ const PHOTO = "{id: p.id, thumb: p.thumb, caption: p.caption, takenAt: p.takenAt
 export interface SearchResult {
   text: string;
   semantic: boolean;
-  vectorSource: "tag" | "memory" | "api" | null;
+  vectorSource: "tag" | "composed" | "memory" | "api" | null;
   entities: { kind: string; id: string; name: string; sub: string | null; thumb: string | null; photos: number | null }[];
   photos: { id: string; thumb: string; caption: string | null; takenAt: string | null; score: number }[];
   elapsedMs: number;
@@ -66,6 +77,15 @@ export async function search(conn: RelateConnection, library: string, text: stri
     if (row?.e) {
       vector = row.e as number[];
       vectorSource = "tag";
+      remember(norm, vector);
+    }
+  }
+  if (!vector) {
+    // every word is a known tag: sum their stored vectors, no API call (see eval/composed-vectors.ts)
+    const c = composeQueryVector(norm, vocabulary(conn));
+    if (c) {
+      vector = c.vector;
+      vectorSource = "composed";
       remember(norm, vector);
     }
   }
@@ -107,18 +127,17 @@ export async function search(conn: RelateConnection, library: string, text: stri
       )
     : [];
 
-  // 3. photos: hybrid when we have a vector, else full-text
+  // 3. photos: vector search when we have a vector (9 ms), else full-text as a placeholder (60 ms).
+  // Measured on all PhotoBench validation queries (eval/SEARCH-MODES.md): vector-only matched hybrid
+  // COMBINE's accuracy (77% vs 76% hit@10) at a seventh of the Relate time, so the bar doesn't fuse.
   const textQ = luceneQuery(norm) ?? norm;
   const photos = vector
     ? rowsOf(
         conn.query(
           `MATCH (p:Photo)
-           SEARCH p IN (COMBINE (
-             VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 120 WEIGHT 0.75,
-             FULLTEXT INDEX photo_text FOR $q LIMIT 120 WEIGHT 0.25) USING WRRF WITH CONSTANT 60 LIMIT 120) SCORE AS score
-           WHERE p.library = $library
+           SEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 120) SCORE AS score
            RETURN ${PHOTO} AS photo, score ORDER BY score DESC`,
-          { vector, q: textQ, library },
+          { vector, library },
         ),
       )
     : rowsOf(

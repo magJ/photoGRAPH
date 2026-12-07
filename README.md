@@ -38,7 +38,7 @@ A read-only web photo library that looks and works like Apple Photos, with a gra
 |---|---|
 | **Library** | every photo in time order, Years → Months → All Photos, with a scrubber to jump to any month; each day labelled with the event found in it ("Hotpot dinner in Hangzhou") |
 | **Collections** | **People & Pets** (faces recognised locally; pets told apart by their markings), **Trips** (runs of events away from home), **Places** (map, District → City → Region → Country), **Categories** (Food & Drink, Animals, Nature, Night…), **Media Types** (Selfies, Panoramas, Screenshots, Documents) |
-| **Search** | one box: search-as-you-type over people, pets, places, trips and photos (hybrid image-vector + keyword, ~80 ms), **or ask a question** in plain English. Empty, it offers the graph questions a photo app can't answer ("Photos like this one from trips Mingming was on, even when they're not in them"). Answers show photos first; **Show how** animates the evidence through the graph; **Advanced** reveals the Cypher. |
+| **Search** | one box: search-as-you-type over people, pets, places, trips and photos (image-vector search, typically 20–100 ms), **or ask a question** in plain English. Empty, it offers the graph questions a photo app can't answer ("Photos like this one from trips Mingming was on, even when they're not in them"). Answers show photos first; **Show how** animates the evidence through the graph; **Advanced** reveals the Cypher. |
 | **Photo viewer** | face boxes, place breadcrumb, the events before and after, the trip, the device and who owns it, **"Who took this?"**, visually similar photos |
 
 A floating **Demo** panel (minimisable) holds what's there for the hackathon rather than for everyday use: a **guided tour** that drives the app through its features, the **dataset** switcher (three PhotoBench albums), and the **Relate** internals (store stats, schema, indexes, the graph explorer, every named query with its Cypher).
@@ -57,7 +57,7 @@ Relate features the project depends on:
 | **Vector search restricted to a graph-computed set** (`SEARCH p IN (VECTOR INDEX … WHERE p IN pool …)`) | *present but not pictured* |
 | **Second vector index** (128-d face embeddings) | *find this face* |
 | **Full-text index** (english analyzer, fuzzy, Lucene syntax) and a second one over names (`standard-folding`) | search, *what happened before* |
-| **Hybrid `SEARCH … COMBINE`** (vector + full-text, weighted reciprocal rank fusion; preview gate `hybrid-search`) | the search bar |
+| **Hybrid `SEARCH … COMBINE`** (vector + full-text, weighted reciprocal rank fusion; preview gate `hybrid-search`) | the `search` question in the demo area. The search bar itself uses vector-only: [measured](eval/SEARCH-MODES.md) no less accurate and 7× faster |
 | **Point index + `point.distance`** | *near here, with them*, places |
 | **Quantified path patterns** `(:Event)-[:THEN]->{1,8}(:Event)` | *what happened before/after* |
 | **`SHORTEST 1` path selector** over mixed node types | *how are they connected* |
@@ -92,7 +92,7 @@ Each is one parameterised Cypher query in [`src/queries/catalog.ts`](src/queries
 | `reunions` | People I used to photograph and haven't for a while | derived `photoCount` / `lastSeen` |
 | `find-face` | Where else does this face appear? | face vector index → photo → event → person |
 | `world` | Photos per country / region / city | `[:IN*1..4]` roll-up |
-| `search` | Find photos by description | `SEARCH … COMBINE` hybrid |
+| `search` | Find photos by description (demo area) | `SEARCH … COMBINE` hybrid; the search bar uses plain vector search |
 
 ## Does the graph help?
 
@@ -112,6 +112,16 @@ The graph ties pure vector search on purely visual questions, and wins where the
 Caveats: 30 questions is a small sample. People are identified with the help of PhotoBench's own face-ID labels (part of the dataset's provided metadata, used here as tagged seed photos, the way a user tags a few faces in a photo app), so the F row partly measures the labels. The eval costs about $0.25 per run.
 
 Full per-question results: [`eval/REPORT.md`](eval/REPORT.md).
+
+**Do the image embeddings earn their keep for search?** Yes, clearly. On all 270 PhotoBench validation queries with ground truth ([`eval/SEARCH-MODES.md`](eval/SEARCH-MODES.md), `npx tsx eval/search-modes.ts`):
+
+| Search mode | hit@10 | recall@10 | Relate query time (median) |
+|---|---|---|---|
+| keyword only (captions, tags, OCR text) | 58% | 42% | 61 ms |
+| **vector only** | **77%** | **63%** | **9 ms** |
+| hybrid (`COMBINE`) | 76% | 61% | 65 ms |
+
+Vector search beats the text labels on every query type, including time/place and people questions. Fusing the two added nothing, so the search bar is vector-only. The slowness people feel is the API call to embed *new* query text (median 700 ms), not the search. So the app avoids that call where it can: the tag vocabulary is pre-embedded and stored on the `Tag` nodes (behind a third vector index), and a query made only of known words gets its vector by summing theirs, with no network call. That is 24% of the validation queries, at 95% hit / 83% recall against 97% / 91% for the real embedding ([`eval/composed-vectors.ts`](eval/composed-vectors.ts)). Anything else shows keyword results immediately and swaps in vector results when the embedding returns.
 
 ## Run it
 

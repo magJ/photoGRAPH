@@ -1,0 +1,5672 @@
+[
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "cat under the car",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 110.52158299999974,
+   "vector": 19.554458000000523,
+   "hybrid": 67.6495419999992
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "three sisters offering incense",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 61.001374999999825,
+   "vector": 6.374166999999943,
+   "hybrid": 63.136875000000146
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "bathroom selfie with Xinyi",
+  "gt": 4,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 62.85899999999856,
+   "vector": 6.879750000000058,
+   "hybrid": 62.12437500000124
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "crowd in Beijing Station waiting hall",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.377832999998645,
+   "vector": 6.551959000000352,
+   "hybrid": 61.93075000000135
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "Baotu Spring tour",
+  "gt": 5,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.2,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 65.59316699999908,
+   "vector": 6.595208000000639,
+   "hybrid": 61.4510420000006
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "pig-like museum exhibit",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 57.72441600000093,
+   "vector": 6.4519579999996495,
+   "hybrid": 61.20399999999972
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "bronze swords and knives",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 57.05487499999981,
+   "vector": 6.551707999999053,
+   "hybrid": 61.23362499999894
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "Ming Dynasty official headwear craftsmanship details",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 66.05016700000124,
+   "vector": 6.4536669999997684,
+   "hybrid": 62.393207999999504
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "ancient ceramic horse sculpture details",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 57.93220899999869,
+   "vector": 6.650708000001032,
+   "hybrid": 62.475540999999794
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "Shaoxing ancient tower",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.71979199999987,
+   "vector": 6.707707999999911,
+   "hybrid": 61.15270800000144
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "cat by the steps",
+  "gt": 7,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.14285714285714285,
+   "vector": 0.2857142857142857,
+   "hybrid": 0.2857142857142857
+  },
+  "ms": {
+   "keyword": 56.88541699999951,
+   "vector": 6.496082999999999,
+   "hybrid": 60.11004200000025
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "Yang Gong Causeway posed photo",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 64.04649999999856,
+   "vector": 6.8248339999991,
+   "hybrid": 62.837250000000495
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "cat grooming itself",
+  "gt": 9,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.7777777777777778,
+   "vector": 0.8888888888888888,
+   "hybrid": 0.8888888888888888
+  },
+  "ms": {
+   "keyword": 55.1098750000001,
+   "vector": 6.661541999999827,
+   "hybrid": 60.42320799999834
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "kitten sleeping",
+  "gt": 11,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.3,
+   "vector": 0.8,
+   "hybrid": 0.6
+  },
+  "ms": {
+   "keyword": 54.85133300000052,
+   "vector": 6.454416999999012,
+   "hybrid": 60.737583999998606
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "lost in a residential area while exploring Guiyang",
+  "gt": 19,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.3,
+   "hybrid": 0.2
+  },
+  "ms": {
+   "keyword": 66.81033300000126,
+   "vector": 6.33324999999968,
+   "hybrid": 62.556250000001455
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "chatting with friends at night",
+  "gt": 5,
+  "hit": {
+   "keyword": 1,
+   "vector": 0,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.8,
+   "vector": 0,
+   "hybrid": 0.2
+  },
+  "ms": {
+   "keyword": 61.257792000000336,
+   "vector": 6.466542000000118,
+   "hybrid": 61.05383299999994
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "night visit to the old town with Hao and Chenyang",
+  "gt": 11,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.2,
+   "hybrid": 0.2
+  },
+  "ms": {
+   "keyword": 64.53862499999923,
+   "vector": 6.486541000000216,
+   "hybrid": 63.161833000000115
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "eating takeout in a Zunyi hotel",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.40300000000025,
+   "vector": 6.605167000001529,
+   "hybrid": 62.694790999999896
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "hotel room in Zunyi",
+  "gt": 20,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.3,
+   "vector": 0.7,
+   "hybrid": 0.6
+  },
+  "ms": {
+   "keyword": 66.13716600000043,
+   "vector": 6.585291999999754,
+   "hybrid": 61.7906669999993
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "cave exploration",
+  "gt": 4,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 56.04762499999924,
+   "vector": 6.150250000000597,
+   "hybrid": 60.94366699999955
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "Chenyang barging into my room",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 65.05000000000109,
+   "vector": 6.235667000000831,
+   "hybrid": 62.584624999999505
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "map of Gouba Conference",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 65.53375000000051,
+   "vector": 7.3865419999983715,
+   "hybrid": 70.08704100000068
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "white cat quietly lying down",
+  "gt": 13,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.4,
+   "vector": 0.3,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 62.55400000000009,
+   "vector": 6.532374999998865,
+   "hybrid": 67.09120900000016
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "making crafts with Chenyang",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 65.41575000000012,
+   "vector": 6.659165999999459,
+   "hybrid": 62.10624999999891
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "Zootopia best officer poster at Shanghai Disneyland",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 59.45429200000035,
+   "vector": 6.311166999999841,
+   "hybrid": 62.265625
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "Shaoxing North Station",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.247583000000304,
+   "vector": 6.03491700000086,
+   "hybrid": 64.44279199999983
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "lying on the dorm bed",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 66.28679199999897,
+   "vector": 6.343249999999898,
+   "hybrid": 67.93470800000068
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "Disney ride system-captured photo",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 63.70904200000041,
+   "vector": 6.790750000000116,
+   "hybrid": 67.93575000000055
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "bathroom selfie",
+  "gt": 8,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.75,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 62.020791999999346,
+   "vector": 6.653207999999722,
+   "hybrid": 66.00708400000076
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "group photo with Xiaotong, Ningning, and Xinxin during military training",
+  "gt": 7,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.7142857142857143,
+   "hybrid": 0.7142857142857143
+  },
+  "ms": {
+   "keyword": 72.402458999999,
+   "vector": 6.270291999999245,
+   "hybrid": 66.00966700000026
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "fried chicken rice at the school cafeteria",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 68.9588330000006,
+   "vector": 6.824415999999474,
+   "hybrid": 65.58383399999911
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "me and Xiaotong",
+  "gt": 15,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.5,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 56.795249999999214,
+   "vector": 7.035125000000335,
+   "hybrid": 61.23754100000042
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "me holding a dog's head",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 57.201208000000406,
+   "vector": 6.234040999999706,
+   "hybrid": 61.24275000000125
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "clouds from high altitude",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 63.36825000000135,
+   "vector": 6.651707999999417,
+   "hybrid": 63.390959000000294
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "tortoiseshell cat sitting",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 55.17041699999936,
+   "vector": 6.555167000000438,
+   "hybrid": 61.03700000000026
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "gold and pink fireworks",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 64.00074999999924,
+   "vector": 6.606332999999722,
+   "hybrid": 61.87775000000147
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "listening to music together in the car",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 64.25712500000009,
+   "vector": 6.2479999999995925,
+   "hybrid": 62.50016700000015
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "Shenzhen slogan about inclusivity and belonging",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 57.866917000001195,
+   "vector": 6.233666000000085,
+   "hybrid": 61.52433399999791
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "beautifully lit cat lying sideways",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 57.145541999998386,
+   "vector": 6.288749999999709,
+   "hybrid": 62.23762500000157
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "boyfriend on the beach at Shenzhen Bay",
+  "gt": 6,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.8333333333333334,
+   "hybrid": 0.6666666666666666
+  },
+  "ms": {
+   "keyword": 62.046957999998995,
+   "vector": 6.4320000000006985,
+   "hybrid": 61.68566700000156
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "Chen Yang was squatting at the edge of the promenade",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 62.2454579999976,
+   "vector": 6.324291000000812,
+   "hybrid": 62.53991700000188
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "my vintage seaside outfit",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 62.20616700000028,
+   "vector": 6.697209000001749,
+   "hybrid": 61.05725000000166
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "cold blue beach",
+  "gt": 4,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 63.467375000000175,
+   "vector": 6.455375000001368,
+   "hybrid": 64.07324999999764
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "mirror selfie of my outfit",
+  "gt": 23,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.8,
+   "vector": 0.8,
+   "hybrid": 0.9
+  },
+  "ms": {
+   "keyword": 58.411958000000595,
+   "vector": 6.117417000001296,
+   "hybrid": 60.90333299999838
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "car selfie with Xiaotong",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 63.43695900000239,
+   "vector": 6.82499999999709,
+   "hybrid": 61.95683300000019
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "white cat in red clothes",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 55.968416000003344,
+   "vector": 6.174542000000656,
+   "hybrid": 61.80895800000144
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "driving through a toll booth",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 0.5,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 61.07050000000163,
+   "vector": 6.115125000000262,
+   "hybrid": 63.01820800000132
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "Taobao and Tmall mascots at the sports day",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.77924999999959,
+   "vector": 6.3935420000016165,
+   "hybrid": 61.64112500000192
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "bear spotted at the campus market",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.268082999999024,
+   "vector": 6.665375000000495,
+   "hybrid": 63.58958300000086
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "spicy hotpot in the dorm",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 62.362583000001905,
+   "vector": 6.588707999999315,
+   "hybrid": 72.27845900000102
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "Hao at the sports event entrance",
+  "gt": 16,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.1,
+   "vector": 0.6,
+   "hybrid": 0.3
+  },
+  "ms": {
+   "keyword": 66.66849999999977,
+   "vector": 6.583415999997669,
+   "hybrid": 64.01945799999885
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "close-up of Chenyang",
+  "gt": 12,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.2,
+   "hybrid": 0.3
+  },
+  "ms": {
+   "keyword": 60.44041700000162,
+   "vector": 7.087916000000405,
+   "hybrid": 63.98883399999977
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "Chenyang and Zhihao fighting over a phone at night",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.6666666666666666,
+   "hybrid": 0.6666666666666666
+  },
+  "ms": {
+   "keyword": 104.9049159999995,
+   "vector": 6.644416999999521,
+   "hybrid": 68.3501249999972
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "preparing ingredients in the kitchen",
+  "gt": 5,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.8,
+   "vector": 0.8,
+   "hybrid": 0.8
+  },
+  "ms": {
+   "keyword": 74.74549999999726,
+   "vector": 6.854084000002331,
+   "hybrid": 66.83429100000285
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "forest in Xihu District",
+  "gt": 6,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.16666666666666666,
+   "vector": 0.3333333333333333,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 62.27349999999933,
+   "vector": 6.813167000000249,
+   "hybrid": 63.14495800000077
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "homemade seafood in sauce",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 68.1738329999971,
+   "vector": 7.950708000000304,
+   "hybrid": 69.351584
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "cat biting plant stems",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 63.93779200000063,
+   "vector": 6.799582999999984,
+   "hybrid": 69.14245800000208
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "black cat curled up by my feet",
+  "gt": 4,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 0.5,
+   "hybrid": 0.75
+  },
+  "ms": {
+   "keyword": 58.43087500000183,
+   "vector": 6.202582999998413,
+   "hybrid": 63.82833400000163
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "orange cat hiding in a shoe box gap",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 56.541582999998354,
+   "vector": 6.628083999999944,
+   "hybrid": 62.65850000000137
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "interacting with black pigeons in early autumn",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.59225000000151,
+   "vector": 6.438874999999825,
+   "hybrid": 65.66062500000044
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "peaceful orange cat in the sunlight",
+  "gt": 10,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 0.8,
+   "hybrid": 0.8
+  },
+  "ms": {
+   "keyword": 58.164167000002635,
+   "vector": 7.5729580000006536,
+   "hybrid": 66.73870900000111
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "animated character battling with a lightsaber",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.06299999999828,
+   "vector": 6.4042090000002645,
+   "hybrid": 61.95708300000115
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "autumn campus market",
+  "gt": 11,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.7,
+   "vector": 1,
+   "hybrid": 0.8
+  },
+  "ms": {
+   "keyword": 56.83645799999795,
+   "vector": 6.17620800000077,
+   "hybrid": 62.91041699999914
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "Apple Store environment",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 63.86041599999953,
+   "vector": 7.025708000001032,
+   "hybrid": 62.68695900000239
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "peaceful sunset by the lake",
+  "gt": 4,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.75,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 61.66349999999875,
+   "vector": 6.38524999999936,
+   "hybrid": 62.3470419999976
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "golden ginkgo",
+  "gt": 8,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.375,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 57.49454100000003,
+   "vector": 6.506792000000132,
+   "hybrid": 60.13141600000017
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "ginkgo leaves shaped into a heart",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 61.21883300000263,
+   "vector": 6.499374999999418,
+   "hybrid": 61.35504099999889
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "tabby cat enjoying being petted",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 56.374791999998706,
+   "vector": 6.269791999999143,
+   "hybrid": 61.74287499999991
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "showing new manicure to a friend during class",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 0.5,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 61.464209000001574,
+   "vector": 6.435084000000643,
+   "hybrid": 62.58774999999878
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "street Christmas tree",
+  "gt": 4,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.18658400000277,
+   "vector": 6.6347919999971054,
+   "hybrid": 61.87408399999913
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "lizard resting on a rock",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.16449999999895,
+   "vector": 6.4131669999987935,
+   "hybrid": 60.50170799999978
+  }
+ },
+ {
+  "album": "album1",
+  "type": "V visual",
+  "q": "alert drongo monkey",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.25941700000112,
+   "vector": 6.393917000001238,
+   "hybrid": 60.845541999999114
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "eating Sichuan food with Xiaowei",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 61.867417000001296,
+   "vector": 6.285165999997844,
+   "hybrid": 61.81770899999901
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "photos of me, Xiaotong, Ningning, and Linlin",
+  "gt": 7,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.42857142857142855,
+   "hybrid": 0.42857142857142855
+  },
+  "ms": {
+   "keyword": 63.58833299999969,
+   "vector": 6.387666999999055,
+   "hybrid": 61.24491599999965
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "photos of Haoge and Yangge",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 59.75691600000209,
+   "vector": 6.864375000001019,
+   "hybrid": 62.73291600000084
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "photos including Lin Kexin",
+  "gt": 9,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 65.30095799999981,
+   "vector": 6.54241600000023,
+   "hybrid": 62.71891699999833
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "photos including me",
+  "gt": 19,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 63.94129199999952,
+   "vector": 6.659875000001193,
+   "hybrid": 61.34712500000023
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "photos of Xiao Chen",
+  "gt": 13,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 61.44695900000079,
+   "vector": 7.089749999999185,
+   "hybrid": 62.58258399999977
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "photos of Xiao Chen and Ayu together",
+  "gt": 9,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 65.33129199999894,
+   "vector": 6.639834000001429,
+   "hybrid": 62.650917000002664
+  }
+ },
+ {
+  "album": "album1",
+  "type": "F people",
+  "q": "photos with Xiao Zhao",
+  "gt": 7,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.2857142857142857,
+   "hybrid": 0.2857142857142857
+  },
+  "ms": {
+   "keyword": 61.141999999999825,
+   "vector": 6.587542000001122,
+   "hybrid": 61.773457999999664
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "photos in Tianjin",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 56.982208000001265,
+   "vector": 6.329541000002791,
+   "hybrid": 60.18833299999824
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "photos taken in Jiaxing",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 57.73608299999978,
+   "vector": 6.333666999998968,
+   "hybrid": 62.808499999999185
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "photos taken in Songjiang District",
+  "gt": 7,
+  "hit": {
+   "keyword": 1,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0.14285714285714285,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 57.44329199999993,
+   "vector": 6.372957999999926,
+   "hybrid": 60.99424999999974
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "photos in Yucheng",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 56.70837499999834,
+   "vector": 6.518416999999317,
+   "hybrid": 61.95995799999946
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "photos taken in Nanjing",
+  "gt": 37,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 57.51904099999956,
+   "vector": 6.524249999998574,
+   "hybrid": 61.2367090000007
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "photos in Haining",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 58.482624999996915,
+   "vector": 6.202792000000045,
+   "hybrid": 60.84362500000134
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "photos in Yantian District",
+  "gt": 6,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.16666666666666666,
+   "hybrid": 0.16666666666666666
+  },
+  "ms": {
+   "keyword": 60.90937499999927,
+   "vector": 6.456249999999272,
+   "hybrid": 61.587625000000116
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "photos at Chongwenmen",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 58.203457999999955,
+   "vector": 6.463040999999066,
+   "hybrid": 59.99162499999875
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "photos taken in Keqiao",
+  "gt": 30,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 57.74954099999741,
+   "vector": 6.413832999998704,
+   "hybrid": 61.08008300000074
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "Chinese New Year photos from 2025",
+  "gt": 4,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 69.80691600000137,
+   "vector": 6.750667000000249,
+   "hybrid": 63.266082999998616
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "celebrating Labor Day in 2023",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 65.14479100000244,
+   "vector": 6.677124999998341,
+   "hybrid": 61.37633300000016
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "photos taken on October 6, 2025",
+  "gt": 4,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 63.43354199999885,
+   "vector": 6.251083999999537,
+   "hybrid": 62.274624999998196
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "photos from November 15, 2025",
+  "gt": 11,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 64.35733299999993,
+   "vector": 6.38445800000045,
+   "hybrid": 61.650250000002416
+  }
+ },
+ {
+  "album": "album1",
+  "type": "M time/place",
+  "q": "winter photos from 2023",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 64.26175000000148,
+   "vector": 6.556250000001455,
+   "hybrid": 61.20624999999927
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "marathon volunteers handing water",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 103.21845799999937,
+   "vector": 9.12420800000109,
+   "hybrid": 64.47579200000109
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Putuo Mountain coast",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.747959000000264,
+   "vector": 8.909124999998312,
+   "hybrid": 63.457916999999725
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "driving over bridge at sunset",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 59.34958400000323,
+   "vector": 9.199791999999434,
+   "hybrid": 64.35016599999653
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "friends toasting at party",
+  "gt": 4,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.75,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.2678339999984,
+   "vector": 9.020416999999725,
+   "hybrid": 63.82141599999886
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "art studio wall decor",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 61.20120800000586,
+   "vector": 9.05529199999728,
+   "hybrid": 63.84879199999705
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "quiet beach in Phuket's Karon",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 59.34375,
+   "vector": 9.040750000000116,
+   "hybrid": 64.07937500000116
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "layered cocktail",
+  "gt": 4,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 57.46949999999924,
+   "vector": 9.401707999997598,
+   "hybrid": 62.49066699999821
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "driverless car in Pingyao",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.02520799999911,
+   "vector": 9.837832999997772,
+   "hybrid": 63.5885000000053
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "cute ceramic figurine",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 0.5,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.490542000006826,
+   "vector": 8.843625000001339,
+   "hybrid": 64.36429199999839
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "matching rings with boyfriend",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 0.5,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 61.65825000000041,
+   "vector": 9.42450000000099,
+   "hybrid": 63.03691599999729
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "chocolate popsicle by cartoon deer statue",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 62.64137499999924,
+   "vector": 8.934999999997672,
+   "hybrid": 64.80520799999795
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "handmade noodles",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 59.04262500000186,
+   "vector": 8.906000000002678,
+   "hybrid": 63.556917000001704
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "dry pot dish with peace sign",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.083999999995285,
+   "vector": 10.188583000002836,
+   "hybrid": 64.08708299999853
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "New Year’s Eve Hangzhou",
+  "gt": 4,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.5,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 63.19679100000212,
+   "vector": 9.421041999994486,
+   "hybrid": 63.719334000001254
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "night art light installation dreamy",
+  "gt": 15,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.1,
+   "vector": 0.7,
+   "hybrid": 0.6
+  },
+  "ms": {
+   "keyword": 60.78779200000281,
+   "vector": 9.137666000002355,
+   "hybrid": 65.06829100000323
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "West Lake boat ride view",
+  "gt": 5,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.6,
+   "vector": 0.8,
+   "hybrid": 0.4
+  },
+  "ms": {
+   "keyword": 59.480875000001106,
+   "vector": 9.120332999998936,
+   "hybrid": 64.0347499999989
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "bbq prep details",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 62.82120800000121,
+   "vector": 8.870957999999519,
+   "hybrid": 62.73220799999399
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "spring sunset cherry blossoms street",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.21170799999527,
+   "vector": 9.05937499999709,
+   "hybrid": 63.744416000001365
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Hangzhou Qingchun Road subway sunset",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 60.89033300000301,
+   "vector": 9.08925000000454,
+   "hybrid": 64.29670800000167
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "boyfriend selfie with me on my phone",
+  "gt": 82,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.1,
+   "vector": 0.4,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 60.756249999998545,
+   "vector": 8.903417000001355,
+   "hybrid": 63.48762500000157
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "me in dorm trying edgy hairstyle",
+  "gt": 6,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.5,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 61.685457999999926,
+   "vector": 8.86383300000307,
+   "hybrid": 68.20333400000527
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "me and boyfriend pics with sun necklace",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 62.35095800000272,
+   "vector": 9.01433299999917,
+   "hybrid": 65.24166700000205
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "crawfish and beer",
+  "gt": 6,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.6666666666666666,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 54.51679100000183,
+   "vector": 9.66766700000153,
+   "hybrid": 69.20966699999553
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "drone forming Monkey King moment",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 66.47629199999938,
+   "vector": 9.519416999995883,
+   "hybrid": 65.36512499999662
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "playing co-op games with boyfriend",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.709249999999884,
+   "vector": 9.224957999998878,
+   "hybrid": 65.80200000000332
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "green grape cake",
+  "gt": 4,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.81445800000074,
+   "vector": 8.947375000003376,
+   "hybrid": 66.37720800000534
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "Black Myth exhibit intro text",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 68.08104199999798,
+   "vector": 9.379000000000815,
+   "hybrid": 64.98670899999706
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "Black Myth Four Sisters life-size statue",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 76.2902499999982,
+   "vector": 8.77862499999901,
+   "hybrid": 66.37449999999808
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "Black Myth Yellow Wind Demon concept art",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.47991699999693,
+   "vector": 8.643667000003916,
+   "hybrid": 68.44412499999453
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "Wukong statue details",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 62.90754200000083,
+   "vector": 8.63933299999917,
+   "hybrid": 65.59666699999798
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "22nd birthday celebration",
+  "gt": 6,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.6666666666666666,
+   "vector": 0.8333333333333334,
+   "hybrid": 0.8333333333333334
+  },
+  "ms": {
+   "keyword": 56.57087499999761,
+   "vector": 8.977249999996275,
+   "hybrid": 63.652084000001196
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "red gourd game prop replica",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.418665999997756,
+   "vector": 8.90416600000026,
+   "hybrid": 66.48495800000092
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "feeding sheep moment",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.567541000003985,
+   "vector": 9.42804199999955,
+   "hybrid": 63.61920799999643
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "boyfriend meditating like Sun Wukong",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.32666600000084,
+   "vector": 8.80566700000054,
+   "hybrid": 64.99945799999841
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Gongshu riverside",
+  "gt": 8,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.25,
+   "vector": 0.625,
+   "hybrid": 0.75
+  },
+  "ms": {
+   "keyword": 54.621500000001106,
+   "vector": 8.847249999998894,
+   "hybrid": 63.35950000000594
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Anqiao Port May afternoon",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 58.470792000000074,
+   "vector": 8.892708000006678,
+   "hybrid": 64.79887500000041
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "handmade sculpture before painting",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.3333333333333333,
+   "vector": 0.3333333333333333,
+   "hybrid": 0.3333333333333333
+  },
+  "ms": {
+   "keyword": 61.31616599999688,
+   "vector": 8.585707999998704,
+   "hybrid": 64.67349999999715
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "cocoa croissant",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 54.182166999999026,
+   "vector": 10.445249999997031,
+   "hybrid": 64.14012499999808
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "Korean entry card example",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.098666999998386,
+   "vector": 9.548457999997481,
+   "hybrid": 65.83279100000073
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "authentic spicy tteokbokki in Seoul",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 56.77587499999936,
+   "vector": 8.905541000000085,
+   "hybrid": 65.64791600000171
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "concert fan support moments",
+  "gt": 19,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.8,
+   "vector": 0.7,
+   "hybrid": 0.7
+  },
+  "ms": {
+   "keyword": 57.41341700000339,
+   "vector": 9.091249999997672,
+   "hybrid": 64.50679200000013
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "520 romantic hotpot dinner",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 54.35508299999492,
+   "vector": 8.689958000002662,
+   "hybrid": 63.93183300000237
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Hangzhou Xiangji Temple blending with city",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.13629100000253,
+   "vector": 8.88350000000355,
+   "hybrid": 65.6964169999992
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Hangzhou Lakeside huge banner",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 61.52583400000003,
+   "vector": 8.993417000005138,
+   "hybrid": 65.15420799999993
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "rainy night parking lot photo with boyfriend in Hangzhou",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 61.64941700000054,
+   "vector": 8.613750000004075,
+   "hybrid": 67.02579200000037
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Jingshan greenway walk",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 65.89137499999924,
+   "vector": 8.83270800000173,
+   "hybrid": 63.607208000001265
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Yiwu clock tower at dusk",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.1079999999929,
+   "vector": 9.141999999999825,
+   "hybrid": 65.08829200000037
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "subway photo with boyfriend",
+  "gt": 14,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.3,
+   "vector": 0.8,
+   "hybrid": 0.9
+  },
+  "ms": {
+   "keyword": 60.40570799999841,
+   "vector": 8.730374999999185,
+   "hybrid": 64.05295800000022
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "me and boyfriend cuddling",
+  "gt": 68,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.1,
+   "vector": 0.6,
+   "hybrid": 0.6
+  },
+  "ms": {
+   "keyword": 55.90979099999822,
+   "vector": 9.155582999999751,
+   "hybrid": 63.87745800000266
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "studying with boyfriend at café",
+  "gt": 5,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.8,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 63.443458000001556,
+   "vector": 9.069958000000042,
+   "hybrid": 63.99916700000176
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "fruit platter with chili powder",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.861417000000074,
+   "vector": 8.819292000000132,
+   "hybrid": 64.1318339999998
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "me focused picking hair accessories",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 66.58287500000006,
+   "vector": 9.44120799999655,
+   "hybrid": 64.45891600000323
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "me and boyfriend renting KTV room",
+  "gt": 12,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 0.7,
+   "hybrid": 0.7
+  },
+  "ms": {
+   "keyword": 68.37016700000095,
+   "vector": 9.286999999996624,
+   "hybrid": 64.4887499999968
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Yiwu station morning bad photo of me",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 0.5,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 65.24995900000067,
+   "vector": 8.877917000005255,
+   "hybrid": 65.16675000000396
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "me sideways trying dark gray outfit",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 67.07658400000219,
+   "vector": 9.718957999997656,
+   "hybrid": 64.35412499999802
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "boyfriend caught me photographing drinks",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.833792000004905,
+   "vector": 9.394874999998137,
+   "hybrid": 65.15337500000169
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "picking necklaces at jewelry shop",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.1081669999985,
+   "vector": 8.979666999999608,
+   "hybrid": 64.14004199999908
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "Ming and me couple outfit selfie",
+  "gt": 4,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.75,
+   "hybrid": 0.75
+  },
+  "ms": {
+   "keyword": 61.46612499999901,
+   "vector": 9.17383300000074,
+   "hybrid": 64.58641599999828
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "West Lake night boat ride",
+  "gt": 7,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.2857142857142857,
+   "vector": 0.2857142857142857,
+   "hybrid": 0.2857142857142857
+  },
+  "ms": {
+   "keyword": 63.30033299999923,
+   "vector": 9.11045799999556,
+   "hybrid": 65.27608399999735
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "me hugging boyfriend like a boss",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.5,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.29629200000636,
+   "vector": 9.232749999995576,
+   "hybrid": 65.95479199999681
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "me posing like Ultraman",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 57.802583999997296,
+   "vector": 9.223792000004323,
+   "hybrid": 201.45620900000358
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "cozy car moment",
+  "gt": 40,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.8,
+   "vector": 0.8,
+   "hybrid": 0.9
+  },
+  "ms": {
+   "keyword": 62.48308399999951,
+   "vector": 9.110499999995227,
+   "hybrid": 69.69837499999994
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "fancy drink before Christmas",
+  "gt": 9,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.1111111111111111,
+   "vector": 0.5555555555555556,
+   "hybrid": 0.1111111111111111
+  },
+  "ms": {
+   "keyword": 63.59045799999876,
+   "vector": 9.101167000000714,
+   "hybrid": 66.47712499999761
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "me in beige puffer looking cool",
+  "gt": 27,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.4,
+   "vector": 0.9,
+   "hybrid": 0.9
+  },
+  "ms": {
+   "keyword": 59.98700000000099,
+   "vector": 8.991874999999709,
+   "hybrid": 66.0174579999948
+  }
+ },
+ {
+  "album": "album2",
+  "type": "V visual",
+  "q": "sunset power lines and fields",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 64.00733300000138,
+   "vector": 8.963709000003291,
+   "hybrid": 65.70220800000243
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Ningbo cyberpunk night bridge",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 65.09783299999981,
+   "vector": 9.190375000005588,
+   "hybrid": 65.16337499999645
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Shapowei street graffiti",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 56.58229199999914,
+   "vector": 9.105125000001863,
+   "hybrid": 63.80208400000265
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Gulangyu city skyline view",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 58.594959000001836,
+   "vector": 8.897541999998793,
+   "hybrid": 65.50258300000132
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Western winter meal in Hangzhou",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 61.34329100000468,
+   "vector": 9.40820900000108,
+   "hybrid": 64.55754199999501
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Yinzhou District photos",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 67.06729099999939,
+   "vector": 9.124125000002095,
+   "hybrid": 64.45583299999998
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Qiantang photos",
+  "gt": 63,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 64.55249999999796,
+   "vector": 8.77625000000262,
+   "hybrid": 64.30241599999863
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Binjiang District photos",
+  "gt": 9,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 65.15549999999348,
+   "vector": 9.706083999997645,
+   "hybrid": 63.95049999999901
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "West Lake",
+  "gt": 6,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 57.15716700000485,
+   "vector": 9.29095899999811,
+   "hybrid": 63.51949999999488
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "April 2025 my photos",
+  "gt": 19,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 68.12024999999994,
+   "vector": 9.926209000004746,
+   "hybrid": 64.74045900000056
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "Fall 2024 my photos",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 65.1002079999962,
+   "vector": 8.579208000002836,
+   "hybrid": 65.41658299999835
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "Summer 2025 Ming's photos",
+  "gt": 83,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.1,
+   "hybrid": 0.1
+  },
+  "ms": {
+   "keyword": 67.8116250000021,
+   "vector": 9.440000000002328,
+   "hybrid": 64.97370799999771
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "December 2025 me and boyfriend selfie",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 0.5,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 59.448458999999275,
+   "vector": 9.38604199999827,
+   "hybrid": 65.90654099999665
+  }
+ },
+ {
+  "album": "album2",
+  "type": "F people",
+  "q": "Shanghai photos of me and boyfriend",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 67.45837500000198,
+   "vector": 9.278875000003609,
+   "hybrid": 64.13612499999726
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "December 17, 2023 photos",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0.3333333333333333,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 66.35266599999886,
+   "vector": 9.468917000005604,
+   "hybrid": 65.32641700000386
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "March 1, 2024 photos",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 67.15933300000324,
+   "vector": 9.908834000001661,
+   "hybrid": 65.84649999999965
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "November 2022 photos",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 69.5367499999993,
+   "vector": 8.908084000002418,
+   "hybrid": 64.83970799999952
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "October 2022 photos",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 70.03104199999507,
+   "vector": 8.767375000003085,
+   "hybrid": 64.24929200000042
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "first half of 2024 photos",
+  "gt": 61,
+  "hit": {
+   "keyword": 1,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0.1,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 69.11466700000165,
+   "vector": 8.96745799999917,
+   "hybrid": 65.36466600000131
+  }
+ },
+ {
+  "album": "album2",
+  "type": "M time/place",
+  "q": "April 2023 photos",
+  "gt": 5,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 66.67533399999957,
+   "vector": 9.753583000005165,
+   "hybrid": 65.44774999999936
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "giving baby medicine",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 85.73020800000086,
+   "vector": 16.609667000004265,
+   "hybrid": 72.49287500000355
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "Huawei store kids with fake dinosaur",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 55.608083000006445,
+   "vector": 13.338292000000365,
+   "hybrid": 68.56104100000084
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "Zhengding family trip mom and kids",
+  "gt": 18,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.4,
+   "vector": 0.8,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 58.31654100000014,
+   "vector": 12.243084000001545,
+   "hybrid": 69.08120800000324
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "sky garden park map",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.73520799999824,
+   "vector": 12.56129100000544,
+   "hybrid": 68.53424999999697
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "dad interacting with opera actor",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.09454199999891,
+   "vector": 12.258374999997613,
+   "hybrid": 67.69220800000039
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "mom and dad photo on bridge",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.43591699999524,
+   "vector": 13.14362500000425,
+   "hybrid": 69.48699999999371
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "two kids observing mink up close",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 78.62741700000333,
+   "vector": 12.899334000001545,
+   "hybrid": 71.01745800000208
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "feeding birds with kid",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 54.81054199999926,
+   "vector": 12.59070800000336,
+   "hybrid": 67.5716670000038
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "wedding group photo with friends",
+  "gt": 17,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.7,
+   "vector": 0.8,
+   "hybrid": 0.8
+  },
+  "ms": {
+   "keyword": 58.995708000002196,
+   "vector": 12.370082999994338,
+   "hybrid": 67.83045799999672
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "wooden spoon stirring eggs",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 65.20820900000399,
+   "vector": 12.653875000003609,
+   "hybrid": 68.34108299999934
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "Nandaihe cable car",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 57.73325000000477,
+   "vector": 12.811792000000423,
+   "hybrid": 67.53512500000215
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "Big Head Son and Small Head Dad sand sculpture",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 73.66554099999485,
+   "vector": 12.767291999996814,
+   "hybrid": 71.29962499999965
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "Xiaobao at the aquarium",
+  "gt": 7,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.7142857142857143,
+   "vector": 0.8571428571428571,
+   "hybrid": 0.8571428571428571
+  },
+  "ms": {
+   "keyword": 55.626374999999825,
+   "vector": 12.155249999996158,
+   "hybrid": 67.31262499999866
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "4D movie schedule",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 61.272666999997455,
+   "vector": 13.28479199999856,
+   "hybrid": 68.49379200000112
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "mopping floor at home",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.6666666666666666,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 65.06529100000625,
+   "vector": 13.07499999999709,
+   "hybrid": 68.53783400000248
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "two kids' wristbands holding onto me",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.288000000000466,
+   "vector": 12.462458000001789,
+   "hybrid": 69.87462500000402
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "handmade dough bunny",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 57.3278749999954,
+   "vector": 13.240333999994618,
+   "hybrid": 68.99266699999862
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "bottle cap in batter",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 88.90562499999942,
+   "vector": 15.258665999994264,
+   "hybrid": 78.28020899999683
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "kids with dinosaur models",
+  "gt": 5,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.6,
+   "vector": 0.8,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 61.96129199999996,
+   "vector": 13.640333000003011,
+   "hybrid": 77.82529100000102
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "foam mat tent",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 82.31537499999831,
+   "vector": 18.7815000000046,
+   "hybrid": 79.51445899999817
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "kid focused on drawing",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 61.25816599999962,
+   "vector": 13.267375000003085,
+   "hybrid": 73.34920899999997
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "Manmi yogurt shop environment",
+  "gt": 13,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.3,
+   "vector": 0.5,
+   "hybrid": 0.3
+  },
+  "ms": {
+   "keyword": 70.55233299999963,
+   "vector": 12.889333000006445,
+   "hybrid": 73.2331669999985
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "three brothers in the kitchen",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 65.65170800000487,
+   "vector": 13.78437500000291,
+   "hybrid": 70.59908300000097
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "me looking messy in Shanghai store",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.3333333333333333,
+   "hybrid": 0.3333333333333333
+  },
+  "ms": {
+   "keyword": 74.50708399999712,
+   "vector": 12.847625000002154,
+   "hybrid": 71.23041599999851
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "picking tomatoes",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.73912500000006,
+   "vector": 12.792416000003868,
+   "hybrid": 69.07166600000346
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "Ding Guagua fried chicken menu",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 64.17283300000418,
+   "vector": 12.655707999998413,
+   "hybrid": 69.0633749999979
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "Yichang viewing platform group photo",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 0.5,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 64.49145799999678,
+   "vector": 12.19920799999818,
+   "hybrid": 71.07429199999751
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "dam machinery stretching to the horizon",
+  "gt": 12,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.7,
+   "vector": 0.8,
+   "hybrid": 0.7
+  },
+  "ms": {
+   "keyword": 59.57158299999719,
+   "vector": 12.337124999998196,
+   "hybrid": 68.90445799999725
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "Puji noodles",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 62.52824999999575,
+   "vector": 13.051166000004741,
+   "hybrid": 67.28375000000233
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "Niu Chunhua picking up noodles at counter",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.5,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 64.20095800000126,
+   "vector": 12.856124999998428,
+   "hybrid": 71.11100000000442
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "Niu Chunhua storefront design reference",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.175083000001905,
+   "vector": 12.257582999998704,
+   "hybrid": 70.46391599999333
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "restaurant marinated food display",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.6666666666666666,
+   "vector": 0.6666666666666666,
+   "hybrid": 0.6666666666666666
+  },
+  "ms": {
+   "keyword": 60.557999999997264,
+   "vector": 13.260167000000365,
+   "hybrid": 69.29591699999582
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "kid focused on sparklers",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.201374999996915,
+   "vector": 12.556375000000116,
+   "hybrid": 68.25545799999963
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "posing with rocket model",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 56.54762499999924,
+   "vector": 12.475374999994528,
+   "hybrid": 67.78850000000239
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "checking car key details",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 59.203499999995984,
+   "vector": 13.114166999999725,
+   "hybrid": 68.92258299999958
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "team focused at work",
+  "gt": 16,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.6,
+   "vector": 0.7,
+   "hybrid": 0.6
+  },
+  "ms": {
+   "keyword": 59.18941700000141,
+   "vector": 12.827082999996492,
+   "hybrid": 69.36895899999945
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "bottled water stacked in warehouse",
+  "gt": 3,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 58.155665999998746,
+   "vector": 12.8717089999991,
+   "hybrid": 69.67033300000185
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "baby store promo event record",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 0.5,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 59.42612500000541,
+   "vector": 12.858334000004106,
+   "hybrid": 69.81729099999939
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "historical data comparison analysis",
+  "gt": 4,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.25,
+   "vector": 0.75,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 58.00616699999955,
+   "vector": 12.20125000000553,
+   "hybrid": 68.95158300000185
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "kids with cartoon rabbit",
+  "gt": 5,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.6,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 54.52666699999827,
+   "vector": 12.557958000004874,
+   "hybrid": 67.90395899999567
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "Three Gorges Dam sunset view",
+  "gt": 7,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.42857142857142855,
+   "vector": 0.7142857142857143,
+   "hybrid": 0.5714285714285714
+  },
+  "ms": {
+   "keyword": 55.3214169999992,
+   "vector": 12.136333000002196,
+   "hybrid": 70.22641699999804
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "vintage train family trip",
+  "gt": 4,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.75,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 67.28974999999627,
+   "vector": 12.981500000001688,
+   "hybrid": 71.94458300000406
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "my tourist photo in Vietnam corridor",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.007332999994105,
+   "vector": 12.132707999997365,
+   "hybrid": 69.71149999999761
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "passport check queue at airport",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 61.902374999997846,
+   "vector": 13.17316700000083,
+   "hybrid": 68.97437500000524
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "Chiang Mai immigration",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 54.417208999999275,
+   "vector": 12.083624999999302,
+   "hybrid": 68.42695799999638
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "Chiang Mai zoo night tribal performance",
+  "gt": 4,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.75,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 60.8672080000033,
+   "vector": 12.095584000002418,
+   "hybrid": 71.28254200000083
+  }
+ },
+ {
+  "album": "album3",
+  "type": "V visual",
+  "q": "Chiang Mai greenhouse restaurant",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 54.84633400000166,
+   "vector": 12.901834000003873,
+   "hybrid": 70.04345900000044
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "child blood test results saved",
+  "gt": 2,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.5,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 61.16991699999926,
+   "vector": 12.45329099999799,
+   "hybrid": 69.87800000000425
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "CRP results",
+  "gt": 1,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 54.36095799999748,
+   "vector": 12.437625000005937,
+   "hybrid": 67.00266700000066
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "me, Xue'er, and Xiaoming's photo",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.6666666666666666,
+   "hybrid": 0.6666666666666666
+  },
+  "ms": {
+   "keyword": 64.37133399999584,
+   "vector": 12.163166999998793,
+   "hybrid": 69.99049999999988
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "Da Bao, Zhang Xiaoli, Xiao Bao, Wang Jianguo photos",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 69.03437500000291,
+   "vector": 12.46454200000153,
+   "hybrid": 71.72691699999996
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "my photos",
+  "gt": 59,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.2,
+   "vector": 0.1,
+   "hybrid": 0.2
+  },
+  "ms": {
+   "keyword": 62.021709000000556,
+   "vector": 12.76720899999782,
+   "hybrid": 68.71224999999686
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "me, Xiaoxue, Xiaoming photos",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.6666666666666666,
+   "hybrid": 0.6666666666666666
+  },
+  "ms": {
+   "keyword": 62.97645800000464,
+   "vector": 12.420042000005196,
+   "hybrid": 68.71308300000237
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "Mingming, Zhang Xiaoli, Xiaole, dad photos",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 64.9533750000046,
+   "vector": 12.60829200000444,
+   "hybrid": 69.23170899999968
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "photos with Mingming",
+  "gt": 100,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.5,
+   "hybrid": 0.5
+  },
+  "ms": {
+   "keyword": 58.652750000001106,
+   "vector": 12.278916000002937,
+   "hybrid": 67.99508300000161
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "photos with dad",
+  "gt": 18,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0.1
+  },
+  "ms": {
+   "keyword": 59.504375000004075,
+   "vector": 12.671042000001762,
+   "hybrid": 68.28391599999304
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "photos with me",
+  "gt": 59,
+  "hit": {
+   "keyword": 1,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0.2,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 58.90837499999907,
+   "vector": 13.690042000001995,
+   "hybrid": 68.24533299999894
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "me, Xiao Bao, Xiaoming photos",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "ms": {
+   "keyword": 63.96862500000134,
+   "vector": 12.127791999999317,
+   "hybrid": 69.73162500000035
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "photos with Zhang Xiaoli",
+  "gt": 31,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.2,
+   "hybrid": 0.1
+  },
+  "ms": {
+   "keyword": 61.386916999996174,
+   "vector": 12.560665999997582,
+   "hybrid": 76.38341700000456
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "Lele and Xiaoming group photo",
+  "gt": 19,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.1,
+   "vector": 0.2,
+   "hybrid": 0.2
+  },
+  "ms": {
+   "keyword": 64.46495900000446,
+   "vector": 13.306709000004048,
+   "hybrid": 70.30433300000004
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "photos with nephew",
+  "gt": 12,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 61.64212499999849,
+   "vector": 12.999374999999418,
+   "hybrid": 72.95187499999884
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "mom photos",
+  "gt": 31,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.6,
+   "hybrid": 0.6
+  },
+  "ms": {
+   "keyword": 63.770917000001646,
+   "vector": 13.929333000000042,
+   "hybrid": 71.03079100000468
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "Da Bao, mom, dad photos",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.3333333333333333,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 63.60679200000595,
+   "vector": 13.164415999999619,
+   "hybrid": 70.54283299999952
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "photos of Da Bao with Xiaoxue",
+  "gt": 6,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.16666666666666666,
+   "hybrid": 0.16666666666666666
+  },
+  "ms": {
+   "keyword": 63.45958300000348,
+   "vector": 12.875208999997994,
+   "hybrid": 69.71445799999492
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "photos of Xiaole with me",
+  "gt": 5,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.2,
+   "hybrid": 0.2
+  },
+  "ms": {
+   "keyword": 60.99712500000169,
+   "vector": 12.291375000000698,
+   "hybrid": 69.75099999999657
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "me, Xue'er, Mingming photos",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.6666666666666666,
+   "hybrid": 0.6666666666666666
+  },
+  "ms": {
+   "keyword": 63.74658400000044,
+   "vector": 12.938541999996232,
+   "hybrid": 70.50954199999978
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "me, Da Bao, Xiaole photos",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 63.07445900000312,
+   "vector": 12.541750000003958,
+   "hybrid": 69.77516699999978
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "photos of Mingming with me",
+  "gt": 11,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 61.04587499999616,
+   "vector": 12.363917000002402,
+   "hybrid": 69.19483400000172
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "Da Bao, mom, Wang Jianguo photos",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 65.54424999999901,
+   "vector": 12.486167000002752,
+   "hybrid": 69.99016600000323
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "Jiading District",
+  "gt": 7,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 56.05045899999823,
+   "vector": 12.706582999999227,
+   "hybrid": 67.95150000000285
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "photos in Hongqiao Town",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 61.55774999999994,
+   "vector": 12.780041999998502,
+   "hybrid": 68.73487500000192
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "Suzhou City",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 66.40758300000016,
+   "vector": 13.07891699999891,
+   "hybrid": 75.2564579999962
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "photos in Pudong, Shanghai",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 69.30712499999936,
+   "vector": 13.646083999999973,
+   "hybrid": 72.59595800000534
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "photos in Yiling District",
+  "gt": 28,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.9,
+   "hybrid": 0.8
+  },
+  "ms": {
+   "keyword": 62.508624999994936,
+   "vector": 13.590917000001355,
+   "hybrid": 72.17295799999556
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "Guangping County photos",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 61.3997920000038,
+   "vector": 12.820333000003302,
+   "hybrid": 69.03408300000592
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "Qibao pics",
+  "gt": 4,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 55.84904099999403,
+   "vector": 13.724416000004567,
+   "hybrid": 70.1330420000013
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "Macau Road pics",
+  "gt": 9,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.1111111111111111,
+   "hybrid": 0.1111111111111111
+  },
+  "ms": {
+   "keyword": 65.80299999999988,
+   "vector": 12.987583000001905,
+   "hybrid": 68.6640830000033
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "Anhui photos",
+  "gt": 1,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 60.12787499999831,
+   "vector": 12.599915999999212,
+   "hybrid": 75.35391600000003
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "Qinhuangdao photos",
+  "gt": 19,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.1,
+   "vector": 0.1,
+   "hybrid": 0.1
+  },
+  "ms": {
+   "keyword": 61.05158300000039,
+   "vector": 12.4745000000039,
+   "hybrid": 68.0625
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "Yongnian photos me, Xiaole",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 60.51416700000118,
+   "vector": 12.638707999998587,
+   "hybrid": 71.11195900000166
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "Shijiazhuang photos Dabao, mom",
+  "gt": 9,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 62.53983399999561,
+   "vector": 12.590041999996174,
+   "hybrid": 69.60612499999843
+  }
+ },
+ {
+  "album": "album3",
+  "type": "F people",
+  "q": "Fuxing District photos Xiaobao",
+  "gt": 6,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 60.67025000000285,
+   "vector": 12.426875000004657,
+   "hybrid": 69.40987500000483
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "2017 Mid-Autumn Festival photos",
+  "gt": 5,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 72.46795900000143,
+   "vector": 12.655624999999418,
+   "hybrid": 70.1887080000015
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "2019 New Year's Day photos",
+  "gt": 16,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 66.51354199999332,
+   "vector": 13.088541999997688,
+   "hybrid": 71.16570800000045
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "2022 National Day",
+  "gt": 7,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 58.294917000006535,
+   "vector": 12.269541000001482,
+   "hybrid": 68.29833400000643
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "2023 Chinese New Year photos",
+  "gt": 3,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 61.42075000000477,
+   "vector": 12.329540999999153,
+   "hybrid": 70.51362499999232
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "January 23, 2023",
+  "gt": 2,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 58.34383399999933,
+   "vector": 12.59108300000662,
+   "hybrid": 68.55795799999032
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "September 2019 photos",
+  "gt": 24,
+  "hit": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0,
+   "hybrid": 0
+  },
+  "ms": {
+   "keyword": 62.363540999998804,
+   "vector": 12.563375000012456,
+   "hybrid": 68.93229100000462
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "February 2020",
+  "gt": 14,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.1,
+   "hybrid": 0.1
+  },
+  "ms": {
+   "keyword": 54.61591700000281,
+   "vector": 12.501250000001164,
+   "hybrid": 68.66525000000547
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "summer 2019",
+  "gt": 38,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.1,
+   "vector": 0.3,
+   "hybrid": 0.3
+  },
+  "ms": {
+   "keyword": 59.57683399999223,
+   "vector": 12.053249999997206,
+   "hybrid": 67.78779200000281
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "August 2023",
+  "gt": 15,
+  "hit": {
+   "keyword": 1,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0.1,
+   "vector": 0.1,
+   "hybrid": 0.1
+  },
+  "ms": {
+   "keyword": 57.57454200000211,
+   "vector": 13.222207999991952,
+   "hybrid": 71.21937500000058
+  }
+ },
+ {
+  "album": "album3",
+  "type": "M time/place",
+  "q": "May 2018 photos",
+  "gt": 9,
+  "hit": {
+   "keyword": 0,
+   "vector": 1,
+   "hybrid": 1
+  },
+  "rec": {
+   "keyword": 0,
+   "vector": 0.1111111111111111,
+   "hybrid": 0.1111111111111111
+  },
+  "ms": {
+   "keyword": 64.04291699999885,
+   "vector": 12.508832999999868,
+   "hybrid": 69.88120800000615
+  }
+ }
+]

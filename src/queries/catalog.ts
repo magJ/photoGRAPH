@@ -288,7 +288,7 @@ RETURN length(path) AS hops,
   {
     name: "search",
     title: "Search",
-    question: "Find photos by description: hybrid vector + keyword search.",
+    question: "Find photos by description, fusing vector and keyword search.",
     description:
       "Relate's COMBINE fuses an image-embedding vector search (the text query embedded into the same space as the photos) " +
       "with a full-text search over captions, tags and visible text, using weighted reciprocal rank fusion.",
