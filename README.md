@@ -134,6 +134,10 @@ The search bar uses vector search alone, since fusing added no accuracy. Embeddi
 
 For people and place questions, letting a language model write Cypher over the graph beats image search alone: on 30 sampled questions, recall@10 was 79% against 67% overall, and 60% against 36% for questions about people. Details, including where it doesn't help, are in [eval/REPORT.md](eval/REPORT.md). Run it with `npm run eval`.
 
+## Deploying
+
+`npm start` serves everything from one Node process. The same app also builds as a read-only AWS Lambda container image: `docker build -f lambda.Dockerfile .` (the command and suggested settings are at the top of `lambda.Dockerfile`).
+
 ## Development
 
 ```bash
@@ -152,6 +156,7 @@ npm run typecheck
 | `web/` | the React app |
 | `eval/` | the evaluations referenced above |
 | `scripts/` | setup, data packaging, screenshots |
+| `lambda.Dockerfile`, `lambda/` | AWS Lambda image |
 | `datasets/` | per-dataset adapters |
 
 Settings come from environment variables or `.env`: `OPENROUTER_API_KEY`, `PHOTOGRAPH_BUDGET_USD` (hard stop on spend, default 10), `PHOTOGRAPH_DATA` (default `./data`), `PHOTOGRAPH_STORE`, `PHOTOGRAPH_READ_ONLY=1`, `PORT`, `HOST`, and `PHOTOGRAPH_VISION_MODEL`, `PHOTOGRAPH_EMBED_MODEL`, `PHOTOGRAPH_ASK_MODEL` to change models. Every model call is cached in `data/cache/openrouter`, so rebuilds cost nothing, and every paid call is logged to `data/cache/cost-ledger.jsonl`.

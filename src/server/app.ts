@@ -1,7 +1,7 @@
 /**
  * photoGRAPH API. One process embeds the Relate store (single writer) and serves:
  *   /api/*    JSON endpoints (library browsing, named queries, NL ask, Cypher console, graph expansion)
- *   /media/*  derived thumbnails, previews and face crops
+ *   /media/*  derived thumbnails, previews and face crops (previews may redirect to PHOTOGRAPH_MEDIA_URL)
  *   /*        the built web UI (web/dist) when present
  */
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
@@ -402,7 +402,7 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
   // ---------- media ----------
   app.get("/media/face/:id", async (c) => {
     const id = c.req.param("id");
-    const cacheDir = join(root, "derived", "faces");
+    const cacheDir = process.env.PHOTOGRAPH_FACE_CACHE ?? join(root, "derived", "faces");
     const out = join(cacheDir, `${id.replace(/[^a-zA-Z0-9:_-]/g, "")}.webp`.replace(/:/g, "_"));
     if (!existsSync(out)) {
       const row = q(`MATCH (p:Photo)-[:HAS_FACE]->(f:Face {id: $id}) RETURN p.preview AS preview, f.x AS x, f.y AS y, f.w AS w, f.h AS h`, { id })[0];
@@ -440,6 +440,9 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
 
   app.get("/media/*", (c) => {
     const rel = decodeURIComponent(c.req.path.slice("/media/".length));
+    // thumbnails and previews can be served from a CDN or bucket instead (face crops above are always made here)
+    const cdn = process.env.PHOTOGRAPH_MEDIA_URL;
+    if (cdn) return c.redirect(`${cdn.replace(/\/$/, "")}/${rel.split("/").map(encodeURIComponent).join("/")}`, 302);
     const p = safeJoin(root, rel);
     if (!p || !existsSync(p)) return c.json({ error: "not found" }, 404);
     return fileResponse(p, "public, max-age=604800, immutable");

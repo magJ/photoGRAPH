@@ -1,0 +1,10 @@
+{
+  "name": "photograph-lambda",
+  "private": true,
+  "type": "module",
+  "description": "Native dependencies that can't be bundled; installed into the Lambda image",
+  "dependencies": {
+    "@relate/relate": "^1.5.0",
+    "sharp": "^0.35.6"
+  }
+}

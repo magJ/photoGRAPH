@@ -20,7 +20,8 @@
     "build-web": "npm -w web run build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit && npm -w web exec tsc -- --noEmit",
-    "eval": "tsx eval/run.ts"
+    "eval": "tsx eval/run.ts",
+    "build-lambda": "esbuild src/server/lambda.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist-lambda/index.mjs --external:@relate/relate --external:sharp --external:onnxruntime-node --banner:js=\"import{createRequire as __cr}from'node:module';const require=__cr(import.meta.url);\""
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
     "playwright-core": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",

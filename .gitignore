@@ -17,3 +17,4 @@ coverage/
 # downloaded model weights (scripts/download-models.sh)
 models/
 dist-data/
+dist-lambda
