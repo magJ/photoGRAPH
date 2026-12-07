@@ -9,7 +9,10 @@ import { listImages } from "../src/ingest/scan.js";
 describe("ingest helpers", () => {
   it("makes library ids from folder names", () => {
     expect(slug("Summer Trip 2024!")).toBe("summer-trip-2024");
-    expect(slug("Фото")).toBe("library");
+    expect(slug("Фото")).toBe("фото");
+    expect(slug("写真 2024")).toBe("写真-2024");
+    expect(slug("Фото")).not.toBe(slug("写真"));
+    expect(slug("!!!")).toBe("library");
     expect(slug("album_1")).toBe("album-1");
   });
   it("normalises tags", () => {

@@ -94,7 +94,7 @@ export async function search(conn: RelateConnection, library: string, text: stri
   }
   if (!vector && mode === "full") {
     try {
-      vector = await embedText(norm);
+      vector = await embedText(norm, { attempts: 1, timeoutMs: 6000 });
       vectorSource = "api";
       remember(norm, vector);
     } catch (e) {

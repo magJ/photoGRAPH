@@ -17,7 +17,7 @@ export interface CallOptions {
   purpose?: string;
   /** Skip the cache read (still writes). */
   refresh?: boolean;
-  /** Give up on a single HTTP request after this long (default 120 s; interactive calls use less). */
+  /** Give up on a single HTTP request after this long (default 180 s; interactive calls use less). A timed-out request is not resent: the provider may still bill it. */
   timeoutMs?: number;
   /** Total attempts including the first (default 4, with exponential backoff). */
   attempts?: number;
@@ -100,11 +100,14 @@ async function cachedPost<T>(path: string, body: unknown, opts: CallOptions = {}
           "X-Title": "photoGRAPH",
         },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(opts.timeoutMs ?? 120_000),
+        signal: AbortSignal.timeout(opts.timeoutMs ?? 180_000),
       });
     } catch (e) {
       // offline, DNS failure, timeout: retry, then surface a plain message
-      lastErr = new Error(`OpenRouter unreachable: ${(e as Error).name === "TimeoutError" ? "timed out" : (e as Error).message}`);
+      const timedOut = (e as Error).name === "TimeoutError";
+      lastErr = new Error(`OpenRouter unreachable: ${timedOut ? "timed out" : (e as Error).message}`);
+      // a timed-out request may still be generated and billed upstream: don't send it again
+      if (timedOut) break;
       if (attempt < attempts - 1) await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
       continue;
     }

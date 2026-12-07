@@ -16,7 +16,7 @@ import { buildStore } from "../graph/build.js";
 import type { Seeds, SeedPerson } from "../graph/people.js";
 import { spentSoFar } from "../llm/openrouter.js";
 import { detectFacesForLibrary, referenceEmbedding } from "./faces-onnx.js";
-import { dataRoot, ingest, setLibraryLabel } from "./pipeline.js";
+import { dataRoot, ingest, libraryLabels, loadRecords, setLibraryLabel } from "./pipeline.js";
 import { describePets } from "./pets.js";
 import { embedNewTags } from "./tags.js";
 
@@ -43,8 +43,9 @@ export interface IngestRunOptions {
 /** Rough cost per photo with the default models, measured on 3,582 photos (docs/model-bakeoff.md). */
 export const COST_PER_PHOTO = 0.0016;
 
+/** Lower-case id from a name; keeps letters and digits in any script so non-Latin names stay distinct. */
 export function slug(s: string): string {
-  return s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "library";
+  return s.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "library";
 }
 
 function prettify(s: string): string {
@@ -89,7 +90,8 @@ export async function ingestFolder(opts: IngestRunOptions, log: (m: string) => v
   const dir = resolve(opts.dir);
   if (!existsSync(dir)) throw new Error(`no such folder: ${dir}`);
   const library = slug(opts.library ?? basename(dir));
-  setLibraryLabel(library, opts.label ?? prettify(basename(dir)));
+  // keep a label set earlier unless --label says otherwise
+  if (opts.label || !libraryLabels()[library]) setLibraryLabel(library, opts.label ?? prettify(basename(dir)));
   const step = (n: number, msg: string) => log(`\n[${n}/5] ${msg}`);
 
   step(1, `Reading photos in ${dir} (library "${library}")`);
@@ -98,6 +100,8 @@ export async function ingestFolder(opts: IngestRunOptions, log: (m: string) => v
   const withGps = records.filter((r) => r.exif?.lat != null || r.sidecar?.latitude != null).length;
   const withTime = records.filter((r) => r.exif?.localTime || r.sidecar?.time).length;
   log(`  ${records.length} photos; ${withTime} with a date, ${withGps} with GPS`);
+  const overlap = overlapWithOtherLibraries(library, records.map((r) => r.id));
+  for (const [lib, n] of overlap) log(`  note: ${n} of these photos are already in library "${lib}"; the store keeps each photo once, in the library that sorts first.`);
 
   if (opts.seeds) await prepareSeeds(library, resolve(opts.seeds), log);
 
@@ -119,8 +123,16 @@ export async function ingestFolder(opts: IngestRunOptions, log: (m: string) => v
 
   step(4, opts.local ? "Skipping pets and tag vectors (--local)" : "Telling pets apart and embedding tag words");
   if (!opts.local) {
-    await describePets(library, log);
-    await embedNewTags(listLibraries(), log);
+    // extras: a failure here (budget reached, network down) must not stop the store from being rebuilt
+    const extra = async (what: string, fn: () => Promise<unknown>) => {
+      try {
+        await fn();
+      } catch (e) {
+        log(`  ${what} skipped: ${(e as Error).message.split("\n")[0]}`);
+      }
+    };
+    if (!opts.noLlm) await extra("pet descriptions", () => describePets(library, log));
+    await extra("tag vectors (search still works, just needs an API call for new words)", () => embedNewTags(listLibraries(), log));
   }
 
   if (opts.noBuild) {
@@ -139,6 +151,18 @@ export async function ingestFolder(opts: IngestRunOptions, log: (m: string) => v
   }
   if (!opts.local) log(`\nOpenRouter spend so far, all runs: $${spentSoFar().toFixed(2)} (ledger: data/cache/cost-ledger.jsonl)`);
   log(`\nDone. Start the app with \`npm start\`${opts.store ? ` (PHOTOGRAPH_STORE=${opts.store})` : ""}; "${library}" is in the Demo panel's Dataset tab.`);
+}
+
+/** For each other library, how many of these photo ids it already contains. */
+function overlapWithOtherLibraries(library: string, ids: string[]): [string, number][] {
+  const mine = new Set(ids);
+  const out: [string, number][] = [];
+  for (const other of listLibraries()) {
+    if (other === library) continue;
+    const n = loadRecords(other).filter((r) => mine.has(r.id)).length;
+    if (n) out.push([other, n]);
+  }
+  return out;
 }
 
 function listLibraries(): string[] {

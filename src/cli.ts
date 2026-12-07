@@ -24,7 +24,7 @@ loadEnv();
 
 const USAGE = `usage:
   npm run ingest -- <folder> [--library id] [--label name] [--seeds file] [--limit n] [--yes] [--local] [--no-llm] [--osm] [--no-build]
-  npm run build-graph [-- --store path] [--no-llm]`;
+  npm run build-graph [-- --store path] [--libraries a,b] [--no-llm]`;
 
 async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
@@ -52,7 +52,7 @@ async function main() {
     }
     case "build": {
       const { buildStore } = await import("./graph/build.js");
-      await buildStore({ store: flags.store, nameWithLlm: !on("no-llm") });
+      await buildStore({ store: flags.store, libraries: flags.libraries?.split(","), nameWithLlm: !on("no-llm") });
       break;
     }
     default:

@@ -126,9 +126,11 @@ export async function ask(conn: RelateConnection, question: string, library: str
       messages.push({ role: "assistant", content: text }, { role: "user", content: "That query writes. Produce a read-only query." });
       continue;
     }
+    // embedding the visual part is a service call, not a query error: let it propagate (-> 503) rather
+    // than asking the model to "fix" a query that was fine
+    const params: Record<string, unknown> = { library };
+    if (last.embed) params.vector = await embedText(last.embed, { attempts: 2, timeoutMs: 20_000 });
     try {
-      const params: Record<string, unknown> = { library };
-      if (last.embed) params.vector = await embedText(last.embed);
       const result = conn.query(last.cypher, params);
       attempts.push({ cypher: last.cypher, error: null });
       const rows = rowsOf(result);

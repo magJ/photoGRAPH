@@ -161,8 +161,14 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
   for (const s of SCHEMA) conn.query(s);
   let vectorsCreated = false;
 
-  for (const lib of libs) {
-    const records = loadRecords(lib, root).filter((r) => r.derived);
+  // Photo ids are content hashes and unique in the store, so a photo that appears in two libraries
+  // (a folder and its parent, say) is loaded once, into the library that sorts first.
+  const loadedPhotos = new Set<string>();
+  for (const lib of [...libs].sort()) {
+    const all = loadRecords(lib, root).filter((r) => r.derived);
+    const records = all.filter((r) => !loadedPhotos.has(r.id));
+    if (records.length < all.length) log(`[${lib}] skipping ${all.length - records.length} photos already loaded from another library`);
+    for (const r of records) loadedPhotos.add(r.id);
     if (!records.length) continue;
     log(`[${lib}] ${records.length} photos`);
     const recById = new Map(records.map((r) => [r.id, r]));

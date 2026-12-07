@@ -124,7 +124,7 @@ export async function runNamedQuery(
   for (const p of q.params) {
     if (p.type === "vector-text" && p.vectorParam && params[p.vectorParam] === undefined) {
       try {
-        params[p.vectorParam] = await embedText(String(params[p.name] ?? ""));
+        params[p.vectorParam] = await embedText(String(params[p.name] ?? ""), { attempts: 1, timeoutMs: 6000 });
       } catch (e) {
         if (!q.offlineCypher) throw e; // any embedding failure (no key, no network, API error) falls back
         cypher = q.offlineCypher;

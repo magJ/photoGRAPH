@@ -358,7 +358,7 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
   app.post("/api/cypher", async (c) => {
     const body = (await c.req.json()) as { query: string; params?: Record<string, unknown>; library?: string; embed?: string };
     const params: Record<string, unknown> = { library: body.library ?? "album1", ...(body.params ?? {}) };
-    if (body.embed) params.vector = await embedText(body.embed);
+    if (body.embed) params.vector = await embedText(body.embed, { attempts: 2, timeoutMs: 15_000 });
     const t0 = performance.now();
     // the console is read-only even when the store is writable
     if (/\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|LOAD\s+CSV)\b/i.test(body.query.replace(/'[^']*'|"[^"]*"/g, "")))

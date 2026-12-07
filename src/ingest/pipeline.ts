@@ -204,10 +204,10 @@ export async function ingest(opts: IngestOptions): Promise<PhotoRecord[]> {
 }
 
 /**
- * Embed a free-text query into the same space as the photos. Used while a person waits, so it
- * fails fast (one 6 s attempt) and callers fall back to keyword search on any error.
+ * Embed a free-text query into the same space as the photos. Batch callers (evals) get the default
+ * retries; interactive callers pass `{ attempts: 1, timeoutMs: 6000 }` so a person never waits long.
  */
-export async function embedText(text: string): Promise<number[]> {
-  const res = await embed(EMBED_MODEL, [text], { purpose: "embed:query", dimensions: EMBED_DIMS, attempts: 1, timeoutMs: 6000 });
+export async function embedText(text: string, opts: { attempts?: number; timeoutMs?: number } = {}): Promise<number[]> {
+  const res = await embed(EMBED_MODEL, [text], { purpose: "embed:query", dimensions: EMBED_DIMS, ...opts });
   return res.vectors[0];
 }
