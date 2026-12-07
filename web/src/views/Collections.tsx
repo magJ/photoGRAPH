@@ -30,7 +30,7 @@ export function avatarUrl(w: Pick<Who, "id" | "kind" | "cover">): string {
   return w.kind === "pet" && w.cover ? media(w.cover) : `/media/person/${encodeURIComponent(w.id)}`;
 }
 
-/** Apple-Photos-style collections: People & Pets, Memories (trips), Places, Media Types, Categories. */
+/** Collections: People & Pets, Memories (trips), Places, Media Types, Categories. */
 export function CollectionsView({ library, section }: ViewProps & { section?: string | null }) {
   const [c, setC] = useState<Collections | null>(null);
   useEffect(() => {

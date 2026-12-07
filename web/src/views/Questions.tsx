@@ -25,7 +25,7 @@ export function QuestionsView({ library, openPhoto, name, query }: ViewProps & {
       <header className="main-header">
         <div>
           <h1>Questions</h1>
-          <div className="sub">Questions a photo app can't answer, because the answer isn't in any one photo. Each is a single Cypher query in Relate.</div>
+          <div className="sub">photoGRAPH can answer queries that a regular photo app can't, because the answer isn't in any one photo. Each one is a single Cypher query in Relate.</div>
         </div>
       </header>
       <div className="content q-layout">

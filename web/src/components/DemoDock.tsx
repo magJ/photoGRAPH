@@ -79,9 +79,9 @@ export function DemoDock({
       {tab === "tour" ? (
         <div className="dock-body">
           <p className="dock-intro">
-            photoGRAPH is an entry for the <a href="https://relate.devpost.com/" target="_blank" rel="noreferrer">Relate by Neo4j Hackathon 2026</a>: a photo library built on Relate, the embedded graph database. This panel holds the demo extras.
+            photoGRAPH is an entry for the <a href="https://relate.devpost.com/" target="_blank" rel="noreferrer">Relate by Neo4j Hackathon 2026</a>: a photo library built on Relate, the embedded graph database. This panel has the extras for the demo.
           </p>
-          <p>A two-minute guided tour drives the app for you: the graph questions, a photo's connections, collections and search.</p>
+          <p>The tour takes about two minutes. It steps through the app for you: the graph questions, a photo's connections, collections and search.</p>
           <button className="btn primary icon-text" style={{ width: "100%" }} onClick={onTour}>
             <Play size={14} strokeWidth={2} /> Start the tour
           </button>

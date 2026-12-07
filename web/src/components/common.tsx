@@ -95,7 +95,7 @@ export function Loading({ label = "Loading" }: { label?: string }) {
   );
 }
 
-/** Tile-size slider with − / + steppers (Apple Photos style). */
+/** Tile-size slider with − / + steppers. */
 export function ZoomSlider({ value, onChange, min = 90, max = 260 }: { value: number; onChange: (v: number) => void; min?: number; max?: number }) {
   const step = (d: number) => onChange(Math.max(min, Math.min(max, value + d)));
   return (

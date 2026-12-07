@@ -195,7 +195,7 @@ export function SearchView({ library, openPhoto, query }: ViewProps & { query: U
     try {
       const result = await post<QueryResult>("/api/ask", { library, question });
       const last = result.attempts?.[result.attempts.length - 1];
-      if (last?.error) setErr(`I couldn't turn that into a working query. ${last.error.slice(0, 160)}`);
+      if (last?.error) setErr(`That didn't produce a working query. ${last.error.slice(0, 160)}`);
       setAnswer({ kind: "ask", title: question, result });
     } catch (e) {
       setErr((e as Error).message);
@@ -333,7 +333,7 @@ export function SearchView({ library, openPhoto, query }: ViewProps & { query: U
         {!text.trim() && !answer && !thinking ? (
           <>
             <section>
-              <h3>Questions only your photo graph can answer</h3>
+              <h3>Try asking</h3>
               <div className="q-cards">
                 {suggestions.map((s) => (
                   <button key={s.key} className="q-card" onClick={() => runSuggestion(s)}>

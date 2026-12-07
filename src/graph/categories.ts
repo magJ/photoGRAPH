@@ -1,5 +1,5 @@
 /**
- * Apple-Photos-style groupings: media types (from camera/EXIF/vision) and content
+ * Groupings: media types (from camera/EXIF/vision) and content
  * categories (from vision tags, objects, scene). Pure functions over ingest records.
  */
 import type { PhotoRecord } from "../ingest/pipeline.js";
@@ -45,7 +45,7 @@ export function categoriesFor(r: PhotoRecord): string[] {
   return CATEGORIES.filter((c) => c.pattern.test(h) || c.test?.(r)).map((c) => c.name);
 }
 
-/** Media types, as in Apple Photos' "Media Types" (minus video). */
+/** Media types (minus video). */
 export function mediaTypesFor(r: PhotoRecord, frontCamera: boolean): string[] {
   const out: string[] = [];
   const kind = r.vision?.photo_kind;

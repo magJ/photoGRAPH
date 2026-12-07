@@ -27,23 +27,23 @@ export function tourSteps(demoPhoto: string | null, askExample: string | null): 
       route: "/search?question=present-not-pictured",
       clickText: "Show how",
       target: ".graph-wrap",
-      title: "Questions a photo app can't answer",
-      text: "“Photos like this one from trips this person was on, even when they aren't in them.” One query in Relate: a four-hop walk finds the trips they were on (pictured, or their phone took the shot), then a vector search runs inside that set. Here is the evidence, traced through the graph.",
+      title: "photoGRAPH can answer queries that a regular photo app can't",
+      text: "For example: photos that look like this one, from trips a particular person went on, even if they aren't in the photo. In Relate that is one query. It finds the trips they were on (they're in a photo, or their phone took it), then runs a vector search over only those photos. The graph shows how it got there.",
       ms: 15000,
     },
     ...(demoPhoto
       ? [
-          { openPhoto: demoPhoto, target: ".viewer .info", title: "Every photo is connected", text: "Faces recognised on this machine, the place and its city, the events before and after, the trip it belongs to, and the phone that took it: all relationships in one graph.", ms: 9000 },
-          { clickText: "Who took this?", target: ".camera-section", title: "Who took this?", text: "The photographer isn't in the photo. The graph infers them from who owns the phone, who else was at the event, and who they're usually photographed with.", ms: 9000 },
+          { openPhoto: demoPhoto, target: ".viewer .info", title: "Every photo is connected", text: "Faces are recognised locally. The photo is linked to its place, the events before and after it, the trip it's part of, and the phone it was taken on. These are all relationships in the graph.", ms: 9000 },
+          { clickText: "Who took this?", target: ".camera-section", title: "Who took this?", text: "The photographer isn't in the photo. The graph works out who it was from who owns the phone, who else was at the event, and who they're usually photographed with.", ms: 9000 },
         ]
       : []),
-    { closeViewer: true, route: "/collections", target: ".hscroll", title: "People & Pets", text: "Faces are clustered and named; pets are told apart by their markings. Collections also group trips, places, categories and media types." },
-    { route: "/collections?section=categories", target: ".tiles-grid", title: "Categories", text: "Food & Drink, Animals, Nature, Night… worked out from what the vision model saw, and stored as relationships in the graph." },
-    { route: "/search?q=cat", target: ".content", title: "Search as you type", text: "People, pets and places by name, and photos by what they look like: a vector search over image embeddings, answered by Relate in about 10 ms. Words the library already knows need no network call at all.", ms: 8000 },
+    { closeViewer: true, route: "/collections", target: ".hscroll", title: "People & Pets", text: "Faces are grouped and named, and pets are told apart by their markings. Collections also has trips, places, categories and media types." },
+    { route: "/collections?section=categories", target: ".tiles-grid", title: "Categories", text: "Food & Drink, Animals, Nature, Night and so on. These come from what the vision model saw in each photo, and are stored as relationships in the graph." },
+    { route: "/search?q=cat", target: ".content", title: "Search", text: "Search finds people, pets and places by name, and photos by what's in them, using a vector search over image embeddings. Relate answers in about 10 ms. Words the library already knows don't need a network call.", ms: 8000 },
     ...(askExample
-      ? [{ route: `/search?ask=${encodeURIComponent(askExample)}`, target: ".answer", title: "Just ask", text: "Plain questions become a single Cypher query over the graph. The query is always there behind “Advanced” if you want to check it.", ms: 9000 }]
+      ? [{ route: `/search?ask=${encodeURIComponent(askExample)}`, target: ".answer", title: "Ask in plain English", text: "A question like this is turned into a Cypher query over the graph. You can read the query under “Advanced”.", ms: 9000 }]
       : []),
-    { route: "/demo/store", target: ".stat-grid", title: "All in one Relate store", text: "Every screen you've seen is a query against this one embedded store: vector, full-text and point indexes, paths, and live followers. Explore it from the demo panel.", ms: 9000 },
+    { route: "/demo/store", target: ".stat-grid", title: "One Relate store", text: "Every screen so far is a query against this one embedded store, using vector, full-text and point indexes and path queries. You can browse it from the demo panel.", ms: 9000 },
   ];
 }
 

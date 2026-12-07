@@ -561,7 +561,7 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
     load(conn, "UNWIND $rows AS r MERGE (t:Tag {id: r.tag}) ON CREATE SET t.name = r.tag, t.kind = r.kind, t.embedding = r.embedding", uniqTags);
     load(conn, "UNWIND $rows AS r MATCH (p:Photo {id: r.photo}), (t:Tag {id: r.tag}) MERGE (p)-[:TAGGED]->(t)", tagRows);
 
-    // categories (Apple-style groupings derived from tags, objects and scene)
+    // categories (groupings derived from tags, objects and scene)
     const catRows: { photo: string; category: string }[] = [];
     for (const r of records) for (const c of categoriesFor(r)) catRows.push({ photo: r.id, category: c });
     load(conn, "UNWIND $rows AS r MERGE (c:Category {id: r.id}) ON CREATE SET c.name = r.name, c.icon = r.icon, c.order = r.order", CATEGORIES.map((c, i) => ({ id: c.name, name: c.name, icon: c.icon, order: i })));

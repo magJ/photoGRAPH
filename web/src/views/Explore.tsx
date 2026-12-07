@@ -70,7 +70,7 @@ export function ExploreView({ library, openPhoto, start }: ViewProps & { start: 
       <header className="main-header">
         <div>
           <h1>Explore the graph</h1>
-          <div className="sub">Photos are drawn as their thumbnails and people as their faces. Click a node to inspect it, double-click to expand its neighbours.</div>
+          <div className="sub">Photos are shown as thumbnails and people as faces. Click a node to inspect it, double-click to load its neighbours.</div>
         </div>
         {elapsed !== null ? <span className="chip accent">Relate: {elapsed.toFixed(1)} ms</span> : null}
       </header>

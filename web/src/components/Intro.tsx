@@ -90,10 +90,9 @@ export function Intro({
           </div>
         </div>
         <p>
-          A photo library, like Apple Photos, built on <a href="https://github.com/relatedb/relate" target="_blank" rel="noreferrer">Relate</a>, the embedded graph database. Photos, people, pets, places, events and trips are stored as one connected graph,
-          so you can ask things no single photo answers: <i>photos like this sunset, from trips Grandma was on, even when she isn't in the frame.</i>
+          A photo library built on <a href="https://github.com/relatedb/relate" target="_blank" rel="noreferrer">Relate</a>, the embedded graph database. People, pets, places, events and trips are stored as a connected graph, so you can ask questions that no single photo answers. For example: <i>photos like this sunset, from trips Grandma was on, even when she isn't in the frame.</i>
         </p>
-        <h3>Choose a photo collection</h3>
+        <h3>Pick a photo collection</h3>
         <div className="intro-libs">
           {libraries.map((l) => (
             <button key={l.id} className={`intro-lib ${l.id === current.id ? "on" : ""}`} onClick={() => setLibrary(l.id)} aria-pressed={l.id === current.id}>
@@ -109,7 +108,7 @@ export function Intro({
         </div>
         {current.source ? <Attribution source={current.source} /> : null}
         <p className="intro-note">
-          Every collection here was shared by its owners under an open licence that allows this kind of use. Nothing is scraped or private, and each keeps its original credit and licence.
+          These photos were shared by their owners under open licences that allow this use. Each collection keeps its original credit and licence.
         </p>
         <div className="intro-actions">
           <button className="btn" onClick={() => onDone(false)}>

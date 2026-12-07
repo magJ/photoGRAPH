@@ -19,7 +19,7 @@ type Zoom = "years" | "months" | "all";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-/** The chronological library, Apple-Photos style: Years → Months → All Photos, plus a scrubber to jump in time. */
+/** The chronological library: Years → Months → All Photos, plus a scrubber to jump in time. */
 export function LibraryView({ library, openPhoto, query }: ViewProps & { query: URLSearchParams }) {
   const zoom = (query.get("view") as Zoom) || "all";
   const at = query.get("at"); // "2024-07": jump target for All Photos

@@ -2,7 +2,7 @@
 
 # photoGRAPH
 
-A web photo library built on [Relate](https://github.com/relatedb/relate), the embedded graph database from Neo4j. It reads a folder of photos, works out who is in them, where and when they were taken, and which events and trips they belong to, and stores all of it as a graph. That makes questions possible that no single photo can answer, such as:
+A web photo library built on [Relate](https://github.com/relatedb/relate), the embedded graph database from Neo4j. It reads a folder of photos and works out who is in them, where and when they were taken, and which events and trips they belong to. All of that is stored as a graph, so you can ask questions that no single photo answers, such as:
 
 > Photos that look like this sunset, from trips Grandma was on, even when she isn't in the frame.
 
@@ -12,7 +12,7 @@ Made for the Relate by Neo4j Hackathon 2026.
 
 ## What it does
 
-The app is read-only and has three sections, modelled on Apple Photos.
+The app is read-only. It has three sections:
 
 - **Library**: every photo in time order, as Years, Months or All Photos, with a scrubber to jump to any month.
 - **Collections**: People & Pets, Trips, Places (on a map), Categories such as Food or Nature, and Media Types such as Selfies.
@@ -20,7 +20,7 @@ The app is read-only and has three sections, modelled on Apple Photos.
 
 Opening a photo shows its faces, place, the events before and after it, the trip it belongs to, and the phone it was taken on. "Who took this?" infers the photographer from who owns the phone and who else was at the event.
 
-On the first visit an introduction lets you pick a sample collection (chosen at random to start) and offers the tour. After that, a floating **Hackathon Demo Tour** panel holds the parts that are for the demo rather than everyday use: a guided tour, the dataset switcher, and Relate internals (store statistics, schema, a graph explorer, and every named query with its Cypher).
+The first time you open it, an introduction lets you pick a sample collection and start the tour. After that, a floating **Hackathon Demo Tour** panel has the parts that exist for the demo: a guided tour, the dataset switcher, and Relate internals (store statistics, schema, a graph explorer, and every named query with its Cypher).
 
 ![Photo view](docs/img/viewer.png)
 
