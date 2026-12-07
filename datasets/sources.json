@@ -1,0 +1,16 @@
+{
+  "sources": {
+    "photobench": {
+      "name": "PhotoBench",
+      "url": "https://github.com/LaVieEnRose365/PhotoBench",
+      "license": "CC BY-NC 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "attribution": "Personal photo albums contributed to the PhotoBench benchmark (LaVieEnRose365 et al.), shared for non-commercial research use."
+    }
+  },
+  "libraries": {
+    "album1": { "source": "photobench", "blurb": "Friends, campus life and weekend trips." },
+    "album2": { "source": "photobench", "blurb": "A couple's travels and everyday moments." },
+    "album3": { "source": "photobench", "blurb": "Family gatherings, kids and pets." }
+  }
+}

@@ -1,6 +1,6 @@
 /**
  * Screenshot routes of the running app with the system Chrome (playwright-core, no browser download).
- *   tsx scripts/screenshot.ts [--lib album1] [--url http://localhost:8787] [--wait 3000] [--scale 2] [--click "Show how"] <route> [<route> ...]
+ *   tsx scripts/screenshot.ts [--intro] [--lib album1] [--url http://localhost:8787] [--wait 3000] [--scale 2] [--click "Show how"] <route> [<route> ...]
  * --click presses the first button containing that text before the shot (after the page loads).
  * e.g. tsx scripts/screenshot.ts --lib album3 /library "/search?question=present-not-pictured"
  * Files go to data/shots/.
@@ -16,10 +16,12 @@ const routes = positional.length ? positional : ["/library", "/collections", "/s
 mkdirSync("data/shots", { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(flags.scale ?? 2) });
-await ctx.addInitScript((l) => {
+// --intro leaves the first-visit introduction in place; otherwise it is marked as seen
+await ctx.addInitScript(([l, intro]) => {
   localStorage.setItem("photograph.library", l);
   localStorage.setItem("photograph.dock", "min");
-}, lib);
+  if (!intro) localStorage.setItem("photograph.intro", "seen");
+}, [lib, flags.intro ? "1" : ""] as const);
 const page = await ctx.newPage();
 page.on("pageerror", (e) => console.log(`[pageerror] ${e.message.slice(0, 300)}`));
 page.on("console", (m) => m.type() === "error" && console.log(`[console] ${m.text().slice(0, 200)}`));

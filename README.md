@@ -20,7 +20,7 @@ The app is read-only and has three sections, modelled on Apple Photos.
 
 Opening a photo shows its faces, place, the events before and after it, the trip it belongs to, and the phone it was taken on. "Who took this?" infers the photographer from who owns the phone and who else was at the event.
 
-A floating **Hackathon Demo** panel holds the parts that are for the demo rather than everyday use: a guided tour, the dataset switcher, and Relate internals (store statistics, schema, a graph explorer, and every named query with its Cypher).
+On the first visit an introduction lets you pick a sample collection (chosen at random to start) and offers the tour. After that, a floating **Hackathon Demo Tour** panel holds the parts that are for the demo rather than everyday use: a guided tour, the dataset switcher, and Relate internals (store statistics, schema, a graph explorer, and every named query with its Cypher).
 
 ![Photo view](docs/img/viewer.png)
 
@@ -78,7 +78,7 @@ Rebuilding the store replaces `data/photograph`, so stop `npm start` first. Rela
 
 Paths are relative to the seeds file. Marking one person as `isOwner` lets the app infer which phones are theirs.
 
-**New datasets.** Dataset-specific preparation lives in `datasets/`. `datasets/photobench-seeds.ts` shows an adapter that turns PhotoBench's face labels into a seeds file.
+**New datasets.** Dataset-specific preparation lives in `datasets/`. `datasets/photobench-seeds.ts` shows an adapter that turns PhotoBench's face labels into a seeds file. `datasets/sources.json` records where each library came from (name, link, license, credit line, and a one-line description); the intro and the demo panel show this, so add an entry for each new dataset. Libraries without an entry, such as your own photos, are shown without attribution.
 
 ## How it works
 

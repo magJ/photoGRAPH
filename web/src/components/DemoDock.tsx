@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { get } from "../api";
 import type { Library } from "../App";
 import { navigate } from "../router";
+import { Attribution } from "./Intro";
 
 interface Stats {
   labels: { label: string; n: number }[];
@@ -48,7 +49,7 @@ export function DemoDock({
   if (!open)
     return (
       <button className="dock-pill" onClick={() => setOpen(true)} title="Demo: tour, dataset, Relate internals">
-        <Logo size={20} /> Hackathon Demo
+        <Logo size={20} /> Hackathon Demo Tour
       </button>
     );
 
@@ -58,7 +59,7 @@ export function DemoDock({
     <div className="dock fade-in">
       <div className="dock-head">
         <Logo size={24} />
-        <b>Hackathon Demo</b>
+        <b>Hackathon Demo Tour</b>
         <span className="spacer" />
         <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Minimise">
           <Minus size={14} strokeWidth={2} />
@@ -99,9 +100,7 @@ export function DemoDock({
               </span>
             </button>
           ))}
-          <p className="faint small" style={{ marginBottom: 0 }}>
-            Three real personal albums from <a href="https://github.com/LaVieEnRose365/PhotoBench" target="_blank" rel="noreferrer">PhotoBench</a> (CC BY-NC 4.0).
-          </p>
+          {libraries.find((l) => l.id === library)?.source ? <Attribution source={libraries.find((l) => l.id === library)!.source!} /> : null}
         </div>
       ) : null}
       {tab === "relate" ? (
@@ -125,8 +124,6 @@ export function DemoDock({
               All graph queries
             </button>
           </div>
-          <p className="faint small">Follow the live store from a terminal while you use the app:</p>
-          <pre className="cypher small" style={{ whiteSpace: "pre-wrap" }}>relate -d data/photograph --read-only=live "MATCH (p:Person) RETURN p.name"</pre>
         </div>
       ) : null}
     </div>

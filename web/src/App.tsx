@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { get } from "./api";
 import { DemoDock } from "./components/DemoDock";
+import { Intro, introSeen, markIntroSeen, randomLibrary } from "./components/Intro";
 import { PhotoViewer } from "./components/PhotoViewer";
 import { Tour, tourSteps } from "./components/Tour";
 import { navigate, useRoute } from "./router";
@@ -27,6 +28,9 @@ export interface Library {
   people: number;
   trips: number;
   events: number;
+  source: { id: string; name: string; url: string; license: string; licenseUrl?: string; attribution: string } | null;
+  blurb: string | null;
+  covers: string[];
 }
 
 export interface ViewProps {
@@ -60,11 +64,15 @@ export function App() {
   });
   const [viewer, setViewer] = useState<{ id: string; list: string[] } | null>(null);
   const [touring, setTouring] = useState(false);
+  const [intro, setIntro] = useState(() => !introSeen());
+  const [pendingTour, setPendingTour] = useState(false);
 
   useEffect(() => {
     get<Library[]>("/api/libraries").then((ls) => {
       setLibraries(ls);
       if (ls.length && !ls.some((l) => l.id === library)) setLibrary(ls[0].id);
+      // first visit: the introduction starts on a random dataset
+      if (!introSeen() && ls.length) setLibrary(randomLibrary(ls));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -95,9 +103,21 @@ export function App() {
     };
   }, []);
   const [demoPhoto, setDemoPhoto] = useState<string | null>(null);
+  const [demoFor, setDemoFor] = useState<string | null>(null);
   useEffect(() => {
-    get<{ id: string | null }>("/api/demo-photo", { library }).then((r) => setDemoPhoto(r.id), () => setDemoPhoto(null));
+    setDemoFor(null);
+    get<{ id: string | null }>("/api/demo-photo", { library }).then(
+      (r) => (setDemoPhoto(r.id), setDemoFor(library)),
+      () => (setDemoPhoto(null), setDemoFor(library)),
+    );
   }, [library]);
+  // the tour is built from the chosen library's demo photo, so wait until it has loaded
+  useEffect(() => {
+    if (pendingTour && demoFor === library) {
+      setPendingTour(false);
+      setTouring(true);
+    }
+  }, [pendingTour, demoFor, library]);
 
   const props: ViewProps = { library, openPhoto };
   const [first, second] = route.segments;
@@ -181,9 +201,21 @@ export function App() {
         {view}
       </main>
       {viewer ? <PhotoViewer id={viewer.id} list={viewer.list} library={library} onClose={() => setViewer(null)} onOpen={openPhoto} /> : null}
+      {intro && libraries.length ? (
+        <Intro
+          libraries={libraries}
+          library={library}
+          setLibrary={setLibrary}
+          onDone={(tour) => {
+            markIntroSeen();
+            setIntro(false);
+            if (tour) setPendingTour(true);
+          }}
+        />
+      ) : null}
       {touring ? (
         <Tour steps={steps} onClose={() => setTouring(false)} />
-      ) : (
+      ) : intro ? null : (
         <DemoDock libraries={libraries} library={library} setLibrary={setLibrary} onTour={() => setTouring(true)} />
       )}
     </div>

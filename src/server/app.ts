@@ -15,6 +15,7 @@ import { QUERIES } from "../queries/catalog.js";
 import { graphOf, runNamedQuery, suggestDefaults } from "../queries/run.js";
 import { ask } from "../llm/ask.js";
 import { hasApiKey } from "../llm/openrouter.js";
+import { datasetInfo } from "./datasets.js";
 import { search, vocabulary } from "./search.js";
 
 export interface AppOptions {
@@ -67,9 +68,8 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
   });
 
   // ---------- library ----------
-  app.get("/api/libraries", (c) =>
-    c.json(
-      q(`MATCH (l:Library)
+  app.get("/api/libraries", (c) => {
+    const rows = q(`MATCH (l:Library)
          OPTIONAL MATCH (l)-[:HOME]->(home:City)
          OPTIONAL MATCH (l)-[:OWNED_BY]->(me:Person)
          RETURN l.id AS id, l.name AS name, home.name AS home, me.name AS owner,
@@ -77,9 +77,22 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
                 COUNT { MATCH (p:Person {library: l.id}) RETURN p } AS people,
                 COUNT { MATCH (t:Trip {library: l.id}) RETURN t } AS trips,
                 COUNT { MATCH (e:Event {library: l.id}) RETURN e } AS events
-         ORDER BY id`),
-    ),
-  );
+         ORDER BY id`);
+    return c.json(
+      rows.map((l) => ({
+        ...l,
+        ...datasetInfo(l.id as string),
+        // a handful of stable, varied photos for the dataset picker
+        covers: q(
+          `MATCH (p:Photo {library: $library})
+           WHERE p.thumb IS NOT NULL AND NOT coalesce(p.selfie, false)
+             AND NONE(t IN coalesce(p.mediaTypes, []) WHERE t IN ['Screenshots', 'Documents'])
+           RETURN p.thumb AS thumb ORDER BY p.id LIMIT 4`,
+          { library: l.id },
+        ).map((r) => r.thumb),
+      })),
+    );
+  });
 
   app.get("/api/stats", (c) => {
     const labels = q("MATCH (n) UNWIND labels(n) AS label RETURN label, count(*) AS n ORDER BY n DESC");
