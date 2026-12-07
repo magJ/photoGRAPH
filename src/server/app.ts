@@ -344,7 +344,15 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
 
   app.post("/api/ask", async (c) => {
     const body = (await c.req.json()) as { library?: string; question: string };
-    return c.json(await ask(conn, body.question, body.library ?? "album1"));
+    try {
+      return c.json(await ask(conn, body.question, body.library ?? "album1"));
+    } catch (e) {
+      const m = (e as Error).message;
+      // the language-model service is the only thing Ask needs that might be missing
+      if (/OpenRouter|OPENROUTER|budget/i.test(m))
+        return c.json({ error: /No OPENROUTER_API_KEY/.test(m) ? "Asking new questions needs an OpenRouter API key (see the README). The example questions still work." : "Ask can't reach the language-model service right now. Search and everything else still work." }, 503);
+      throw e;
+    }
   });
 
   app.post("/api/cypher", async (c) => {
