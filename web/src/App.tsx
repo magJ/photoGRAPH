@@ -216,7 +216,7 @@ export function App() {
       {touring ? (
         <Tour steps={steps} onClose={() => setTouring(false)} />
       ) : intro ? null : (
-        <DemoDock libraries={libraries} library={library} setLibrary={setLibrary} onTour={() => setTouring(true)} />
+        <DemoDock libraries={libraries} library={library} setLibrary={setLibrary} onTour={() => setTouring(true)} onIntro={() => setIntro(true)} />
       )}
     </div>
   );

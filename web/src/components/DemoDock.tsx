@@ -1,4 +1,4 @@
-import { Minus, Play } from "lucide-react";
+import { Info, Minus, Play } from "lucide-react";
 import { Logo } from "../icons";
 import { useEffect, useState } from "react";
 import { get } from "../api";
@@ -20,11 +20,13 @@ export function DemoDock({
   library,
   setLibrary,
   onTour,
+  onIntro,
 }: {
   libraries: Library[];
   library: string;
   setLibrary: (id: string) => void;
   onTour: () => void;
+  onIntro: () => void;
 }) {
   const [open, setOpen] = useState(() => {
     try {
@@ -61,6 +63,9 @@ export function DemoDock({
         <Logo size={24} />
         <b>Hackathon Demo Tour</b>
         <span className="spacer" />
+        <button className="icon-btn" onClick={onIntro} aria-label="Show the introduction" title="Show the introduction">
+          <Info size={14} strokeWidth={2} />
+        </button>
         <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Minimise">
           <Minus size={14} strokeWidth={2} />
         </button>
