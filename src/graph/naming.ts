@@ -61,27 +61,43 @@ export function hasCjk(s: string): boolean {
   return CJK.test(s);
 }
 
-/** Translate place names containing CJK text to concise English (pinyin for proper names). Cached; identity on failure. */
+type Script = { language: string; romanisation: string; example: string };
+const SCRIPTS: Record<"zh" | "ja" | "ko", Script> = {
+  zh: { language: "Chinese", romanisation: "pinyin", example: "路 -> Road, 公园 -> Park, 学院 -> College" },
+  ja: { language: "Japanese", romanisation: "Hepburn romanisation", example: "駅 -> Station, 公園 -> Park, 通り -> Street" },
+  ko: { language: "Korean", romanisation: "Revised Romanization", example: "역 -> Station, 공원 -> Park, 거리 -> Street" },
+};
+/** Kana means Japanese, Hangul means Korean, otherwise treat Han characters as Chinese. */
+const scriptOf = (s: string): keyof typeof SCRIPTS => (/[぀-ヿ]/.test(s) ? "ja" : /[가-힯]/.test(s) ? "ko" : "zh");
+
+/**
+ * Translate place names containing CJK text to concise English, romanising proper names in the language's own scheme.
+ * Only names that actually contain CJK characters are sent, so libraries from elsewhere never reach this. Cached; identity on failure.
+ */
 export async function translateNames(names: string[], allowNetwork = true): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   const todo = [...new Set(names.filter(hasCjk))].sort();
   if (!allowNetwork || !todo.length) return out;
-  for (let i = 0; i < todo.length; i += 120) {
-    const batch = todo.slice(i, i + 120);
-    const prompt =
-      "Translate these Chinese place names (venues, roads, campuses, shops) into concise English as they would appear on an English map. " +
-      "Use pinyin for proper names and translate generic parts (路 -> Road, 公园 -> Park, 学院 -> College). Keep any non-Chinese words. " +
-      'Reply as JSON {"names": {"<original>": "<english>"}}.\n' +
-      batch.join("\n");
-    try {
-      const { text } = await chat(
-        { model: NAMING_MODEL, temperature: 0, max_tokens: 6000, messages: [{ role: "user", content: prompt }], response_format: { type: "json_object" } },
-        { purpose: "naming:places" },
-      );
-      const j = parseJsonReply<{ names: Record<string, string> }>(text);
-      for (const [k, v] of Object.entries(j.names ?? {})) if (typeof v === "string" && v.trim()) out.set(k, v.trim());
-    } catch (e) {
-      console.warn(`place translation failed: ${(e as Error).message.slice(0, 120)}`);
+  for (const key of Object.keys(SCRIPTS) as (keyof typeof SCRIPTS)[]) {
+    const names = todo.filter((n) => scriptOf(n) === key);
+    const { language, romanisation, example } = SCRIPTS[key];
+    for (let i = 0; i < names.length; i += 120) {
+      const batch = names.slice(i, i + 120);
+      const prompt =
+        `Translate these ${language} place names (venues, roads, campuses, shops) into concise English as they would appear on an English map. ` +
+        `Use ${romanisation} for proper names and translate generic parts (${example}). Keep any non-${language} words. ` +
+        'Reply as JSON {"names": {"<original>": "<english>"}}.\n' +
+        batch.join("\n");
+      try {
+        const { text } = await chat(
+          { model: NAMING_MODEL, temperature: 0, max_tokens: 6000, messages: [{ role: "user", content: prompt }], response_format: { type: "json_object" } },
+          { purpose: "naming:places" },
+        );
+        const j = parseJsonReply<{ names: Record<string, string> }>(text);
+        for (const [k, v] of Object.entries(j.names ?? {})) if (typeof v === "string" && v.trim()) out.set(k, v.trim());
+      } catch (e) {
+        console.warn(`place translation failed: ${(e as Error).message.slice(0, 120)}`);
+      }
     }
   }
   return out;
