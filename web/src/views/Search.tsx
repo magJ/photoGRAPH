@@ -51,8 +51,6 @@ function sentenceFor(q: NamedQuery, p: Record<string, unknown>, me: string | nul
   switch (q.name) {
     case "present-not-pictured":
       return { sentence: `Photos like this one from trips ${name(p.person)} was on, even when they're not in them` };
-    case "who-took-this":
-      return { sentence: "Who took this photo?" };
     case "what-happened-before":
       return { sentence: `What did we eat before the ${p.anchor ?? "museum"}?` };
     case "bridges":

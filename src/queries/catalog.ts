@@ -85,46 +85,6 @@ RETURN ${PHOTO("p")} AS photo, round(similarity * 1000) / 1000 AS similarity, ev
 ORDER BY similarity DESC`,
   },
   {
-    name: "who-took-this",
-    title: "Who took this?",
-    question: "Who was holding the camera for this photo?",
-    description:
-      "Combines three kinds of evidence: the owner of the device that shot it (inferred from selfies and usage), people " +
-      "who appear elsewhere in the same event but not in this photo, and how often each candidate appears with the people " +
-      "who are in it. A front-camera shot is a selfie, so the photographer is in frame.",
-    features: ["OPTIONAL MATCH evidence gathering", "COUNT {} subqueries", "relationship properties (OWNS.confidence)"],
-    params: [{ name: "photoId", type: "photo", label: "Photo" }],
-    cypher: `
-MATCH (p:Photo {id: $photoId})
-OPTIONAL MATCH (p)-[:PART_OF]->(e:Event)
-OPTIONAL MATCH (p)-[:SHOT_WITH]->(d:Device)
-OPTIONAL MATCH (p)-[:DEPICTS]->(inFrame:Person)
-WITH p, e, d, collect(DISTINCT inFrame) AS inFrame
-MATCH (cand:Person {library: p.library})
-WHERE NOT cand IN inFrame OR p.selfie
-OPTIONAL MATCH (cand)-[own:OWNS]->(d)
-WITH p, e, d, inFrame, cand, own,
-     COUNT { (cand)<-[:DEPICTS]-(:Photo)-[:PART_OF]->(e) } AS atEvent,
-     reduce(s = 0, x IN [(cand)-[w:APPEARS_WITH]-(o) WHERE o IN inFrame | w.photos] | s + x) AS withSubjects
-WITH p, d, inFrame, cand, own, atEvent, withSubjects,
-     CASE WHEN p.selfie AND cand IN inFrame THEN 1.0 ELSE 0.0 END
-       + CASE WHEN own IS NULL THEN 0.0 ELSE 0.6 * own.confidence END
-       + CASE WHEN atEvent > 0 THEN 0.25 + 0.02 * atEvent ELSE 0.0 END
-       + 0.01 * withSubjects AS score
-WHERE score > 0
-CALL (cand, p, d) {
-  OPTIONAL MATCH ev1 = (cand)-[:OWNS]->(d)<-[:SHOT_WITH]-(p)
-  OPTIONAL MATCH ev2 = (cand)<-[:DEPICTS]-(:Photo)-[:PART_OF]->(:Event)<-[:PART_OF]-(p)
-  RETURN coalesce(ev1, ev2) AS evidence LIMIT 1
-}
-RETURN cand.name AS person, round(score * 100) / 100 AS score,
-       CASE WHEN p.selfie AND cand IN inFrame THEN 'front camera: a selfie' END AS selfie,
-       CASE WHEN own IS NULL THEN null ELSE d.name + ' (' + own.evidence + ')' END AS ownsDevice,
-       atEvent AS photosOfThemAtThisEvent, withSubjects AS photosWithPeopleInFrame,
-       [x IN inFrame | x.name] AS inFrame, d.name AS device, evidence
-ORDER BY score DESC LIMIT 5`,
-  },
-  {
     name: "what-happened-before",
     title: "What happened before/after…",
     question: "Where did we eat the night before the museum?",

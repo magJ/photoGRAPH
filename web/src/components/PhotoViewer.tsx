@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { fmtDate, fmtTime, get, media, post, type QueryResult } from "../api";
+import { fmtDate, fmtTime, get, media } from "../api";
 import { navigate } from "../router";
 
 interface Face {
@@ -33,14 +33,11 @@ export function PhotoViewer({ id, list, library, onClose, onOpen }: { id: string
   const [d, setD] = useState<PhotoDetail | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [hoverFace, setHoverFace] = useState<string | null>(null);
-  const [whoTook, setWhoTook] = useState<QueryResult | null>(null);
-  const [whoLoading, setWhoLoading] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
 
   useEffect(() => {
     setD(null);
-    setWhoTook(null);
     setErr(null);
     get<PhotoDetail>(`/api/photo/${encodeURIComponent(id)}`).then(setD, (e) => setErr(String(e.message ?? e)));
   }, [id]);
@@ -70,15 +67,6 @@ export function PhotoViewer({ id, list, library, onClose, onOpen }: { id: string
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, [d]);
-
-  async function runWhoTook() {
-    setWhoLoading(true);
-    try {
-      setWhoTook(await post<QueryResult>("/api/queries/who-took-this", { library, params: { photoId: id } }));
-    } finally {
-      setWhoLoading(false);
-    }
-  }
 
   const p = d?.photo;
   return (
@@ -202,35 +190,12 @@ export function PhotoViewer({ id, list, library, onClose, onOpen }: { id: string
               </div>
             </div>
 
-            <div className="info-section camera-section">
+            <div className="info-section">
               <h3>Camera</h3>
               <div className="kv">
                 <span className="k">Device</span>
                 <span>{d.device?.name ?? "unknown"}{p!.selfie ? " · front camera" : ""}</span>
-                <span className="k">Owner</span>
-                <span>{d.deviceOwner ? `${d.deviceOwner.name} (${d.ownerEvidence})` : <span className="muted">not inferred</span>}</span>
               </div>
-              <div style={{ marginTop: 8 }}>
-                <button className="btn small" onClick={runWhoTook} disabled={whoLoading}>
-                  {whoLoading ? "Asking the graph…" : "Who took this?"}
-                </button>
-              </div>
-              {whoTook ? (
-                <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 4 }} className="fade-in">
-                  {whoTook.rows.length === 0 ? <div className="muted">No candidates.</div> : null}
-                  {whoTook.rows.map((r, i) => (
-                    <div key={i}>
-                      <b>{r.person}</b> <span className="faint">score {r.score}</span>
-                      <div className="muted" style={{ fontSize: 12 }}>
-                        {[r.selfie, r.ownsDevice ? `owns ${r.ownsDevice}` : null, r.photosOfThemAtThisEvent ? `${r.photosOfThemAtThisEvent} photos of them at this event` : null, r.photosWithPeopleInFrame ? `${r.photosWithPeopleInFrame} photos with ${r.inFrame?.join(", ")}` : null]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </div>
-                    </div>
-                  ))}
-                  <span className="faint">Relate: {whoTook.elapsedMs?.toFixed(1)} ms</span>
-                </div>
-              ) : null}
             </div>
 
             {d.tags.length ? (

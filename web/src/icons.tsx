@@ -7,7 +7,6 @@ import {
   Aperture,
   Ban,
   Building2,
-  Camera,
   CarFront,
   Earth,
   FileText,
@@ -102,7 +101,6 @@ export const MEDIA_ICONS: Record<string, IconComponent> = {
 
 export const QUESTION_ICONS: Record<string, IconComponent> = {
   "present-not-pictured": Ghost,
-  "who-took-this": Camera,
   "what-happened-before": Rewind,
   bridges: Waypoints,
   "social-graph": Network,

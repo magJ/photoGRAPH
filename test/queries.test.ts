@@ -86,17 +86,6 @@ describe("query 4: what happened before", () => {
 });
 
 describe("other queries", () => {
-  it("who took this: the museum photo was taken by Grandma's phone", async () => {
-    const run = await runNamedQuery(conn, "who-took-this", "fx", { photoId: "museum-1" });
-    expect((run.rows[0] as any).person).toBe("Grandma");
-  });
-
-  it("a selfie's photographer is the person in it", async () => {
-    const run = await runNamedQuery(conn, "who-took-this", "fx", { photoId: "selfie-1" });
-    expect((run.rows[0] as any).person).toBe("Grandma");
-    expect((run.rows[0] as any).selfie).toMatch(/selfie/);
-  });
-
   it("near-here finds Grandma at Bondi when she hasn't been photographed since 2025", async () => {
     const run = await runNamedQuery(conn, "near-here-with-them", "fx", { lat: -33.8915, lon: 151.2767, radiusKm: 1, notSinceYear: 2025 });
     expect(run.rows.map((r: any) => r.person)).toContain("Grandma");

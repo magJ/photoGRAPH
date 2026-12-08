@@ -14,9 +14,9 @@ Photo apps are good at finding what is *in* a picture. Many of the questions peo
 
 > Photos that look like this sunset, from trips Grandma was on, even when she isn't in the frame.
 
-> Who took this photo? They aren't in it.
+> What did we do the night before the museum?
 
-> What did we do the night before the museum? Which places do I go often, but never with Sam?
+> Which places do I go often, but never with Sam? Who have I stopped photographing?
 
 The answers aren't in any one photo. They come from the relationships between photos, people, places, events, trips and phones, so photoGRAPH reads a folder of photos, works out those relationships, and stores them as a graph in [Relate](https://github.com/relatedb/relate), the embedded graph database from Neo4j.
 
@@ -25,7 +25,7 @@ The relationships that matter most:
 - **Photo → person** (a recognised face) and **person ↔ person** (photographed together)
 - **Photo → event → trip**, and **event → next event**, built from timestamps and GPS
 - **Photo → place → city → country**
-- **Photo → phone ← person**: who owns the phone that took the photo, which tells you who was holding the camera
+- **Photo → phone ← person**: who owns the phone that took the photo, so someone counts as on a trip even when they only held the camera
 
 ## How it uses Relate
 
@@ -84,7 +84,7 @@ The app is read-only. It has three sections:
 - **Collections**: People & Pets, Trips, Places (on a map), Categories such as Food or Nature, and Media Types such as Selfies.
 - **Search**: one box. It searches people, places, trips and photos as you type, and answers plain-English questions. Behind "Show how" is the path through the graph that produced the answer, and behind "Advanced" is the Cypher.
 
-Opening a photo shows its faces, place, the events before and after it, the trip it belongs to, and the phone it was taken on. "Who took this?" infers the photographer from who owns the phone and who else was at the event.
+Opening a photo shows its faces, place, the events before and after it, the trip it belongs to, and the phone it was taken on.
 
 The first time you open it, an introduction lets you pick a sample collection and start the tour. After that, a floating **Hackathon Demo Tour** panel has the parts that exist for the demo: a guided tour, the dataset switcher, and Relate internals (store statistics, schema, a graph explorer, and every named query with its Cypher).
 

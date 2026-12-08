@@ -34,7 +34,6 @@ export function tourSteps(demoPhoto: string | null, askExample: string | null): 
     ...(demoPhoto
       ? [
           { openPhoto: demoPhoto, target: ".viewer .info", title: "Every photo is connected", text: "Faces are recognised locally. The photo is linked to its place, the events before and after it, the trip it's part of, and the phone it was taken on. These are all relationships in the graph.", ms: 9000 },
-          { clickText: "Who took this?", target: ".camera-section", title: "Who took this?", text: "The photographer isn't in the photo. The graph works out who it was from who owns the phone, who else was at the event, and who they're usually photographed with.", ms: 9000 },
         ]
       : []),
     { closeViewer: true, route: "/collections", target: ".hscroll", title: "People & Pets", text: "Faces are grouped and named, and pets are told apart by their markings. Collections also has trips, places, categories and media types." },
