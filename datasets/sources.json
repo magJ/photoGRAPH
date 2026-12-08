@@ -6,11 +6,64 @@
       "license": "CC BY-NC 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
       "attribution": "Personal photo albums contributed to the PhotoBench benchmark (LaVieEnRose365 et al.), shared for non-commercial research use."
+    },
+    "flickr-dumbledad": {
+      "name": "Tim Regan on Flickr",
+      "url": "https://www.flickr.com/photos/dumbledad/",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "attribution": "Photos by Tim Regan, from Flickr. Each photo keeps the licence its author chose; titles and source links are in the dataset manifest."
+    },
+    "flickr-kalboz": {
+      "name": "Kalboz on Flickr",
+      "url": "https://www.flickr.com/photos/kalboz/",
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "attribution": "Photos by Kalboz, from Flickr. Each photo keeps the licence its author chose; titles and source links are in the dataset manifest. Thumbnails and descriptions made here are shared under the same licence."
+    },
+    "flickr-lipglossjunkie": {
+      "name": "Melanie Allan on Flickr",
+      "url": "https://www.flickr.com/photos/lipglossjunkie/",
+      "license": "CC BY-NC-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+      "attribution": "Photos by Melanie Allan, from Flickr. Each photo keeps the licence its author chose; titles and source links are in the dataset manifest. Thumbnails and descriptions made here are shared under the same licence."
+    },
+    "flickr-romanboed": {
+      "name": "RB Photo on Flickr",
+      "url": "https://www.flickr.com/photos/romanboed/",
+      "license": "CC BY 2.0 / 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Photos by RB Photo, from Flickr. Each photo keeps the licence its author chose; titles and source links are in the dataset manifest."
     }
   },
   "libraries": {
-    "album1": { "source": "photobench", "blurb": "Friends, campus life and weekend trips." },
-    "album2": { "source": "photobench", "blurb": "A couple's travels and everyday moments." },
-    "album3": { "source": "photobench", "blurb": "Family gatherings, kids and pets." }
+    "album1": {
+      "source": "photobench",
+      "blurb": "Friends, campus life and weekend trips."
+    },
+    "album2": {
+      "source": "photobench",
+      "blurb": "A couple's travels and everyday moments."
+    },
+    "album3": {
+      "source": "photobench",
+      "blurb": "Family gatherings, kids and pets."
+    },
+    "dumbledad": {
+      "source": "flickr-dumbledad",
+      "blurb": "Walks, selfies and travel across the UK and Colombia, 2009 to 2019."
+    },
+    "kalboz": {
+      "source": "flickr-kalboz",
+      "blurb": "Family outings and dinners in Orange County, plus trips to Bangkok and San Francisco."
+    },
+    "lipglossjunkie": {
+      "source": "flickr-lipglossjunkie",
+      "blurb": "A small album of beaches, dinners and trips, mostly around Sydney."
+    },
+    "romanboed": {
+      "source": "flickr-romanboed",
+      "blurb": "Friends and travel from Prague to Marrakesh, 2024 to 2026."
+    }
   }
 }

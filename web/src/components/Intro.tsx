@@ -1,5 +1,5 @@
 import { Play, X } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { media } from "../api";
 import type { Library } from "../App";
 import { Logo } from "../icons";
@@ -48,7 +48,7 @@ function Polaroids({ covers }: { covers: string[] }) {
   return (
     <div className="polaroids" aria-hidden>
       {covers.slice(0, 4).map((c, i) => (
-        <div key={c} className="polaroid" style={{ transform: `rotate(${TILT[i]}deg) translateX(${(i - 1.5) * 26}px)`, zIndex: i }}>
+        <div key={c} className="polaroid" style={{ transform: `rotate(${TILT[i]}deg) translateX(${(i - 1.5) * 22}px)`, zIndex: i }}>
           <img src={media(c)} alt="" loading="lazy" />
         </div>
       ))}
@@ -73,6 +73,8 @@ export function Intro({
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onDone]);
+  const tourBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => tourBtn.current?.focus({ preventScroll: true }), []);
   const current = libraries.find((l) => l.id === library) ?? libraries[0];
   return (
     <div className="intro-backdrop">
@@ -114,7 +116,7 @@ export function Intro({
           <button className="btn" onClick={() => onDone(false)}>
             Explore on my own
           </button>
-          <button className="btn primary icon-text" onClick={() => onDone(true)} autoFocus>
+          <button className="btn primary icon-text" onClick={() => onDone(true)} ref={tourBtn}>
             <Play size={14} strokeWidth={2} /> Take the tour
           </button>
         </div>

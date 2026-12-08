@@ -10,6 +10,8 @@
  * folds confident assignments back into the prototypes, (4) agglomerative clustering
  * of the leftovers into new anonymous people (clusters of >= MIN_CLUSTER faces).
  */
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 export interface SeedPerson {
   key: string;
   name: string;
@@ -157,7 +159,17 @@ export function agglomerate(vecs: number[][], threshold: number): number[][] {
   return members.filter((m) => m.length > 0);
 }
 
-export function assignPeople(faces: FaceRef[], seeds: Seeds | null): { people: PersonOut[]; assignments: Assignment[] } {
+/**
+ * Display names for a library's unnamed clusters (datasets/names/<library>.json: ["Name", ...], biggest cluster first).
+ * Used for sample libraries whose people have no labels, so they get invented names that fit the place the photos were taken
+ * instead of "Person 3". Real names are never guessed.
+ */
+export function pseudonymsFor(library: string, root = process.cwd()): string[] {
+  const f = join(root, "datasets", "names", `${library}.json`);
+  return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as string[]) : [];
+}
+
+export function assignPeople(faces: FaceRef[], seeds: Seeds | null, pseudonyms: string[] = []): { people: PersonOut[]; assignments: Assignment[] } {
   const usable = faces.filter(usableFace);
   const people: PersonOut[] = (seeds?.people ?? []).map((p) => ({
     key: p.key,
@@ -218,7 +230,8 @@ export function assignPeople(faces: FaceRef[], seeds: Seeds | null): { people: P
   clusters.sort((a, b) => b.length - a.length);
   clusters.forEach((c, n) => {
     const key = `anon${n + 1}`;
-    people.push({ key, name: `Person ${n + 1}`, aliases: [], relation: null, isOwner: false, anonymous: true });
+    const given = pseudonyms[n];
+    people.push({ key, name: given ?? `Person ${n + 1}`, aliases: [], relation: null, isOwner: false, anonymous: !given });
     const centroid = meanVec(c.map((i) => rest[i].embedding));
     for (const i of c) assignments.set(rest[i], { face: rest[i], personKey: key, similarity: dot(rest[i].embedding, centroid), source: "cluster" });
   });

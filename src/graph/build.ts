@@ -25,7 +25,7 @@ import {
 } from "./derive.js";
 import { Geocoder, haversine, osmReverse, type OsmPlace } from "./geo.js";
 import { hasCjk, nameEvents, translateNames, type NamingInput } from "./naming.js";
-import { assignPeople, type FaceRef, type Seeds } from "./people.js";
+import { assignPeople, pseudonymsFor, type FaceRef, type Seeds } from "./people.js";
 import { groupPets } from "../ingest/pets.js";
 import { loadTagVectors, normTag, STOP_TAGS } from "../ingest/tags.js";
 import { categoriesFor, mediaTypesFor, CATEGORIES } from "./categories.js";
@@ -345,7 +345,7 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
         for (const dup of r.duplicates ?? [])
           if (seeds.labeled[dup] && !seeds.labeled[r.file]) seeds.labeled[r.file] = seeds.labeled[dup];
     }
-    const { people, assignments } = assignPeople(faceRefs, seeds);
+    const { people, assignments } = assignPeople(faceRefs, seeds, seeds?.people?.length ? [] : pseudonymsFor(lib));
     const personId = (key: string) => (key.startsWith(`${lib}:`) ? key : `${lib}:${key}`);
     const depicted = new Map<string, Set<string>>();
     for (const a of assignments)

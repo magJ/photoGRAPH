@@ -58,11 +58,11 @@ Needs Node 20 or later (tested on 22) on macOS, Linux or Windows x64.
 ```bash
 git clone https://github.com/magJ/photoGRAPH
 cd photoGRAPH
-npm run setup    # installs dependencies, downloads the sample data (about 720 MB), builds the UI
+npm run setup    # installs dependencies, downloads the sample data (over 1 GB), builds the UI
 npm start        # http://localhost:8787
 ```
 
-The sample data is three real personal photo albums from [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench), already indexed. It's downloaded from this repo's `data-v1` release and checked against a checksum file.
+The sample data is seven real personal photo collections, already indexed: three albums from [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench) and the public photos of four Flickr photographers, each under its own Creative Commons licence. It's downloaded from this repo's `data-v1` release and checked against a checksum file.
 
 No API key is needed to run the app. Without one, search uses keyword matching for text it hasn't seen before, and only the example questions on the Search page work in "ask" mode. To enable the rest, put an [OpenRouter](https://openrouter.ai) key in `.env`:
 
@@ -125,7 +125,7 @@ Rebuilding the store replaces `data/photograph`, so stop `npm start` first. Rela
 
 Paths are relative to the seeds file. Marking one person as `isOwner` lets the app infer which phones are theirs.
 
-**New datasets.** Dataset-specific preparation lives in `datasets/`. `datasets/photobench-seeds.ts` shows an adapter that turns PhotoBench's face labels into a seeds file. `datasets/sources.json` records where each library came from (name, link, license, credit line, and a one-line description); the intro and the demo panel show this, so add an entry for each new dataset. Libraries without an entry, such as your own photos, are shown without attribution.
+**New datasets.** Dataset-specific preparation lives in `datasets/`. `datasets/photobench-seeds.ts` shows an adapter that turns PhotoBench's face labels into a seeds file. `datasets/names/<library>.json` can give invented display names to the unnamed face clusters of a library that has no labels (the Flickr sets use it, with names that fit where the photos were taken; without a file they stay "Person 1, 2, …"). `datasets/sources.json` records where each library came from (name, link, license, credit line, and a one-line description); the intro and the demo panel show this, so add an entry for each new dataset. Libraries without an entry, such as your own photos, are shown without attribution.
 
 ## How it works
 
@@ -196,10 +196,10 @@ Settings come from environment variables or `.env`: `OPENROUTER_API_KEY`, `PHOTO
 
 ## Credits
 
-- Photos: [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench), CC BY-NC 4.0, used non-commercially. Person names are the dataset's own.
+- Photos: [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench), CC BY-NC 4.0, used non-commercially; person names there are the dataset's own. Four Flickr photographers: [Tim Regan](https://www.flickr.com/photos/dumbledad/) (CC BY 2.0), [Kalboz](https://www.flickr.com/photos/kalboz/) (CC BY-NC-SA 4.0), [Melanie Allan](https://www.flickr.com/photos/lipglossjunkie/) (CC BY-NC-SA 2.0) and [RB Photo](https://www.flickr.com/photos/romanboed/) (CC BY 2.0 / 4.0). People in the Flickr sets have invented names.
 - Place names: [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL) via Nominatim, and [GeoNames](https://www.geonames.org/) (CC BY 4.0). Map tiles are from OpenStreetMap.
 - Models: Google Gemini (descriptions, embeddings, question answering) through [OpenRouter](https://openrouter.ai); [YuNet and SFace](https://github.com/opencv/opencv_zoo) (MIT, Apache-2.0) for faces, run locally.
 - [Relate](https://github.com/relatedb/relate) (Apache-2.0), React, Vite, sigma.js, Leaflet, and [Lucide](https://lucide.dev) icons.
 - Written with Claude Code.
 
-Code license: Apache-2.0. The sample data keeps PhotoBench's CC BY-NC 4.0 license.
+Code license: Apache-2.0. The sample photos keep their own licences, listed above and in `datasets/sources.json`.
