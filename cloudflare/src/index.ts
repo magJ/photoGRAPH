@@ -28,18 +28,28 @@ export class Api extends DurableObject<Env> {
   }
 
   async fetch(request: Request): Promise<Response> {
+    const began = Date.now();
     this.starting ??= this.startAndWait().finally(() => (this.starting = undefined));
     await this.starting;
+    const waited = Date.now() - began;
     const url = new URL(request.url);
     url.protocol = "http:";
     url.host = "container";
     const forwarded = new Request(url, request);
     forwarded.headers.delete("host");
-    return this.ctx.container!.getTcpPort(PORT).fetch(forwarded);
+    const res = await this.ctx.container!.getTcpPort(PORT).fetch(forwarded);
+    // how long this request waited for the container to be ready (visible in the response headers)
+    if (waited > 50) {
+      const out = new Response(res.body, res);
+      out.headers.set("X-Container-Wait-Ms", String(waited));
+      return out;
+    }
+    return res;
   }
 
   private async startAndWait(): Promise<void> {
     const container = this.ctx.container!;
+    const began = Date.now();
     if (!container.running) container.start({ image: container.images.base, instance: "standard-1", enableInternet: false });
     await container.setInactivityTimeout(IDLE_MS);
     const port = container.getTcpPort(PORT);
@@ -48,7 +58,10 @@ export class Api extends DurableObject<Env> {
       try {
         const res = await port.fetch("http://container/health", { signal: AbortSignal.timeout(1000) });
         await res.body?.cancel();
-        if (res.ok) return;
+        if (res.ok) {
+          console.log(`container ready after ${Date.now() - began} ms (${attempt + 1} health checks)`);
+          return;
+        }
         throw new Error(`health check returned ${res.status}`);
       } catch (e) {
         lastError = e;
