@@ -56,6 +56,13 @@ const SHORTCUTS = [
 export function App() {
   const route = useRoute();
   const [libraries, setLibraries] = useState<Library[]>([]);
+  // the hosted demo's API container sleeps when idle; the first request after that can take most of a minute
+  const [waking, setWaking] = useState(false);
+  useEffect(() => {
+    if (libraries.length) return setWaking(false);
+    const t = setTimeout(() => setWaking(true), 2500);
+    return () => clearTimeout(t);
+  }, [libraries.length]);
   const [library, setLibrary] = useState<string>(() => {
     try {
       return localStorage.getItem("photograph.library") ?? "album1";
@@ -176,6 +183,11 @@ export function App() {
   const steps = useMemo(() => tourSteps(demoPhoto, (examples as Record<string, string[]>)[library]?.[0] ?? null), [demoPhoto, library]);
   return (
     <div className="app">
+      {waking ? (
+        <div className="waking" role="status">
+          Waking up the demo server. It sleeps when nobody is using it, so this can take up to a minute.
+        </div>
+      ) : null}
       <nav className="sidebar">
         <div className="brand" onClick={() => navigate("/library")} style={{ cursor: "pointer" }}>
           <Logo size={34} />

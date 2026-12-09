@@ -5,7 +5,7 @@
  *   /media/*        thumbnails, previews and face crops, served from R2 with CORS (never wakes the container)
  *   /api/*          the read-only Node server in a container (also /media/person/*, which looks up a face in the store)
  *
- * The container is started by the first request, stopped after a few idle minutes, and billed only while it runs.
+ * The container is started by the first request, stopped after ten idle minutes, and billed only while it runs.
  * There is one instance per region, so people in Europe and Asia get a nearby copy instead of one far-away one.
  */
 import { DurableObject } from "cloudflare:workers";
@@ -15,7 +15,8 @@ interface Env {
 }
 
 const PORT = 8080;
-const IDLE_MS = 5 * 60 * 1000;
+// long enough that a visitor clicking around doesn't keep hitting a cold start, short enough to stop paying soon after
+const IDLE_MS = 10 * 60 * 1000;
 
 export class Api extends DurableObject<Env> {
   private starting: Promise<void> | undefined;

@@ -446,3 +446,6 @@ button.link.back { display: inline-flex; align-items: center; gap: 2px; margin-b
 
 .btn.danger { background: #d92d20; border-color: #d92d20; color: #fff; }
 .btn.danger-outline { color: #d92d20; border-color: color-mix(in srgb, #d92d20 45%, var(--line)); }
+
+/* shown while the hosted API container starts */
+.waking { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 200; max-width: min(560px, calc(100vw - 32px)); padding: 10px 16px; border-radius: 12px; background: var(--bg-elev); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 13px; color: var(--text-2); }
