@@ -4,7 +4,7 @@
 
 A photo library on Relate that answers questions no single photo can, such as which photos came from trips Grandma was on, even when she isn't in them.
 
-Made for the Relate by Neo4j Hackathon 2026.
+Made for the Relate by Neo4j Hackathon 2026. Live demo: <https://photograph.magj.io>
 
 ![A question answered with the graph behind it](docs/img/answer.png)
 
