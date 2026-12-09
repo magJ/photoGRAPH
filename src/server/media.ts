@@ -4,7 +4,8 @@ import { join } from "node:path";
 /**
  * Where thumbnails, previews and face crops come from when they aren't on this machine.
  * PHOTOGRAPH_MEDIA_URL wins; otherwise, if data/derived/thumbs is missing (a fresh clone), the shared bucket in
- * datasets/media.json. Returns null when images are local. The URL serves /media/<path> with CORS enabled.
+ * datasets/media.json. Returns null when images are local. The URL is a public bucket whose object keys are the
+ * paths under data/ (derived/thumbs/..., derived/faces/...), with CORS enabled for the graph views' image textures.
  */
 export function mediaBase(root: string): string | null {
   const env = process.env.PHOTOGRAPH_MEDIA_URL;

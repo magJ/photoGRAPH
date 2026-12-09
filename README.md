@@ -62,7 +62,7 @@ npm run setup    # installs dependencies and builds the UI
 npm start        # http://localhost:8787
 ```
 
-The sample data is three real personal photo collections, already indexed: one album from [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench) and the public photos of two Flickr photographers, each under its own Creative Commons licence. The indexed graph is in this repo, so there is nothing to download. The photos themselves are not: thumbnails and previews load from a shared Cloudflare R2 bucket (served with CORS by the Worker in `cloudflare/`), so the app needs an internet connection to show images (without one the layout and graph still work, but pictures are blank).
+The sample data is three real personal photo collections, already indexed: one album from [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench) and the public photos of two Flickr photographers, each under its own Creative Commons licence. The indexed graph is in this repo, so there is nothing to download. The photos themselves are not: thumbnails and previews load from a public Cloudflare R2 bucket, so the app needs an internet connection to show images (without one the layout and graph still work, but pictures are blank).
 
 No API key is needed to run the app. Without one, search uses keyword matching for text it hasn't seen before, and only the example questions on the Search page work in "ask" mode (their answers are cached in `datasets/ask-cache`). To enable the rest, put an [OpenRouter](https://openrouter.ai) key in `.env`:
 
@@ -74,7 +74,7 @@ When it starts, an introduction lets you pick a sample collection and take a two
 
 ## Where the data lives
 
-The persistent Relate store is **`data/photograph/`**, and it is committed to this repo (about 55 MB, a directory store). Thumbnails and previews are in a shared Cloudflare R2 bucket, `photograph-media`, which the app uses automatically when `data/derived/` is missing (see `datasets/media.json`; `PHOTOGRAPH_MEDIA_URL` overrides it). Your own ingested photos keep their images, ingest records and caches under `data/` on your machine; only the store is tracked by git. If the store file is changed by a build or a rename, git will show it as modified.
+The persistent Relate store is **`data/photograph/`**, and it is committed to this repo (about 55 MB, a directory store). Thumbnails, previews and face crops are in a public Cloudflare R2 bucket, `photograph-media`, which the app reads directly when `data/derived/` is missing (see `datasets/media.json`; `PHOTOGRAPH_MEDIA_URL` overrides it). Running locally depends only on that bucket, not on the hosted demo. Your own ingested photos keep their images, ingest records and caches under `data/` on your machine; only the store is tracked by git. If the store file is changed by a build or a rename, git will show it as modified.
 
 ## What it does
 

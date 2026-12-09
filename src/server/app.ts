@@ -410,15 +410,15 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
   });
 
   // ---------- media ----------
-  // Thumbnails, previews and face crops can come from a shared bucket (see media.ts); the bucket serves
-  // /media/<path> and /media/face/<id>, so every media URL here redirects to the same path on that base.
+  // Thumbnails, previews and face crops can come from a public bucket (see media.ts). Its object keys are the paths
+  // under data/ (derived/thumbs/xx/id.webp) plus derived/faces/<name>.webp, so every media URL here redirects there.
   const remote = mediaBase(root);
-  const toRemote = (path: string) => c302(`${remote}${path}`);
   const c302 = (url: string) => new Response(null, { status: 302, headers: { Location: url, "Cache-Control": "public, max-age=86400" } });
+  const remoteFace = (faceId: string) => `${remote}/derived/faces/${faceFileName(faceId)}`;
 
   app.get("/media/face/:id", async (c) => {
     const id = c.req.param("id");
-    if (remote) return toRemote(`/media/face/${encodeURIComponent(id)}`);
+    if (remote) return c302(remoteFace(id));
     const out = join(facesDir(root), faceFileName(id));
     if (!existsSync(out)) {
       const row = q(`MATCH (p:Photo)-[:HAS_FACE]->(f:Face {id: $id}) RETURN p.preview AS preview, f.x AS x, f.y AS y, f.w AS w, f.h AS h`, { id })[0];
@@ -437,7 +437,7 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
        RETURN p.name AS name, collect(f.id)[0] AS face`,
       { id },
     )[0];
-    if (row?.face) return c.redirect(`/media/face/${encodeURIComponent(String(row.face))}`, 302);
+    if (row?.face) return remote ? c302(remoteFace(String(row.face))) : c.redirect(`/media/face/${encodeURIComponent(String(row.face))}`, 302);
     const initial = String(row?.name ?? "?").trim().charAt(0).toUpperCase();
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" fill="#0a84ff"/><text x="80" y="104" font-family="-apple-system,Helvetica,Arial" font-size="72" font-weight="600" text-anchor="middle" fill="#fff">${initial.replace(/[<&>]/g, "")}</text></svg>`;
     return new Response(svg, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=3600" } });
@@ -445,7 +445,7 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
 
   app.get("/media/*", (c) => {
     const rel = decodeURIComponent(c.req.path.slice("/media/".length));
-    if (remote) return toRemote(`/media/${rel.split("/").map(encodeURIComponent).join("/")}`);
+    if (remote) return c302(`${remote}/${rel.split("/").map(encodeURIComponent).join("/")}`);
     const p = safeJoin(root, rel);
     if (!p || !existsSync(p)) return c.json({ error: "not found" }, 404);
     return fileResponse(p, "public, max-age=604800, immutable");
