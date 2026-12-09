@@ -11,7 +11,7 @@
  */
 import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { dataRoot, libraryLabels, loadRecords } from "../ingest/pipeline.js";
+import { dataRoot, enabledLibraries, libraryLabels, loadRecords } from "../ingest/pipeline.js";
 import { searchText } from "../ingest/vision.js";
 import {
   clusterPlaces,
@@ -142,7 +142,7 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
   const root = dataRoot();
   const log = opts.log ?? ((m: string) => console.log(m));
   const store = opts.store ?? process.env.PHOTOGRAPH_STORE ?? DEFAULT_STORE;
-  const libs = opts.libraries ?? (existsSync(join(root, "ingest")) ? readdirSync(join(root, "ingest")).sort() : []);
+  const libs = opts.libraries ?? enabledLibraries(root);
   const geocoder = new Geocoder(join(root, "geo"));
   const osmCache = join(root, "cache", "osm-reverse-v2.json");
   // tag vocabulary embeddings: lets a one-word search skip the embedding API

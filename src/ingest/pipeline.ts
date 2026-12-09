@@ -90,6 +90,30 @@ export function logDeletion(entry: Record<string, unknown> & { id: string }, roo
   appendFileSync(deletedLogPath(root), JSON.stringify({ ...entry, deletedAt: new Date().toISOString() }) + "\n");
 }
 
+/**
+ * Libraries that are ingested but left out of the store (data/disabled-libraries.json: ["album2", ...]).
+ * Their data stays on disk; `npm run libraries -- enable <id>` and a rebuild brings them back.
+ */
+export function disabledLibraries(root = dataRoot()): string[] {
+  const f = join(root, "disabled-libraries.json");
+  return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as string[]) : [];
+}
+
+export function setLibraryEnabled(library: string, enabled: boolean, root = dataRoot()): void {
+  const off = new Set(disabledLibraries(root));
+  if (enabled) off.delete(library);
+  else off.add(library);
+  mkdirSync(root, { recursive: true });
+  writeFileSync(join(root, "disabled-libraries.json"), JSON.stringify([...off].sort(), null, 2) + "\n");
+}
+
+/** Library ids with ingest records, minus the disabled ones. */
+export function enabledLibraries(root = dataRoot()): string[] {
+  const dir = join(root, "ingest");
+  const off = new Set(disabledLibraries(root));
+  return existsSync(dir) ? readdirSync(dir).sort().filter((l) => !off.has(l)) : [];
+}
+
 export function recordDir(library: string, root = dataRoot()): string {
   return join(root, "ingest", library);
 }

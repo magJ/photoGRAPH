@@ -17,6 +17,7 @@
     "setup": "bash scripts/setup.sh",
     "ingest": "tsx src/cli.ts ingest",
     "build-graph": "tsx src/cli.ts build",
+    "libraries": "tsx src/cli.ts libraries",
     "build-web": "npm -w web run build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit && npm -w web exec tsc -- --noEmit",

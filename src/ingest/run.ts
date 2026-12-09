@@ -16,7 +16,7 @@ import { buildStore } from "../graph/build.js";
 import type { Seeds, SeedPerson } from "../graph/people.js";
 import { spentSoFar } from "../llm/openrouter.js";
 import { detectFacesForLibrary, referenceEmbedding } from "./faces-onnx.js";
-import { dataRoot, ingest, libraryLabels, loadRecords, setLibraryLabel } from "./pipeline.js";
+import { dataRoot, disabledLibraries, ingest, libraryLabels, loadRecords, setLibraryEnabled, setLibraryLabel } from "./pipeline.js";
 import { describePets } from "./pets.js";
 import { embedNewTags } from "./tags.js";
 
@@ -92,6 +92,10 @@ export async function ingestFolder(opts: IngestRunOptions, log: (m: string) => v
   const library = slug(opts.library ?? basename(dir));
   // keep a label set earlier unless --label says otherwise
   if (opts.label || !libraryLabels()[library]) setLibraryLabel(library, opts.label ?? prettify(basename(dir)));
+  if (disabledLibraries().includes(library)) {
+    setLibraryEnabled(library, true);
+    log(`"${library}" was disabled; it is enabled again.`);
+  }
   const step = (n: number, msg: string) => log(`\n[${n}/5] ${msg}`);
 
   step(1, `Reading photos in ${dir} (library "${library}")`);

@@ -65,5 +65,6 @@
       "source": "flickr-romanboed",
       "blurb": "Friends and travel from Prague to Marrakesh, 2024 to 2026."
     }
-  }
+  },
+  "default": "kalboz"
 }

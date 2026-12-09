@@ -20,7 +20,7 @@ export const markIntroSeen = () => {
     /* private mode */
   }
 };
-export const randomLibrary = (ls: Library[]) => ls[Math.floor(Math.random() * ls.length)].id;
+export const defaultLibrary = (ls: Library[]) => (ls.find((l) => l.isDefault) ?? ls[0]).id;
 
 /** Where a dataset came from: source, license and credit. */
 export function Attribution({ source }: { source: NonNullable<Library["source"]> }) {

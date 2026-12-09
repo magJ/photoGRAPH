@@ -4,6 +4,7 @@
  *
  *   npm run ingest -- <folder> [options]   add a folder of photos (see below)
  *   npm run build-graph                    rebuild the Relate store from the ingested records
+ *   npm run libraries [-- enable|disable <id> ...]   list libraries, or leave some out of the store (their data is kept)
  *
  * ingest options:
  *   --library <id>     library id (default: the folder name)
@@ -24,7 +25,8 @@ loadEnv();
 
 const USAGE = `usage:
   npm run ingest -- <folder> [--library id] [--label name] [--seeds file] [--limit n] [--yes] [--local] [--no-llm] [--osm] [--no-build]
-  npm run build-graph [-- --store path] [--libraries a,b] [--no-llm]`;
+  npm run build-graph [-- --store path] [--libraries a,b] [--no-llm]
+  npm run libraries [-- enable|disable <id> ...]   then run build-graph`;
 
 async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
@@ -53,6 +55,24 @@ async function main() {
     case "build": {
       const { buildStore } = await import("./graph/build.js");
       await buildStore({ store: flags.store, libraries: flags.libraries?.split(","), nameWithLlm: !on("no-llm") });
+      break;
+    }
+    case "libraries": {
+      const { disabledLibraries, setLibraryEnabled, libraryLabels, dataRoot } = await import("./ingest/pipeline.js");
+      const { readdirSync, existsSync } = await import("node:fs");
+      const { join } = await import("node:path");
+      const [action, ...ids] = positional;
+      const all = existsSync(join(dataRoot(), "ingest")) ? readdirSync(join(dataRoot(), "ingest")).sort() : [];
+      if (action === "enable" || action === "disable") {
+        if (!ids.length) throw new Error(`${action} needs one or more library ids\n${USAGE}`);
+        for (const id of ids) {
+          if (!all.includes(id)) throw new Error(`no such library: ${id} (have: ${all.join(", ")})`);
+          setLibraryEnabled(id, action === "enable");
+        }
+        console.log(`${action}d ${ids.join(", ")}. Run \`npm run build-graph\` to apply.`);
+      } else if (action) throw new Error(USAGE);
+      const off = new Set(disabledLibraries());
+      for (const id of all) console.log(`${off.has(id) ? "off" : "on "}  ${id}  ${libraryLabels()[id] ?? ""}`);
       break;
     }
     default:

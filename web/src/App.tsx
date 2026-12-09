@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { get } from "./api";
 import { DemoDock } from "./components/DemoDock";
-import { Intro, introSeen, markIntroSeen, randomLibrary } from "./components/Intro";
+import { Intro, introSeen, markIntroSeen, defaultLibrary } from "./components/Intro";
 import { PhotoViewer } from "./components/PhotoViewer";
 import { Tour, tourSteps } from "./components/Tour";
 import { navigate, useRoute } from "./router";
@@ -31,6 +31,7 @@ export interface Library {
   source: { id: string; name: string; url: string; license: string; licenseUrl?: string; attribution: string } | null;
   blurb: string | null;
   covers: string[];
+  isDefault: boolean;
 }
 
 export interface ViewProps {
@@ -85,9 +86,8 @@ export function App() {
   useEffect(() => {
     get<Library[]>("/api/libraries").then((ls) => {
       setLibraries(ls);
-      if (ls.length && !ls.some((l) => l.id === library)) setLibrary(ls[0].id);
-      // first visit: the introduction starts on a random dataset
-      if (!introSeen() && ls.length) setLibrary(randomLibrary(ls));
+      // a saved choice that no longer exists, and every first visit, start on the default collection
+      if (ls.length && (!introSeen() || !ls.some((l) => l.id === library))) setLibrary(defaultLibrary(ls));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
