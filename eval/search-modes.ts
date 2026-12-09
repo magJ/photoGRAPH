@@ -3,7 +3,7 @@
  * Runs every PhotoBench validation query (3 albums x 100) three ways and reports accuracy and latency:
  *   keyword  full-text index over caption + tags + objects + OCR text (no embedding at all)
  *   vector   image-embedding search only
- *   hybrid   Relate SEARCH ... COMBINE of both (what the search bar uses)
+ *   hybrid   both rankings fused by reciprocal rank, written in Cypher (the `search` question)
  * Embedding the query text is a separate network call; it is timed separately from the Relate query.
  * Usage: tsx eval/search-modes.ts [--store data/photograph]
  */
@@ -15,6 +15,7 @@ import { DEFAULT_STORE } from "../src/graph/build.js";
 import { openStore, rowsOf, type RelateConnection } from "../src/graph/relate.js";
 import { embedText } from "../src/ingest/pipeline.js";
 import { spentSoFar } from "../src/llm/openrouter.js";
+import { QUERIES } from "../src/queries/catalog.js";
 import { luceneQuery } from "../src/server/search.js";
 
 loadEnv();
@@ -39,15 +40,7 @@ function run(mode: Mode, library: string, text: string, vector: number[]): { ids
   else if (mode === "vector")
     rows = rowsOf(conn.query(`MATCH (p:Photo) SEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 10) SCORE AS s RETURN p.id AS id`, { vector, library }));
   else
-    rows = rowsOf(
-      conn.query(
-        `MATCH (p:Photo) SEARCH p IN (COMBINE (
-           VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50 WEIGHT 0.75,
-           FULLTEXT INDEX photo_text FOR $ft LIMIT 50 WEIGHT 0.25) USING WRRF LIMIT 10) SCORE AS s
-         WHERE p.library = $library RETURN p.id AS id`,
-        { vector, ft, library },
-      ),
-    );
+    rows = (rowsOf(conn.query(QUERIES.find((q) => q.name === "search")!.cypher, { vector, text: ft, library, limit: 10 })) as { photo: { id: string } }[]).map((r) => ({ id: r.photo.id }));
   return { ids: rows.map((r) => String(r.id)), ms: performance.now() - t0 };
 }
 

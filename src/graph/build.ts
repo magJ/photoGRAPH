@@ -83,7 +83,6 @@ const SCHEMA = [
 function vectorIndexes(photoDims: number, faceDims: number): string[] {
   return [
     `CREATE VECTOR INDEX photo_embedding IF NOT EXISTS FOR (n:Photo) ON (n.embedding) WITH [n.library, n.year] OPTIONS {indexConfig: {\`vector.dimensions\`: ${photoDims}, \`vector.similarity_function\`: 'cosine'}}`,
-    `CREATE VECTOR INDEX tag_embedding IF NOT EXISTS FOR (n:Tag) ON (n.embedding) OPTIONS {indexConfig: {\`vector.dimensions\`: ${photoDims}, \`vector.similarity_function\`: 'cosine'}}`,
     `CREATE VECTOR INDEX face_embedding IF NOT EXISTS FOR (n:Face) ON (n.embedding) WITH [n.library] OPTIONS {indexConfig: {\`vector.dimensions\`: ${faceDims}, \`vector.similarity_function\`: 'cosine'}}`,
   ];
 }
@@ -507,7 +506,7 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
          width: r.width, height: r.height, thumb: r.thumb, preview: r.preview, caption: r.caption, scene: r.scene, setting: r.setting,
          placeType: r.placeType, timeOfDay: r.timeOfDay, weather: r.weather, mood: r.mood, kind: r.kind, landmark: r.landmark, text: r.text,
          tags: r.tags, objects: r.objects, peopleCount: r.peopleCount, searchText: r.searchText, selfie: r.selfie, mediaTypes: r.mediaTypes, camera: r.camera,
-         embedding: r.embedding})
+         embedding: CASE WHEN r.embedding IS NULL THEN null ELSE vector(r.embedding, size(r.embedding), FLOAT32) END})
        WITH p, r
        MATCH (l:Library {id: r.library}) CREATE (p)-[:IN_LIBRARY]->(l)
        WITH p, r
@@ -535,7 +534,7 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
     load(
       conn,
       `UNWIND $rows AS r MATCH (p:Photo {id: r.photo})
-       CREATE (p)-[:HAS_FACE]->(f:Face {id: r.id, library: r.library, x: r.x, y: r.y, w: r.w, h: r.h, score: r.score, embedding: r.embedding})
+       CREATE (p)-[:HAS_FACE]->(f:Face {id: r.id, library: r.library, x: r.x, y: r.y, w: r.w, h: r.h, score: r.score, embedding: CASE WHEN r.embedding IS NULL THEN null ELSE vector(r.embedding, size(r.embedding), FLOAT32) END})
        WITH f, r, p
        CALL (f, r, p) { MATCH (person:Person {id: r.person}) CREATE (f)-[:OF {similarity: r.similarity, source: r.source}]->(person)
                         MERGE (p)-[:DEPICTS]->(person) }`,
@@ -558,7 +557,7 @@ export async function buildStore(opts: BuildOptions = {}): Promise<{ store: stri
       v.activities.forEach((t) => add(t, "activity"));
     }
     const uniqTags = [...new Map(tagRows.map((t) => [t.tag, t])).values()].map((t) => ({ ...t, embedding: tagVectors[t.tag] ?? null }));
-    load(conn, "UNWIND $rows AS r MERGE (t:Tag {id: r.tag}) ON CREATE SET t.name = r.tag, t.kind = r.kind, t.embedding = r.embedding", uniqTags);
+    load(conn, "UNWIND $rows AS r MERGE (t:Tag {id: r.tag}) ON CREATE SET t.name = r.tag, t.kind = r.kind, t.embedding = CASE WHEN r.embedding IS NULL THEN null ELSE vector(r.embedding, size(r.embedding), FLOAT32) END", uniqTags);
     load(conn, "UNWIND $rows AS r MATCH (p:Photo {id: r.photo}), (t:Tag {id: r.tag}) MERGE (p)-[:TAGGED]->(t)", tagRows);
 
     // categories (groupings derived from tags, objects and scene)

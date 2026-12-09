@@ -118,6 +118,18 @@ describe("when the embedding API is unavailable", () => {
     expect(run.rows.length).toBeGreaterThan(0);
   });
 
+  it("the search question fuses a vector ranking and a keyword ranking", async () => {
+    const { QUERIES } = await import("../src/queries/catalog.js");
+    const cypher = QUERIES.find((q) => q.name === "search")!.cypher;
+    const sunsetVector = [1, 0.1, 0, 0, 0, 0, 0, 0]; // the fixture's "sunset" direction
+    const run = rowsOf(conn.query(cypher, { library: "fx", text: "sunset", vector: sunsetVector, limit: 5 })) as any[];
+    expect(run.length).toBeGreaterThan(0);
+    expect(run[0].photo.id).toMatch(/sunset/); // best on both rankings
+    const scores = run.map((r) => r.score);
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    expect(new Set(run.map((r) => r.photo.id)).size).toBe(run.length); // one row per photo, scores summed
+  });
+
   it("with no key at all it degrades the same way", async () => {
     const key = process.env.OPENROUTER_API_KEY;
     process.env.OPENROUTER_API_KEY = "";

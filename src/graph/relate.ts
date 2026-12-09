@@ -1,10 +1,6 @@
 /** Thin typed wrapper around @relate/relate (CommonJS package, loaded via createRequire). */
 import { createRequire } from "node:module";
 
-// Preview features used by photoGRAPH (must be set before the engine loads):
-//   hybrid-search: SEARCH ... COMBINE (vector + full-text, weighted reciprocal rank fusion)
-process.env.RELATE_PREVIEW = [...new Set([...(process.env.RELATE_PREVIEW ?? "").split(",").filter(Boolean), "hybrid-search"])].join(",");
-
 const require = createRequire(import.meta.url);
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const relate = require("@relate/relate") as {
@@ -33,14 +29,7 @@ export interface RelateDatabase {
 }
 
 export function openStore(uri: string, opts?: { readOnly?: boolean }): RelateDatabase {
-  try {
-    return relate.Database.open(uri, opts);
-  } catch (e) {
-    // a newer Relate that no longer has (or has graduated) the preview feature set above rejects the flag: go without it
-    if (!/unknown preview feature/.test(String((e as Error).message)) || !process.env.RELATE_PREVIEW) throw e;
-    process.env.RELATE_PREVIEW = "";
-    return relate.Database.open(uri, opts);
-  }
+  return relate.Database.open(uri, opts);
 }
 
 /** Convert Relate result values (typed classes) into plain JSON-safe values. */

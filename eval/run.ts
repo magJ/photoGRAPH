@@ -1,7 +1,7 @@
 /**
  * Eval: does the graph help? PhotoBench validation queries (with ground truth) are answered by
  *   1. vector     image-embedding search only (what a "smart search" photo app does)
- *   2. hybrid     Relate SEARCH ... COMBINE (vector + full-text over captions/tags/OCR)
+ *   2. hybrid     the `search` question: vector + full-text rankings fused by reciprocal rank (written in Cypher)
  *   3. graph      the LLM writes Cypher over the whole graph (people, places, time, devices, vectors)
  * Metrics per question: hit@10, recall@10, precision of the returned set (cap 50), F1.
  * Reported overall and by PhotoBench source type: V = visual, M = metadata (time/place), F = face/person.
@@ -16,6 +16,7 @@ import { DEFAULT_STORE } from "../src/graph/build.js";
 import { openStore, rowsOf, type RelateConnection } from "../src/graph/relate.js";
 import { embedText } from "../src/ingest/pipeline.js";
 import { ask } from "../src/llm/ask.js";
+import { QUERIES } from "../src/queries/catalog.js";
 import { spentSoFar } from "../src/llm/openrouter.js";
 
 loadEnv();
@@ -129,15 +130,9 @@ async function vectorOnly(conn: RelateConnection, library: string, text: string)
 async function hybrid(conn: RelateConnection, library: string, text: string): Promise<string[]> {
   const vector = await embedText(text);
   const ft = text.replace(/["'\\:()^~*?{}[\]!+-]/g, " ").trim() || "photo";
-  return rowsOf(
-    conn.query(
-      `MATCH (p:Photo) SEARCH p IN (COMBINE (
-         VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 50 WEIGHT 0.75,
-         FULLTEXT INDEX photo_text FOR $ft LIMIT 50 WEIGHT 0.25) USING WRRF LIMIT 10) SCORE AS s
-       WHERE p.library = $library RETURN p.id AS id`,
-      { library, vector, ft },
-    ),
-  ).map((r) => String(r.id));
+  // the app's `search` question: the vector and full-text rankings fused by reciprocal rank, in Cypher
+  const fused = QUERIES.find((q) => q.name === "search")!.cypher;
+  return (rowsOf(conn.query(fused, { library, vector, text: ft, limit: 10 })) as { photo: { id: string } }[]).map((r) => r.photo.id);
 }
 
 async function graph(conn: RelateConnection, library: string, text: string): Promise<{ ids: string[]; cypher: string; error: string | null }> {

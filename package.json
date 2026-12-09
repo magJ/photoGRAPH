@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
-    "@relate/relate": "^1.5.0",
+    "@relate/relate": "^1.6.0",
     "exifr": "^7.1.3",
     "hono": "^4.13.23",
     "onnxruntime-node": "^1.31.1",

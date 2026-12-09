@@ -250,25 +250,35 @@ RETURN length(path) AS hops,
     title: "Search",
     question: "Find photos by description, fusing vector and keyword search.",
     description:
-      "Relate's COMBINE fuses an image-embedding vector search (the text query embedded into the same space as the photos) " +
-      "with a full-text search over captions, tags and visible text, using weighted reciprocal rank fusion.",
-    features: ["SEARCH ... COMBINE (preview: hybrid-search)", "VECTOR INDEX WITH [library] filter", "FULLTEXT english analyzer"],
+      "Two searches fused by reciprocal rank: an image-embedding vector search (the text query embedded into the same space " +
+      "as the photos) and a full-text search over captions, tags and visible text. The fusion is plain Cypher: each ranking " +
+      "is numbered with UNWIND, scored 1/(60 + rank), weighted, and summed per photo.",
+    features: ["SEARCH VECTOR INDEX WITH [library] filter", "SEARCH FULLTEXT english analyzer", "CALL subquery with UNION ALL", "reciprocal rank fusion in Cypher"],
     params: [
       { name: "text", type: "vector-text", label: "Search", default: "sunset over water", vectorParam: "vector" },
       { name: "limit", type: "number", label: "Results", default: 48 },
     ],
     cypher: `
-MATCH (p:Photo)
-SEARCH p IN (
-  COMBINE (
-    VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 100 WEIGHT 0.75,
-    FULLTEXT INDEX photo_text FOR $text LIMIT 100 WEIGHT 0.25
-  ) USING WRRF WITH CONSTANT 60
-  LIMIT $limit
-) SCORE AS score
-WHERE p.library = $library
+CALL () {
+  MATCH (p:Photo)
+  SEARCH p IN (VECTOR INDEX photo_embedding FOR $vector WHERE p.library = $library LIMIT 100) SCORE AS s
+  WITH p ORDER BY s DESC
+  WITH collect(p) AS ranked
+  UNWIND range(0, size(ranked) - 1) AS i
+  RETURN ranked[i] AS p, 0.75 / (60.0 + i + 1) AS part
+  UNION ALL
+  MATCH (p:Photo)
+  SEARCH p IN (FULLTEXT INDEX photo_text FOR $text LIMIT 100) SCORE AS s
+  WHERE p.library = $library
+  WITH p ORDER BY s DESC
+  WITH collect(p) AS ranked
+  UNWIND range(0, size(ranked) - 1) AS i
+  RETURN ranked[i] AS p, 0.25 / (60.0 + i + 1) AS part
+}
+WITH p, sum(part) AS score
 RETURN ${PHOTO("p")} AS photo, score
-ORDER BY score DESC`,
+ORDER BY score DESC
+LIMIT $limit`,
     offlineCypher: `
 // offline fallback: no embedding available for the text, so full-text only
 MATCH (p:Photo)

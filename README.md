@@ -43,8 +43,8 @@ The relationships that matter most:
 
 Relate features the app uses:
 
-- Vector indexes on photos, faces and tags; `SEARCH` with a `WHERE` that restricts the search to a set computed by a graph traversal (the "present but not pictured" question)
-- Full-text indexes, a point index for radius queries, and hybrid `SEARCH … COMBINE` (preview feature, used by the `search` question in the demo panel)
+- Vector indexes on photos and faces, with the embeddings stored as typed `FLOAT32` vectors (Relate 1.6 packs them compactly: the store is 39 MB and opens in about a quarter of a second); `SEARCH` with a `WHERE` that restricts the search to a set computed by a graph traversal (the "present but not pictured" question)
+- Full-text indexes, a point index for radius queries, and a hybrid `search` question that fuses the vector and full-text rankings by reciprocal rank, written in Cypher
 - Quantified path patterns for "what happened before", `SHORTEST` paths for "how are they connected", variable-length `[:IN*]` for place hierarchies
 - `CALL` subqueries with `UNION`, `EXISTS {}`, `COUNT {}`, `COLLECT {}`, pattern comprehensions, and temporal types
 - Constraints and indexes, derived relationships written in Cypher, `db.schema.visualization()`, `result.graph()` for the graph views, and live read-only followers
@@ -151,7 +151,7 @@ Two measurements on PhotoBench's validation queries, which come with ground-trut
 |---|---|---|---|
 | keyword search over captions and tags | 58% | 42% | 61 ms |
 | **vector search over image embeddings** | **77%** | **63%** | **9 ms** |
-| keyword and vector fused (`COMBINE`) | 76% | 61% | 65 ms |
+| keyword and vector fused (measured with Relate 1.5's `COMBINE`) | 76% | 61% | 65 ms |
 
 The search bar uses vector search alone, since fusing added no accuracy. Embedding *new* query text needs an API call (about 700 ms), so the tag vocabulary is pre-embedded and a query made only of known words is composed locally with no network call. If the embedding service is unreachable, search falls back to keyword results and says so. See [eval/SEARCH-MODES.md](eval/SEARCH-MODES.md).
 

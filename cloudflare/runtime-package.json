@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Native dependencies the bundled server loads at runtime",
   "dependencies": {
-    "@relate/relate": "1.5.0",
+    "@relate/relate": "1.6.0",
     "sharp": "0.35.6"
   }
 }
