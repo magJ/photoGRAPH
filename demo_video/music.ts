@@ -1,11 +1,12 @@
 /**
  * Optional: generate a music bed for the video with a music model on OpenRouter (Lyria by default).
  *
- *   npm run video:music            writes video/music.mp3 from the prompt in storyboard.ts
- *   npm run video -- --mix-only    (after a run with --keep-frames) re-mixes with it; or just re-run `npm run video`
+ *   npm run video:music            writes demo_video/music.opus from the prompt in storyboard.ts
+ *   npm run video -- --music       uses it (or set music.use in storyboard.ts); --mix-only re-mixes the last
+ *                                  recording if it was made with --keep-capture
  *
- * `npm run video` uses video/music.mp3 whenever it exists and --no-music isn't passed. Any audio file works,
- * so you can drop in a track of your own instead.
+ * Any audio file works with --music <file>, so you can drop in a track of your own instead.
+ * The model's original output is kept in .cache/music.raw.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -58,7 +59,8 @@ async function main(): Promise<void> {
   const raw = join(cache, "music.raw");
   writeFileSync(raw, Buffer.concat(chunks.map((c) => Buffer.from(c, "base64"))));
   const out = join(HERE, config.music.file);
-  ffmpeg(["-i", raw, "-ac", "2", "-ar", "48000", "-b:a", "192k", out]);
+  // Opus at 192 kb/s is transparent for music; it only feeds the final mix, which is encoded once more as AAC
+  ffmpeg(["-i", raw, "-ac", "2", "-ar", "48000", "-c:a", "libopus", "-b:a", "192k", out]);
   console.log(`${out}  (${duration(out).toFixed(0)}s)`);
   if (text.trim()) console.log(`Model notes: ${text.trim().slice(0, 400)}`);
 }

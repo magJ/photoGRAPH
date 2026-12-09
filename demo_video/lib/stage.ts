@@ -4,6 +4,7 @@
  * on-screen notes, and can wait for a phrase of the narration so actions land on the right words.
  */
 import type { Locator, Page } from "playwright-core";
+import type { Clock } from "./recorder.js";
 
 export interface LibraryInfo {
   id: string;
@@ -15,7 +16,6 @@ export interface LibraryInfo {
 
 export type Target = string | Locator;
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
 
 /** Runs in the page: a pointer, click ripples, and the overlay layers for cards and notes. */
@@ -94,19 +94,35 @@ export class Stage {
   constructor(
     readonly page: Page,
     readonly lib: LibraryInfo,
-    private now: () => number,
+    /** all waiting goes through this, so that while recording it advances the video frame by frame */
+    private clock: Clock,
     readonly base: string,
   ) {}
 
+  private now(): number {
+    return this.clock.now();
+  }
+
+  private sleep(ms: number): Promise<void> {
+    return this.clock.sleep(ms);
+  }
+
+  /** a repeatable "random" for typing rhythm, so re-runs look the same */
+  private seed = 7;
+  private random(): number {
+    this.seed = (this.seed * 16807) % 2147483647;
+    return this.seed / 2147483647;
+  }
+
   async wait(ms: number): Promise<void> {
-    await sleep(ms);
+    await this.sleep(ms);
   }
 
   /** Wait until this fraction (0 to 1) of the scene's narration has been spoken. */
   async at(fraction: number): Promise<void> {
     const until = this.sceneStart + this.voiceLead + fraction * this.voiceDur;
     const ms = (until - this.now()) * 1000;
-    if (ms > 0) await sleep(ms);
+    if (ms > 0) await this.sleep(ms);
   }
 
   /**
@@ -118,7 +134,7 @@ export class Stage {
     if (i < 0) throw new Error(`when("${phrase}"): that phrase isn't in this scene's narration`);
     const until = this.sceneStart + this.voiceLead + (i / Math.max(1, this.text.length)) * this.voiceDur + offsetMs / 1000;
     const ms = (until - this.now()) * 1000;
-    if (ms > 0) await sleep(ms);
+    if (ms > 0) await this.sleep(ms);
   }
 
   /** Change route inside the app (no page reload). */
@@ -126,11 +142,25 @@ export class Stage {
     await this.page.evaluate((r) => {
       window.location.hash = r;
     }, route);
-    await sleep(settleMs);
+    await this.sleep(settleMs);
   }
 
   locator(t: Target): Locator {
     return typeof t === "string" ? this.page.locator(t).first() : t;
+  }
+
+  /**
+   * Wait for something to be visible. Use this rather than Playwright's own waitFor(): while recording, the page's
+   * clock only moves when frames are captured, so anything the app shows after a timer would never appear.
+   */
+  async waitFor(t: Target, timeoutMs = 15000): Promise<void> {
+    const loc = this.locator(t);
+    const until = this.now() + timeoutMs / 1000;
+    const realUntil = Date.now() + timeoutMs * 4;
+    while (!(await loc.isVisible())) {
+      if (this.now() > until || Date.now() > realUntil) throw new Error(`waitFor: ${String(t)} didn't appear within ${timeoutMs} ms`);
+      await this.sleep(16);
+    }
   }
 
   /** Is this on the page right now? */
@@ -148,16 +178,16 @@ export class Stage {
     const dur = ms ?? Math.min(900, Math.max(280, dist * 0.9));
     const x0 = this.x;
     const y0 = this.y;
-    const t0 = Date.now();
+    const t0 = this.now();
     // a slight arc reads as a hand rather than a script
     const bow = Math.min(40, dist * 0.08);
     for (;;) {
-      const k = Math.min(1, (Date.now() - t0) / dur);
+      const k = Math.min(1, ((this.now() - t0) * 1000) / dur);
       const e = ease(k);
       const lift = Math.sin(Math.PI * e) * bow;
       await this.page.mouse.move(x0 + (x - x0) * e, y0 + (y - y0) * e - lift);
       if (k >= 1) break;
-      await sleep(14);
+      await this.sleep(14);
     }
     this.x = x;
     this.y = y;
@@ -166,7 +196,7 @@ export class Stage {
   /** Glide the pointer onto an element. */
   async hover(t: Target, ms?: number): Promise<void> {
     const loc = this.locator(t);
-    await loc.waitFor({ state: "visible", timeout: 15000 });
+    await this.waitFor(loc);
     await loc.scrollIntoViewIfNeeded().catch(() => {});
     const b = await loc.boundingBox();
     if (!b) throw new Error(`hover: ${String(t)} has no box`);
@@ -176,18 +206,18 @@ export class Stage {
   /** Move the pointer to an element and click it. */
   async click(t: Target, opts: { settleMs?: number } = {}): Promise<void> {
     await this.hover(t);
-    await sleep(140);
+    await this.sleep(140);
     await this.page.mouse.down();
-    await sleep(70);
+    await this.sleep(70);
     await this.page.mouse.up();
-    await sleep(opts.settleMs ?? 350);
+    await this.sleep(opts.settleMs ?? 350);
   }
 
   /** Type into the focused field at a readable speed (characters per second). */
   async type(text: string, cps = 16): Promise<void> {
     for (const ch of text) {
       await this.page.keyboard.type(ch);
-      await sleep(1000 / cps + (ch === " " ? 40 : 0) + Math.random() * 30);
+      await this.sleep(1000 / cps + (ch === " " ? 40 : 0) + this.random() * 30);
     }
   }
 
@@ -197,39 +227,46 @@ export class Stage {
 
   /** Scroll whatever is under the pointer by dy pixels over ms. */
   async scroll(dy: number, ms = 1200): Promise<void> {
-    const t0 = Date.now();
+    const t0 = this.now();
     let done = 0;
     for (;;) {
-      const k = Math.min(1, (Date.now() - t0) / ms);
+      const k = Math.min(1, ((this.now() - t0) * 1000) / ms);
       const want = dy * ease(k);
       await this.page.mouse.wheel(0, want - done);
       done = want;
       if (k >= 1) break;
-      await sleep(14);
+      await this.sleep(14);
     }
   }
 
   /** Scroll the page (the app's main pane) by dy pixels over ms. Unlike scroll(), this ignores what is under the pointer. */
   async scrollPage(dy: number, ms = 1200, selector = ".main"): Promise<void> {
-    await this.page.evaluate(
-      ([sel, d, m]) =>
-        new Promise<void>((done) => {
-          const el = document.querySelector(sel as string);
-          if (!el) return done();
-          const y0 = el.scrollTop;
-          const t0 = performance.now();
-          const step = (t: number) => {
-            const k = Math.min(1, (t - t0) / (m as number));
-            const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-            el.scrollTop = y0 + (d as number) * e;
-            if (k < 1) requestAnimationFrame(step);
-            else done();
-          };
-          requestAnimationFrame(step);
-        }),
+    // started in the page and not awaited there: while recording, its animation frames only come as frames are captured
+    const started = await this.page.evaluate(
+      ([sel, d, m]) => {
+        const el = document.querySelector(sel as string);
+        if (!el) return false;
+        const w = window as unknown as { __vxScrolling?: boolean };
+        w.__vxScrolling = true;
+        const y0 = el.scrollTop;
+        const t0 = performance.now();
+        const step = (t: number) => {
+          const k = Math.min(1, Math.max(0, (t - t0) / (m as number)));
+          const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+          el.scrollTop = y0 + (d as number) * e;
+          if (k < 1) requestAnimationFrame(step);
+          else w.__vxScrolling = false;
+        };
+        requestAnimationFrame(step);
+        return true;
+      },
       [selector, dy, ms] as const,
     );
+    if (!started) return;
+    await this.sleep(ms);
+    for (let i = 0; i < 30 && (await this.page.evaluate(() => (window as unknown as { __vxScrolling?: boolean }).__vxScrolling)); i++) await this.sleep(16);
   }
+
 
   /** Scroll the page back to the top. */
   async top(ms = 500, selector = ".main"): Promise<void> {
@@ -273,7 +310,7 @@ export class Stage {
       },
       [html, fadeMs] as const,
     );
-    await sleep(fadeMs);
+    await this.sleep(fadeMs);
   }
 
   /** A caption strip at the bottom of the screen: a label and what it refers to. Pass null to hide it. */
@@ -326,6 +363,6 @@ export class Stage {
       },
       [origin, t ? scale : 1, ms] as const,
     );
-    await sleep(ms);
+    await this.sleep(ms);
   }
 }

@@ -36,7 +36,7 @@ export async function startApp(opts: { url?: string; port: number; store: string
   const url = `http://127.0.0.1:${opts.port}`;
   if (await up(url)) throw new Error(`Port ${opts.port} is already in use; pass --port, or --url ${url} to record that server`);
   let log = "";
-  const child: ChildProcess = spawn(process.execPath, ["--import", "tsx", "video/lib/app-server.ts"], {
+  const child: ChildProcess = spawn(process.execPath, ["--import", "tsx", "demo_video/lib/app-server.ts"], {
     env: { ...process.env, PORT: String(opts.port), PHOTOGRAPH_READ_ONLY: "1", PHOTOGRAPH_STORE: store },
     stdio: ["ignore", "pipe", "pipe"],
   });

@@ -7,6 +7,8 @@
  *
  * In `run`, `s` is the stage (see lib/stage.ts): s.click(), s.type(), s.scroll(), s.zoom(), s.note(), s.card(),
  * and s.when("a phrase") to wait until the narration reaches those words.
+ * Wait for things with s.waitFor(), not Playwright's locator.waitFor(): while recording, the page's clock only
+ * moves as frames are captured (see lib/recorder.ts).
  * Nothing here names a photo or a person directly; those come from the app (`c`), so the same
  * storyboard works when the data changes or when you pick another library.
  */
@@ -15,9 +17,21 @@ import type { LibraryInfo, Stage } from "./lib/stage.js";
 export const config = {
   /** which library to show (id from /api/libraries) */
   library: "kalboz",
-  /** CSS size of the browser window, and the scale that turns it into the output size (1440x810 x 1.3333 = 1920x1080) */
+  /** CSS size of the browser window; it is rendered at whatever scale gives the output size (1440x810 x 2.667 = 3840x2160) */
   viewport: { width: 1440, height: 810 },
-  output: { width: 1920, height: 1080, fps: 30 },
+  /**
+   * The finished video. codec: "hevc" (x265, 10-bit; plays on any recent Apple device and in browsers) or
+   * "av1" (SVT-AV1, 10-bit; smaller, but iPhones before the 15 Pro can't play it). Override with --codec.
+   * crf: lower is better quality and a bigger file.
+   */
+  output: { width: 3840, height: 2160, fps: 30, codec: "hevc" as "hevc" | "av1", crf: { hevc: 18, av1: 24 } },
+  /** --draft: smaller and quicker, for checking timing */
+  draft: { width: 1920, height: 1080, fps: 30 },
+  /**
+   * How players should read the colours. The app is drawn in sRGB, so "srgb" is the accurate label; Apple's players
+   * show a "bt709" label noticeably lighter (washed out), while most browsers treat the two the same.
+   */
+  colorTransfer: "srgb" as "srgb" | "bt709",
   voice: {
     provider: "openrouter" as const,
     model: "google/gemini-3.8-flash-tts",
@@ -41,7 +55,7 @@ export const config = {
    */
   music: {
     use: false,
-    file: "music.mp3",
+    file: "music.opus",
     lufs: -33,
     model: "google/lyria-3-pro-preview",
     prompt:
@@ -128,7 +142,7 @@ export const scenes: Scene[] = [
       await s.when("Each photo");
       if (c.demoPhoto) {
         await s.page.evaluate((id) => window.dispatchEvent(new CustomEvent("pg:open-photo", { detail: id })), c.demoPhoto);
-        await s.page.locator(".viewer .info .info-section").first().waitFor();
+        await s.waitFor(".viewer .info .info-section");
         await s.wait(500);
         const sections = s.page.locator(".viewer .info .info-section");
         const n = await sections.count();
@@ -152,7 +166,7 @@ export const scenes: Scene[] = [
       await s.hover(".q-card >> nth=0");
       await s.when("from trips");
       await s.click(".q-card >> nth=0", { settleMs: 600 });
-      await s.page.locator(".answer").waitFor();
+      await s.waitFor(".answer");
       await s.moveTo(980, 470, 700);
     },
   },
@@ -234,7 +248,7 @@ export const scenes: Scene[] = [
       if (ask) {
         await s.click(".search-box .clear", { settleMs: 500 });
         await s.click(s.page.locator(".examples button", { hasText: ask }), { settleMs: 400 });
-        await s.page.locator(".answer").waitFor({ timeout: 30000 });
+        await s.waitFor(".answer", 30000);
         await s.note("Plain English", "translated to Cypher over the same graph");
         await s.moveTo(1050, 330, 700);
       }

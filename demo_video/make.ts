@@ -1,31 +1,35 @@
 /**
- * Builds the demo video from video/storyboard.ts:
+ * Builds the demo video from demo_video/storyboard.ts:
  *
  *   1. voice    each scene's narration becomes an audio clip (cached; only changed lines are re-made)
- *   2. record   the real app is driven in headless Chrome, scene by scene, timed to those clips
- *   3. assemble ffmpeg joins the frames and the narration into video/out/photoGRAPH-demo.mp4 (+ .srt captions)
+ *   2. record   the real app is driven in headless Chrome, scene by scene, timed to those clips, and captured
+ *               frame by frame as lossless PNGs (4K, 30 fps by default; see lib/recorder.ts)
+ *   3. assemble ffmpeg encodes the frames (HEVC or AV1) and mixes the narration into
+ *               demo_video/out/photoGRAPH-demo.mp4 (+ .srt captions)
  *
  *   npm run video                      the whole thing
- *   npm run video -- --draft           free macOS voice and a fast encode, for checking timing
+ *   npm run video -- --draft           free macOS voice, 1080p 30 fps, fast H.264 encode: for checking timing
  *   npm run video -- --scenes how,cypher   only some scenes (earlier ones are fast-forwarded off camera)
  *   npm run video -- --lib album1      another library
- *   npm run video -- --mix-only        re-encode the last recording (e.g. after changing the music)
+ *   npm run video -- --codec av1       AV1 instead of HEVC
+ *   npm run video -- --phone           also a 1080p copy under 28 MB, small enough to send to a phone
+ *   npm run video -- --mix-only        re-encode the last recording (needs --keep-capture on that run)
  *
  * Other flags: --url <running app>, --port <n>, --snapshot (record from a private copy of the store),
- * --no-build (skip rebuilding the web UI), --keep-frames, --out <file>, --music [file] / --no-music,
+ * --no-build (skip rebuilding the web UI), --keep-capture, --out <file>, --music [file] / --no-music,
  * --voice <name>, --model <OpenRouter text-to-speech model>.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright-core";
 import { parseArgs } from "../src/args.js";
 import { loadEnv } from "../src/env.js";
-import { concatList, Recorder, type Frame } from "./lib/recorder.js";
+import { animationStepper, Recorder } from "./lib/recorder.js";
 import { startApp } from "./lib/server.js";
 import { installOverlay, Stage, type LibraryInfo } from "./lib/stage.js";
-import { ffmpeg } from "./lib/tools.js";
+import { FFPROBE, ffmpeg } from "./lib/tools.js";
 import { speak, type Clip } from "./lib/voice.js";
 import { config, opening, scenes as allScenes, type Ctx, type Scene } from "./storyboard.js";
 
@@ -34,13 +38,18 @@ const CACHE = join(HERE, ".cache");
 const OUT = join(HERE, "out");
 const { flags } = parseArgs(process.argv.slice(2));
 const draft = flags.draft === "true";
+const size = draft ? config.draft : config.output;
+const codec = draft ? "h264" : ((flags.codec ?? config.output.codec) as "hevc" | "av1");
+if (!["h264", "hevc", "av1"].includes(codec)) throw new Error(`--codec: "hevc" or "av1", not "${codec}"`);
+const CAPTURE = join(CACHE, "capture.mkv");
 // drafts and partial runs get their own files, so they never replace the finished video
 const outFile = resolve(flags.out ?? join(OUT, `photoGRAPH-demo${flags.scenes ? "-part" : ""}${draft ? "-draft" : ""}.mp4`));
 const libraryId = flags.lib ?? config.library;
 
 interface Timeline {
   duration: number;
-  frames: Frame[];
+  frames: number;
+  fps: number;
   scenes: { id: string; text: string; start: number; voiceAt: number; voiceDur: number; wav: string; end: number }[];
 }
 
@@ -66,16 +75,19 @@ async function context(url: string): Promise<Ctx> {
   };
 }
 
-/** Chrome at a device scale, so the screencast comes out at the output size with a comfortably large UI. */
+/** Chrome at a device scale, so screenshots come out at the output size with a comfortably large UI. */
 async function openBrowser(url: string): Promise<{ browser: Browser; page: Page }> {
   const { width, height } = config.viewport;
-  const scale = config.output.width / width;
+  const scale = size.width / width;
   const browser = await chromium.launch({
     channel: "chrome",
     headless: true,
-    args: [`--force-device-scale-factor=${scale}`, `--window-size=${width},${height + 90}`, "--hide-scrollbars", "--force-color-profile=srgb"],
+    // no smooth scrolling: it animates on Chrome's own clock, which the recorder can't step
+    args: [`--force-device-scale-factor=${scale}`, `--window-size=${width},${height + 90}`, "--hide-scrollbars", "--force-color-profile=srgb", "--disable-smooth-scrolling"],
   });
   const ctx = await browser.newContext({ viewport: null });
+  // a controllable clock (Date, timers, animation frames); it runs normally until the recorder pauses it
+  await ctx.clock.install();
   await ctx.addInitScript(
     ([lib]) => {
       localStorage.setItem("photograph.library", lib);
@@ -87,6 +99,7 @@ async function openBrowser(url: string): Promise<{ browser: Browser; page: Page 
   // tsx (esbuild) wraps named inner functions in a __name() helper that doesn't exist in the page
   await ctx.addInitScript({ content: "globalThis.__name = (f) => f;" });
   await ctx.addInitScript(installOverlay);
+  await ctx.addInitScript(animationStepper);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => log(`  [page error] ${e.message.slice(0, 200)}`));
   // the window includes browser chrome even when headless: size it so the page itself is exactly the viewport
@@ -106,11 +119,11 @@ async function openBrowser(url: string): Promise<{ browser: Browser; page: Page 
 
 async function record(url: string, ctx: Ctx, scenes: Scene[], texts: Map<string, string>, clips: Map<string, Clip>): Promise<Timeline> {
   const { browser, page } = await openBrowser(url);
+  const rec = new Recorder(page, CAPTURE, size.fps);
   try {
     const only = flags.scenes ? new Set(flags.scenes.split(",")) : null;
-    const rec = new Recorder(page, join(CACHE, "frames"), config.output);
-    const stage = new Stage(page, ctx.lib, () => rec.now(), url);
-    const timeline: Timeline = { duration: 0, frames: [], scenes: [] };
+    const stage = new Stage(page, ctx.lib, rec, url);
+    const timeline: Timeline = { duration: 0, frames: 0, fps: size.fps, scenes: [] };
     const first = only ? scenes.findIndex((s) => only.has(s.id)) : 0;
     if (first < 0) throw new Error(`--scenes: none of ${[...only!].join(", ")} exist. Scenes: ${scenes.map((s) => s.id).join(", ")}`);
     if (first === 0) await opening(stage);
@@ -136,14 +149,16 @@ async function record(url: string, ctx: Ctx, scenes: Scene[], texts: Map<string,
       if (!wanted) continue;
       const voiceEnd = start + lead + clip.duration;
       const end = Math.max(rec.now(), voiceEnd) + (scene.tail ?? 0.5);
-      await page.waitForTimeout(Math.max(0, (end - rec.now()) * 1000));
+      await stage.wait(Math.max(0, (end - rec.now()) * 1000));
       timeline.scenes.push({ id: scene.id, text: stage.text, start, voiceAt: start + lead, voiceDur: clip.duration, wav: clip.wav, end: rec.now() });
+      log(`      ${rec.frames} frames, ${rec.msPerFrame.toFixed(0)} ms per screenshot`);
     }
     const done = await rec.stop();
     timeline.frames = done.frames;
     timeline.duration = done.duration;
     return timeline;
   } catch (e) {
+    rec.abort();
     // what the page looked like when a scene failed
     await page.screenshot({ path: join(CACHE, "failed.png") }).catch(() => {});
     (e as Error).message += `\n(screenshot of the page at that moment: ${join(CACHE, "failed.png")})`;
@@ -176,11 +191,29 @@ function captions(t: Timeline): string {
   return out.join("\n");
 }
 
+/** The colour labels written into the video: the frames are sRGB, converted to limited-range BT.709 YUV. */
+function colourFilter(pixFmt: string): string {
+  const trc = config.colorTransfer === "srgb" ? "iec61966-2-1" : "bt709";
+  return (
+    `scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=${pixFmt},` +
+    `setparams=range=tv:color_primaries=bt709:color_trc=${trc}:colorspace=bt709`
+  );
+}
+
+function encoderArgs(c: typeof codec): { pix: string; args: string[] } {
+  if (c === "h264") return { pix: "yuv420p", args: ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22"] };
+  if (c === "av1")
+    // scm=1: screen-content tools (palette, intra block copy), which suit a UI recording
+    return { pix: "yuv420p10le", args: ["-c:v", "libsvtav1", "-preset", "5", "-crf", String(config.output.crf.av1), "-svtav1-params", "tune=0:scm=1"] };
+  // hvc1 so Apple players accept it
+  return {
+    pix: "yuv420p10le",
+    args: ["-c:v", "libx265", "-preset", "slow", "-crf", String(config.output.crf.hevc), "-profile:v", "main10", "-tag:v", "hvc1", "-x265-params", "log-level=error:aq-mode=3"],
+  };
+}
+
 function assemble(t: Timeline): void {
-  const frames = join(CACHE, "frames");
-  writeFileSync(join(frames, "frames.txt"), concatList(t.frames, t.duration));
-  const { width, height, fps } = config.output;
-  const args = ["-f", "concat", "-safe", "0", "-i", join(frames, "frames.txt")];
+  const args = ["-i", CAPTURE];
   const filters: string[] = [];
   const mixIn: string[] = [];
   t.scenes.forEach((sc, i) => {
@@ -205,22 +238,48 @@ function assemble(t: Timeline): void {
   } else {
     filters.push(`[voice]apad[aout]`);
   }
-  filters.push(
-    `[0:v]fps=${fps},scale=${width}:${height}:flags=lanczos:in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,` +
-      `fade=t=in:d=0.4,fade=t=out:st=${Math.max(0, t.duration - 0.6).toFixed(2)}:d=0.6[vout]`,
-  );
+  const enc = encoderArgs(codec);
+  filters.push(`[0:v]${colourFilter(enc.pix)},fade=t=in:d=0.4,fade=t=out:st=${Math.max(0, t.duration - 0.6).toFixed(2)}:d=0.6[vout]`);
   mkdirSync(dirname(outFile), { recursive: true });
+  log(`  ${codec.toUpperCase()}, ${t.frames} frames…`);
+  const t0 = Date.now();
   ffmpeg([
     ...args,
     "-filter_complex", filters.join(";"),
     "-map", "[vout]", "-map", "[aout]",
     "-t", t.duration.toFixed(3),
-    "-c:v", "libx264", "-preset", draft ? "veryfast" : "slow", "-crf", draft ? "24" : "17",
-    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+    ...enc.args,
     "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
     outFile,
   ]);
+  log(`  encoded in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
   writeFileSync(outFile.replace(/\.mp4$/, ".srt"), captions(t));
+  if (flags.phone === "true") phoneCopy(t);
+}
+
+/** A 1080p copy under 28 MB (HEVC), from the finished video, for sending to a phone. */
+function phoneCopy(t: Timeline): void {
+  const file = outFile.replace(/\.mp4$/, "-phone.mp4");
+  const audioK = 128;
+  const videoK = Math.floor((28e6 * 8) / t.duration / 1000 - audioK - 40);
+  ffmpeg([
+    "-i", outFile,
+    "-vf", `scale=1920:1080:flags=lanczos,${colourFilter("yuv420p10le")}`,
+    "-c:v", "libx265", "-preset", "medium", "-b:v", `${videoK}k`, "-maxrate", `${Math.round(videoK * 2)}k`, "-bufsize", `${videoK * 4}k`,
+    "-profile:v", "main10", "-tag:v", "hvc1", "-x265-params", "log-level=error",
+    "-c:a", "aac", "-b:a", `${audioK}k`, "-movflags", "+faststart",
+    file,
+  ]);
+  log(`  phone copy: ${file} (${(statSync(file).size / 1e6).toFixed(1)} MB)`);
+}
+
+/** The colour labels and format of a finished file, to confirm they came out as intended. */
+function describe(file: string): string {
+  try {
+    return execFileSync(FFPROBE, ["-v", "error", "-select_streams", "v", "-show_entries", "stream=codec_name,width,height,avg_frame_rate,pix_fmt,color_range,color_space,color_transfer,color_primaries", "-of", "compact=p=0:nk=0", file]).toString().trim();
+  } catch {
+    return "";
+  }
 }
 
 async function main(): Promise<void> {
@@ -229,7 +288,7 @@ async function main(): Promise<void> {
   const timelineFile = join(CACHE, "timeline.json");
 
   if (flags["mix-only"] === "true") {
-    if (!existsSync(timelineFile) || !existsSync(join(CACHE, "frames", "f000000.jpg"))) throw new Error("No recording to re-mix: frames are deleted after each run unless you pass --keep-frames. Run `npm run video -- --keep-frames` first.");
+    if (!existsSync(timelineFile) || !existsSync(CAPTURE)) throw new Error("No recording to re-mix: the capture is deleted after each run unless you pass --keep-capture. Run `npm run video -- --keep-capture` first.");
     const t = JSON.parse(readFileSync(timelineFile, "utf8")) as Timeline;
     log("Assembling the last recording…");
     assemble(t);
@@ -266,10 +325,10 @@ async function main(): Promise<void> {
     log("Recording…");
     const t = await record(app.url, ctx, allScenes, texts, clips);
     writeFileSync(timelineFile, JSON.stringify(t));
-    log(`  ${t.frames.length} frames, ${t.duration.toFixed(1)}s`);
+    log(`  ${t.frames} frames (${size.width}x${size.height}, ${size.fps} fps), ${t.duration.toFixed(1)}s, capture ${(statSync(CAPTURE).size / 1e9).toFixed(2)} GB`);
     log("Assembling…");
     assemble(t);
-    if (flags["keep-frames"] !== "true" && !draft) rmSync(join(CACHE, "frames"), { recursive: true, force: true });
+    if (flags["keep-capture"] !== "true" && flags["keep-frames"] !== "true") rmSync(CAPTURE, { force: true });
     report(t);
   } finally {
     app.stop();
@@ -278,7 +337,8 @@ async function main(): Promise<void> {
 
 function report(t: Timeline): void {
   const m = Math.floor(t.duration / 60);
-  log(`\n${outFile}\n  ${m}:${String(Math.round(t.duration % 60)).padStart(2, "0")} long, captions in ${outFile.replace(/\.mp4$/, ".srt")}`);
+  log(`\n${outFile}\n  ${m}:${String(Math.round(t.duration % 60)).padStart(2, "0")} long, ${(statSync(outFile).size / 1e6).toFixed(1)} MB, captions in ${outFile.replace(/\.mp4$/, ".srt")}`);
+  log(`  ${describe(outFile)}`);
   for (const sc of t.scenes) log(`  ${stamp(sc.start).slice(3, 8)}  ${sc.id}`);
   if (!flags.scenes && (t.duration > 120 || t.duration < 60)) log(`\n  Note: the target is 1 to 2 minutes; this is ${t.duration.toFixed(0)}s.`);
 }

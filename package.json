@@ -22,8 +22,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit && npm -w web exec tsc -- --noEmit",
     "eval": "tsx eval/run.ts",
-    "video": "tsx video/make.ts",
-    "video:music": "tsx video/music.ts",
+    "video": "tsx demo_video/make.ts",
+    "video:music": "tsx demo_video/music.ts",
     "upload-media": "tsx scripts/upload-media.ts",
     "face-crops": "tsx scripts/make-face-crops.ts"
   },
