@@ -195,7 +195,7 @@ code, pre { font-family: var(--mono); font-size: 12px; }
 .q-item.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
 .q-item .t { font-weight: 600; }
 .q-item .q { color: var(--text-2); font-size: 12px; margin-top: 2px; }
-.panel { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.panel { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; overflow-x: auto; }
 .form { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
 .field label { font-size: 11px; color: var(--text-2); font-weight: 600; }
@@ -212,6 +212,7 @@ code, pre { font-family: var(--mono); font-size: 12px; }
 .cypher .lbl { color: #8a4ed1; }
 table.results { border-collapse: collapse; width: 100%; font-size: 12px; }
 table.results th, table.results td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.results.wrap td { overflow-wrap: anywhere; }
 table.results th { color: var(--text-2); font-weight: 600; position: sticky; top: 0; background: var(--bg-elev); }
 .cell-photos { display: flex; gap: 3px; }
 .cell-photos img { width: 44px; height: 44px; object-fit: cover; border-radius: 5px; cursor: pointer; }

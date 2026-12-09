@@ -87,7 +87,7 @@ export function StoreView(_: ViewProps) {
           </div>
           <div className="panel">
             <h3>Indexes and constraints</h3>
-            <table className="results">
+            <table className="results wrap">
               <tbody>
                 {stats.indexes.map((x) => (
                   <tr key={x.name}>
