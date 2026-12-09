@@ -21,10 +21,6 @@ coverage/
 models/
 dist-data/
 
-# demo video: rendered output and caches (voice clips, frames, store snapshots)
-video/.cache/
-video/out/
-
 # Cloudflare project: installed tools and local state
 cloudflare/node_modules/
 cloudflare/.wrangler/
