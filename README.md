@@ -162,7 +162,7 @@ For people and place questions, letting a language model write Cypher over the g
 `npm start` serves everything from one Node process. The hosted demo runs on Cloudflare (see `cloudflare/`):
 
 - the UI is served as static assets and every image from R2, so neither wakes a container;
-- `/api/*` goes to a read-only Node container with the store baked in, one instance per region, started by the first request and stopped after ten idle minutes.
+- `/api/*` goes to a read-only Node container with the store baked in. There are two instances, one in the eastern US (Newark) and one in Frankfurt, and each visitor gets the nearer one. An instance starts on the first request and stops after ten idle minutes, and is billed only while it runs. The container is 0.5 vCPU, 1 GiB, 2 GB disk: the server uses about 260 MB under load.
 
 ```bash
 npm run build-web
@@ -171,7 +171,9 @@ npm run upload-media -- photograph-media
 cd cloudflare && npm install && cf deploy      # needs Docker running and a Workers Paid plan (Containers)
 ```
 
-The first API request after a quiet period waits for the container to start, which has taken 25 to 40 seconds (the UI shows a notice); after that, requests take a fraction of a second. Pages and images never wait, since they don't use the container.
+The first API request after a quiet period waits for the container to start, which takes about 2 to 10 seconds (the UI shows a notice after 2.5 s); after that, requests take a fraction of a second. Pages and images never wait, since they don't use the container.
+
+To change how many instances there are, or where, edit `INSTANCES` in `cloudflare/src/index.ts`: each name is at most one container. A location hint only picks a Cloudflare region, and a name keeps wherever it first landed, so to move one, give it a new name and check where it ended up with `cf containers applications instances list --application-id <id>`.
 
 The image needs Node 22.18 or newer on the machine running `cf`, and Relate's Linux library needs glibc 2.39 or newer (the image uses Debian trixie).
 

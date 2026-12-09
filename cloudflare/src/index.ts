@@ -6,7 +6,7 @@
  *   /api/*          the read-only Node server in a container (also /media/person/*, which looks up a face in the store)
  *
  * The container is started by the first request, stopped after ten idle minutes, and billed only while it runs.
- * There is one instance per region, so people in Europe and Asia get a nearby copy instead of one far-away one.
+ * There are two instances (see INSTANCES): one in the eastern US and one in Frankfurt, and each visitor gets the nearer one.
  */
 import { DurableObject } from "cloudflare:workers";
 
@@ -17,6 +17,13 @@ interface Env {
 const PORT = 8080;
 // long enough that a visitor clicking around doesn't keep hitting a cold start, short enough to stop paying soon after
 const IDLE_MS = 10 * 60 * 1000;
+
+/**
+ * The container's shape. Memory and disk are billed for what is provisioned, CPU only for what is used. The server uses
+ * about 200 MB after start and 260 MB under load (13 queries twice plus 12 concurrent searches), so 1 GiB leaves 4x
+ * headroom (512 MiB also ran clean); cold starts were about 2 s from 0.25 to 2 vCPU. The disk minimum is 2 GB.
+ */
+const SHAPE = { vcpu: 0.5, memoryMib: 1024, diskMb: 2000 };
 
 export class Api extends DurableObject<Env> {
   private starting: Promise<void> | undefined;
@@ -50,7 +57,7 @@ export class Api extends DurableObject<Env> {
   private async startAndWait(): Promise<void> {
     const container = this.ctx.container!;
     const began = Date.now();
-    if (!container.running) container.start({ image: container.images.base, instance: "standard-1", enableInternet: false });
+    if (!container.running) container.start({ image: container.images.base, instance: SHAPE, enableInternet: false });
     await container.setInactivityTimeout(IDLE_MS);
     const port = container.getTcpPort(PORT);
     let lastError: unknown;
@@ -73,26 +80,31 @@ export class Api extends DurableObject<Env> {
 }
 
 /**
- * One container instance per region, named after it. A region's first visitor creates the Durable Object (and so the
- * container) near them; later visitors from that region reuse it.
+ * The container instances. Each Durable Object name is at most one running container (billed only while it runs), so
+ * this list is the limit on how many can exist: to allow more or fewer, or to move them, edit it. `hint` asks for the
+ * Durable Object, and so the container, to be created near that Cloudflare region. It is best effort, and only the first
+ * request for a name honours it. Cloudflare can't pin a container to a country or a city; check where each instance
+ * landed with `cf containers applications instances list --application-id <id>` (it shows each one's location).
  */
-function region(cf: IncomingRequestCfProperties | undefined): string {
-  const lon = Number(cf?.longitude ?? 0);
+const INSTANCES = {
+  "us-east": { hint: "enam" }, // landed in Newark
+  // Cloudflare counts Frankfurt in "eastern Europe", but that hint alone picks a city at random (Frankfurt, Milan, Stockholm,
+  // Warsaw, Bucharest...), and a name keeps wherever it first landed, restarts included. This is the 7th name we tried;
+  // it landed in Frankfurt. To move an instance, give it a new name.
+  "frankfurt-7": { hint: "eeur" },
+} as const;
+type Instance = keyof typeof INSTANCES;
+
+/** Which instance a visitor is closest to. */
+function nearest(cf: IncomingRequestCfProperties | undefined): Instance {
   switch (cf?.continent) {
-    case "NA":
-      return lon < -100 ? "wnam" : "enam";
     case "EU":
-      return lon > 22 ? "eeur" : "weur";
-    case "AS":
-      return "apac";
-    case "OC":
-      return "oc";
-    case "SA":
-      return "sam";
     case "AF":
-      return "afr";
+      return "frankfurt-7";
+    case "AS":
+      return Number(cf.longitude) < 90 ? "frankfurt-7" : "us-east"; // the Middle East and India vs. East Asia
     default:
-      return "enam";
+      return "us-east"; // the Americas, Oceania, and anything we can't place
   }
 }
 
@@ -127,7 +139,8 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname.startsWith("/media/") && !pathname.startsWith("/media/person/")) return media(request, env, ctx, pathname.slice("/media/".length));
     // /api/*, /media/person/* and /health go to this region's container
-    const instance = region(request.cf as IncomingRequestCfProperties | undefined);
-    return (ctx as unknown as { exports: { Api: DurableObjectNamespace } }).exports.Api.getByName(instance).fetch(request);
+    const api = (ctx as unknown as { exports: { Api: DurableObjectNamespace } }).exports.Api;
+    const name = nearest(request.cf as IncomingRequestCfProperties | undefined);
+    return api.getByName(name, { locationHint: INSTANCES[name].hint }).fetch(request);
   },
 } satisfies ExportedHandler<Env>;

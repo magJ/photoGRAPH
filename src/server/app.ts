@@ -449,6 +449,7 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
   app.get("/health", (c) => {
     // how long this process has been up and how much of that was opening the store (for timing cold starts)
     c.header("X-Startup-Uptime-Ms", String(Math.round(process.uptime() * 1000)));
+    c.header("X-Process-Rss-Mb", String(Math.round(process.memoryUsage().rss / 1048576))); // to size the container
     c.header("X-Startup-Open-Store-Ms", String(startup.openStoreMs));
     c.header("X-Startup-Imports-Ms", String(startup.importsDoneMs));
     c.header("X-Startup-App-Ready-Ms", String(startup.appReadyMs));
