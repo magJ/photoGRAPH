@@ -1,6 +1,7 @@
 /**
  * Screenshot routes of the running app with the system Chrome (playwright-core, no browser download).
- *   tsx scripts/screenshot.ts [--intro] [--lib album1] [--url http://localhost:8787] [--wait 3000] [--scale 2] [--click "Show how"] <route> [<route> ...]
+ *   tsx scripts/screenshot.ts [--intro] [--clean] [--lib album1] [--url http://localhost:8787] [--wait 3000] [--scale 2] [--click "Show how"] <route> [<route> ...]
+ * --clean hides the demo panel / pill (for README images).
  * --click presses the first button containing that text before the shot (after the page loads).
  * e.g. tsx scripts/screenshot.ts --lib album3 /library "/search?question=present-not-pictured"
  * Files go to data/shots/.
@@ -32,6 +33,7 @@ for (const r of routes) {
     await page.locator("button", { hasText: flags.click }).first().click();
     await page.waitForTimeout(Number(flags["click-wait"] ?? 4500));
   }
+  if (flags.clean) await page.addStyleTag({ content: ".dock, .dock-pill { display: none !important; }" });
   const file = `data/shots/${lib}_${r.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "home"}.png`;
   await page.screenshot({ path: file });
   console.log("shot", file);
