@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { fmtDate, get, media } from "../api";
 import type { ViewProps } from "../App";
 import { BackLink, Loading } from "../components/common";
-import { ChevronRight, Images } from "lucide-react";
+import { ChevronRight, Images, MapPin } from "lucide-react";
 import { CATEGORY_ICONS, Ico, MEDIA_ICONS, STROKE } from "../icons";
 import { navigate } from "../router";
 
@@ -86,7 +86,7 @@ export function CollectionsView({ library, section }: ViewProps & { section?: st
           </div>
         </Section>
 
-        <Section title="Places" count={c.places.length} onAll={() => navigate("/places")}>
+        <Section title="Places" count={c.places.length} onAll={() => navigate("/places")} allLabel="Open map" allIcon={<MapPin size={14} strokeWidth={2} style={{ verticalAlign: -2, marginRight: 3 }} />}>
           <div className="hscroll">
             {c.places.map((p) => (
               <div key={p.id} className="card overlay" onClick={() => navigate(`/photos?place=${encodeURIComponent(p.id)}`)}>
@@ -134,14 +134,15 @@ export function CollectionsView({ library, section }: ViewProps & { section?: st
   );
 }
 
-function Section({ id, title, count, onAll, children }: { id?: string; title: string; count?: number; onAll?: () => void; children: ReactNode }) {
+function Section({ id, title, count, onAll, allLabel = "See all", allIcon, children }: { id?: string; title: string; count?: number; onAll?: () => void; allLabel?: string; allIcon?: ReactNode; children: ReactNode }) {
   return (
     <section id={id ? `section-${id}` : undefined}>
       <div className="section-head">
         <h2>{title}</h2>
         {onAll ? (
           <button className="link" onClick={onAll}>
-            See all{count ? ` (${count})` : ""} <ChevronRight size={14} strokeWidth={2} style={{ verticalAlign: -2 }} />
+            {allIcon}
+            {allLabel}{count ? ` (${count})` : ""} <ChevronRight size={14} strokeWidth={2} style={{ verticalAlign: -2 }} />
           </button>
         ) : null}
       </div>

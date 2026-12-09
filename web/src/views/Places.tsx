@@ -42,7 +42,7 @@ export function PlacesView({ library }: ViewProps) {
           </div>
         </div>
       </header>
-      <div className="content" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 300px", gap: 16 }}>
+      <div className="content places-layout">
         <div className="map">
           <MapContainer center={[30, 120]} zoom={5} style={{ height: "100%", width: "100%" }} scrollWheelZoom>
             <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
@@ -68,7 +68,7 @@ export function PlacesView({ library }: ViewProps) {
               ))}
           </MapContainer>
         </div>
-        <div style={{ maxHeight: "calc(100vh - 140px)", overflowY: "auto" }}>
+        <div className="places-list">
           {places.slice(0, 80).map((p) => (
             <div key={p.id} className="row" style={{ padding: "6px 4px", cursor: "pointer", borderBottom: "1px solid var(--line)" }} onClick={() => navigate(`/photos?place=${encodeURIComponent(p.id)}`)}>
               {p.thumb ? <img src={media(p.thumb)} alt="" style={{ width: 40, height: 40, objectFit: "cover", borderRadius: 6 }} /> : null}
