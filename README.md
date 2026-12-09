@@ -162,7 +162,7 @@ For people and place questions, letting a language model write Cypher over the g
 `npm start` serves everything from one Node process. The hosted demo runs on Cloudflare (see `cloudflare/`):
 
 - the UI is served as static assets and every image from R2, so neither wakes a container;
-- `/api/*` goes to a read-only Node container with the store baked in. There are two instances, one in the eastern US (Newark) and one in Frankfurt, and each visitor gets the nearer one. An instance starts on the first request and stops after ten idle minutes, and is billed only while it runs. The container is 0.5 vCPU, 1 GiB, 2 GB disk: the server uses about 260 MB under load.
+- `/api/*` goes to a read-only Node container with the store baked in. There are three instances, in the eastern US (Newark), Frankfurt and Sydney, and each visitor gets the nearest. An instance starts on the first request and stops after ten idle minutes, and is billed only while it runs. The container is 0.5 vCPU, 1 GiB, 2 GB disk: the server uses about 260 MB under load.
 
 ```bash
 npm run build-web

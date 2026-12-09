@@ -6,7 +6,7 @@
  *   /api/*          the read-only Node server in a container (also /media/person/*, which looks up a face in the store)
  *
  * The container is started by the first request, stopped after ten idle minutes, and billed only while it runs.
- * There are two instances (see INSTANCES): one in the eastern US and one in Frankfurt, and each visitor gets the nearer one.
+ * There are three instances (see INSTANCES): the eastern US, Frankfurt and Australia, and each visitor gets the nearest.
  */
 import { DurableObject } from "cloudflare:workers";
 
@@ -92,6 +92,7 @@ const INSTANCES = {
   // Warsaw, Bucharest...), and a name keeps wherever it first landed, restarts included. This is the 7th name we tried;
   // it landed in Frankfurt. To move an instance, give it a new name.
   "frankfurt-7": { hint: "eeur" },
+  australia: { hint: "oc" },
 } as const;
 type Instance = keyof typeof INSTANCES;
 
@@ -102,9 +103,11 @@ function nearest(cf: IncomingRequestCfProperties | undefined): Instance {
     case "AF":
       return "frankfurt-7";
     case "AS":
-      return Number(cf.longitude) < 90 ? "frankfurt-7" : "us-east"; // the Middle East and India vs. East Asia
+      return Number(cf.longitude) < 90 ? "frankfurt-7" : "australia"; // the Middle East and India vs. South-East and East Asia
+    case "OC":
+      return "australia";
     default:
-      return "us-east"; // the Americas, Oceania, and anything we can't place
+      return "us-east"; // the Americas, and anything we can't place
   }
 }
 
