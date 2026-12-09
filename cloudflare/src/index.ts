@@ -137,13 +137,24 @@ async function media(request: Request, env: Env, ctx: ExecutionContext, path: st
   return response;
 }
 
+/** This site shouldn't be indexed: robots.txt and the static files' headers say so, and so does everything the Worker answers. */
+function noindex(res: Response): Response {
+  const out = new Response(res.body, res);
+  out.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, noimageindex");
+  return out;
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const { pathname } = new URL(request.url);
-    if (pathname.startsWith("/media/") && !pathname.startsWith("/media/person/")) return media(request, env, ctx, pathname.slice("/media/".length));
-    // /api/*, /media/person/* and /health go to this region's container
-    const api = (ctx as unknown as { exports: { Api: DurableObjectNamespace } }).exports.Api;
-    const name = nearest(request.cf as IncomingRequestCfProperties | undefined);
-    return api.getByName(name, { locationHint: INSTANCES[name].hint }).fetch(request);
+    return noindex(await route(request, env, ctx));
   },
 } satisfies ExportedHandler<Env>;
+
+async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { pathname } = new URL(request.url);
+  if (pathname.startsWith("/media/") && !pathname.startsWith("/media/person/")) return media(request, env, ctx, pathname.slice("/media/".length));
+  // /api/*, /media/person/* and /health go to this region's container
+  const api = (ctx as unknown as { exports: { Api: DurableObjectNamespace } }).exports.Api;
+  const name = nearest(request.cf as IncomingRequestCfProperties | undefined);
+  return api.getByName(name, { locationHint: INSTANCES[name].hint }).fetch(request);
+}

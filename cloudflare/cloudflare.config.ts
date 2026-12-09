@@ -13,6 +13,8 @@ export default defineConfig({
     name: "photograph",
     entrypoint,
     compatibilityDate: "2026-12-09",
+    // the site's own address (the zone is in this account); adding a domain turns the workers.dev address off
+    domains: ["photograph.magj.io"],
     // the UI is served as static files; only these paths reach the Worker (see wrangler.config.ts for the directory)
     assets: {
       notFoundHandling: "single-page-application",

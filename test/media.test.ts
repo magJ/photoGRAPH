@@ -46,6 +46,19 @@ describe("remote media", () => {
     expect((await get("/health")).status).toBe(200);
   });
 
+  it("same-origin mode keeps avatars on this site, for a host that serves /media itself", async () => {
+    process.env.PHOTOGRAPH_MEDIA_URL = "same-origin";
+    try {
+      const { createApp } = await import("../src/server/app.js");
+      const { app } = createApp({ store, readOnly: true });
+      const people = (await (await app.request("/api/people?library=fx")).json()) as { id: string }[];
+      const avatar = await app.request(`/media/person/${encodeURIComponent(people[0].id)}`);
+      expect(avatar.headers.get("location")).toMatch(/^\/media\/face\//);
+    } finally {
+      process.env.PHOTOGRAPH_MEDIA_URL = "https://media.example.test/";
+    }
+  });
+
   it("names face crops the same way the uploader and the Worker do", () => {
     expect(faceFileName("abc123:f2")).toBe("abc123_f2.webp");
     expect(faceFileName("a/b:c")).toBe("ab_c.webp");

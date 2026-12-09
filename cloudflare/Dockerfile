@@ -24,6 +24,7 @@ COPY --from=build /app/server.mjs ./
 COPY datasets datasets
 COPY data/photograph data/photograph
 ENV HOST=0.0.0.0 PORT=8080 PHOTOGRAPH_READ_ONLY=1 PHOTOGRAPH_DATA=/app/data PHOTOGRAPH_STORE=/app/data/photograph \
-    PHOTOGRAPH_CACHE_DIR=/tmp/cache/openrouter
+    PHOTOGRAPH_CACHE_DIR=/tmp/cache/openrouter \
+    PHOTOGRAPH_MEDIA_URL=same-origin
 EXPOSE 8080
 CMD ["node", "server.mjs"]
