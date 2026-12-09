@@ -212,6 +212,9 @@ code, pre { font-family: var(--mono); font-size: 12px; }
 .cypher .lbl { color: #8a4ed1; }
 table.results { border-collapse: collapse; width: 100%; font-size: 12px; }
 table.results th, table.results td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+/* relationship counts take what they need; indexes and constraints get the rest of the row */
+.store-panels { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .store-panels { grid-template-columns: minmax(0, 1fr); } }
 table.results.wrap td { overflow-wrap: anywhere; }
 table.results th { color: var(--text-2); font-weight: 600; position: sticky; top: 0; background: var(--bg-elev); }
 .cell-photos { display: flex; gap: 3px; }

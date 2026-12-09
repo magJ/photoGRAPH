@@ -69,7 +69,7 @@ export function StoreView(_: ViewProps) {
           <h3>Schema (db.schema.visualization)</h3>
           {schemaGraph ? <GraphView data={schemaGraph} animate={false} expandable={false} height={460} /> : <Loading />}
         </section>
-        <div className="cards" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))" }}>
+        <div className="store-panels">
           <div className="panel">
             <h3>Relationships</h3>
             <table className="results">
