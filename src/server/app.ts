@@ -1,13 +1,12 @@
 /**
  * photoGRAPH API. One process embeds the Relate store (single writer) and serves:
  *   /api/*    JSON endpoints (library browsing, named queries, NL ask, Cypher console, graph expansion)
- *   /media/*  derived thumbnails, previews and face crops (previews may redirect to PHOTOGRAPH_MEDIA_URL)
+ *   /media/*  derived thumbnails, previews and face crops (redirects to a shared bucket when images aren't local)
  *   /*        the built web UI (web/dist) when present
  */
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, normalize, resolve } from "node:path";
 import { Hono } from "hono";
-import sharp from "sharp";
 import { dataRoot } from "../ingest/pipeline.js";
 import { embedText } from "../ingest/pipeline.js";
 import { openStore, plain, rowsOf, type RelateConnection, type RelateDatabase } from "../graph/relate.js";
@@ -17,6 +16,8 @@ import { deletePhoto } from "../graph/delete.js";
 import { ask } from "../llm/ask.js";
 import { hasApiKey } from "../llm/openrouter.js";
 import { datasetInfo } from "./datasets.js";
+import { cropFace, faceFileName, facesDir } from "./faces.js";
+import { mediaBase } from "./media.js";
 import { search, vocabulary } from "./search.js";
 
 export interface AppOptions {
@@ -409,25 +410,20 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
   });
 
   // ---------- media ----------
+  // Thumbnails, previews and face crops can come from a shared bucket (see media.ts); the bucket serves
+  // /media/<path> and /media/face/<id>, so every media URL here redirects to the same path on that base.
+  const remote = mediaBase(root);
+  const toRemote = (path: string) => c302(`${remote}${path}`);
+  const c302 = (url: string) => new Response(null, { status: 302, headers: { Location: url, "Cache-Control": "public, max-age=86400" } });
+
   app.get("/media/face/:id", async (c) => {
     const id = c.req.param("id");
-    const cacheDir = process.env.PHOTOGRAPH_FACE_CACHE ?? join(root, "derived", "faces");
-    const out = join(cacheDir, `${id.replace(/[^a-zA-Z0-9:_-]/g, "")}.webp`.replace(/:/g, "_"));
+    if (remote) return toRemote(`/media/face/${encodeURIComponent(id)}`);
+    const out = join(facesDir(root), faceFileName(id));
     if (!existsSync(out)) {
       const row = q(`MATCH (p:Photo)-[:HAS_FACE]->(f:Face {id: $id}) RETURN p.preview AS preview, f.x AS x, f.y AS y, f.w AS w, f.h AS h`, { id })[0];
       if (!row) return c.json({ error: "no face" }, 404);
-      const src = join(root, String(row.preview));
-      const meta = await sharp(src).metadata();
-      const W = meta.width ?? 1, H = meta.height ?? 1;
-      const [x, y, w, h] = [row.x, row.y, row.w, row.h].map(Number);
-      const pad = 0.35;
-      const left = Math.max(0, Math.round((x - w * pad) * W));
-      const top = Math.max(0, Math.round((y - h * pad) * H));
-      const width = Math.min(W - left, Math.round(w * (1 + 2 * pad) * W));
-      const height = Math.min(H - top, Math.round(h * (1 + 2 * pad) * H));
-      const side = Math.max(1, Math.min(width, height));
-      mkdirSync(cacheDir, { recursive: true });
-      await sharp(src).extract({ left, top, width: side, height: side }).resize(160, 160).webp({ quality: 80 }).toFile(out);
+      await cropFace(join(root, String(row.preview)), { x: Number(row.x), y: Number(row.y), w: Number(row.w), h: Number(row.h) }, out);
     }
     return fileResponse(out);
   });
@@ -449,13 +445,13 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
 
   app.get("/media/*", (c) => {
     const rel = decodeURIComponent(c.req.path.slice("/media/".length));
-    // thumbnails and previews can be served from a CDN or bucket instead (face crops above are always made here)
-    const cdn = process.env.PHOTOGRAPH_MEDIA_URL;
-    if (cdn) return c.redirect(`${cdn.replace(/\/$/, "")}/${rel.split("/").map(encodeURIComponent).join("/")}`, 302);
+    if (remote) return toRemote(`/media/${rel.split("/").map(encodeURIComponent).join("/")}`);
     const p = safeJoin(root, rel);
     if (!p || !existsSync(p)) return c.json({ error: "not found" }, 404);
     return fileResponse(p, "public, max-age=604800, immutable");
   });
+
+  app.get("/health", (c) => c.text("ok"));
 
   // ---------- web UI ----------
   const dist = opts.webDist ?? join(process.cwd(), "web", "dist");

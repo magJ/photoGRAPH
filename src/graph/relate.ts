@@ -33,7 +33,14 @@ export interface RelateDatabase {
 }
 
 export function openStore(uri: string, opts?: { readOnly?: boolean }): RelateDatabase {
-  return relate.Database.open(uri, opts);
+  try {
+    return relate.Database.open(uri, opts);
+  } catch (e) {
+    // a newer Relate that no longer has (or has graduated) the preview feature set above rejects the flag: go without it
+    if (!/unknown preview feature/.test(String((e as Error).message)) || !process.env.RELATE_PREVIEW) throw e;
+    process.env.RELATE_PREVIEW = "";
+    return relate.Database.open(uri, opts);
+  }
 }
 
 /** Convert Relate result values (typed classes) into plain JSON-safe values. */

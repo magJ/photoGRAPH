@@ -76,10 +76,17 @@ function hashKey(body: unknown): string {
 
 async function cachedPost<T>(path: string, body: unknown, opts: CallOptions = {}): Promise<{ data: T; cached: boolean }> {
   const key = hashKey({ path, body });
-  const file = join(cacheDir(), key.slice(0, 2), `${key}.json`);
+  let file = join(cacheDir(), key.slice(0, 2), `${key}.json`);
+  // answers to the example questions ship with the repo (datasets/ask-cache), so they work with no cache and no key
+  const shipped = join(process.cwd(), "datasets", "ask-cache", key.slice(0, 2), `${key}.json`);
+  if (!existsSync(file) && existsSync(shipped)) file = shipped;
+  // PHOTOGRAPH_CACHE_TRACE=<file>: log each lookup, so packaging can ship exactly the cache files the app reads
+  const trace = process.env.PHOTOGRAPH_CACHE_TRACE;
   if (!opts.refresh && existsSync(file)) {
+    if (trace) appendFileSync(trace, `hit ${file}\n`);
     return { data: JSON.parse(readFileSync(file, "utf8")) as T, cached: true };
   }
+  if (trace) appendFileSync(trace, `miss ${file}\n`);
   if (!hasApiKey()) throw new OfflineError();
   const spent = spentSoFar();
   if (spent >= budget()) {

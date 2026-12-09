@@ -1,0 +1,14 @@
+{
+  "name": "photograph-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "cf": "^1.0.0",
+    "wrangler": "^4.172.1"
+  }
+}

@@ -58,13 +58,13 @@ Needs Node 20 or later (tested on 22) on macOS, Linux or Windows x64.
 ```bash
 git clone https://github.com/magJ/photoGRAPH
 cd photoGRAPH
-npm run setup    # installs dependencies, downloads the sample data (over 1 GB), builds the UI
+npm run setup    # installs dependencies and builds the UI
 npm start        # http://localhost:8787
 ```
 
-The sample data is three real personal photo collections, already indexed: one album from [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench) and the public photos of two Flickr photographers, each under its own Creative Commons licence. It's downloaded from this repo's `data-v1` release and checked against a checksum file.
+The sample data is three real personal photo collections, already indexed: one album from [PhotoBench](https://github.com/LaVieEnRose365/PhotoBench) and the public photos of two Flickr photographers, each under its own Creative Commons licence. The indexed graph is in this repo, so there is nothing to download. The photos themselves are not: thumbnails and previews load from a shared Cloudflare R2 bucket (served with CORS by the Worker in `cloudflare/`), so the app needs an internet connection to show images (without one the layout and graph still work, but pictures are blank).
 
-No API key is needed to run the app. Without one, search uses keyword matching for text it hasn't seen before, and only the example questions on the Search page work in "ask" mode. To enable the rest, put an [OpenRouter](https://openrouter.ai) key in `.env`:
+No API key is needed to run the app. Without one, search uses keyword matching for text it hasn't seen before, and only the example questions on the Search page work in "ask" mode (their answers are cached in `datasets/ask-cache`). To enable the rest, put an [OpenRouter](https://openrouter.ai) key in `.env`:
 
 ```
 OPENROUTER_API_KEY=sk-or-...
@@ -74,7 +74,7 @@ When it starts, an introduction lets you pick a sample collection and take a two
 
 ## Where the data lives
 
-The persistent Relate store is **`data/photograph/`**. It's built from the ingest records in `data/ingest/`, with thumbnails and previews in `data/derived/`. `npm run setup` downloads all of it, already built, from this repo's `data-v1` release, and `npm run ingest` creates it from your own photos. Nothing in `data/` is committed to git.
+The persistent Relate store is **`data/photograph/`**, and it is committed to this repo (about 55 MB, a directory store). Thumbnails and previews are in a shared Cloudflare R2 bucket, `photograph-media`, which the app uses automatically when `data/derived/` is missing (see `datasets/media.json`; `PHOTOGRAPH_MEDIA_URL` overrides it). Your own ingested photos keep their images, ingest records and caches under `data/` on your machine; only the store is tracked by git. If the store file is changed by a build or a rename, git will show it as modified.
 
 ## What it does
 
@@ -159,7 +159,19 @@ For people and place questions, letting a language model write Cypher over the g
 
 ## Deploying
 
-`npm start` serves everything from one Node process. The same app also builds as a read-only AWS Lambda container image: `docker build -f lambda.Dockerfile .` (the command and suggested settings are at the top of `lambda.Dockerfile`).
+`npm start` serves everything from one Node process. The hosted demo runs on Cloudflare (see `cloudflare/`):
+
+- the UI is served as static assets and every image from R2, so neither wakes a container;
+- `/api/*` goes to a read-only Node container with the store baked in, one instance per region, started by the first request and stopped after five idle minutes.
+
+```bash
+npm run build-web
+npm run face-crops            # pre-cut avatar crops (the container has no previews to cut them from)
+npm run upload-media -- photograph-media
+cd cloudflare && npm install && cf deploy      # needs Docker running and a Workers Paid plan (Containers)
+```
+
+The image needs Node 22.18 or newer on the machine running `cf`, and Relate's Linux library needs glibc 2.39 or newer (the image uses Debian trixie).
 
 ## Development
 
@@ -178,8 +190,8 @@ npm run typecheck
 | `src/llm/` | OpenRouter client (cached, with a spend ledger) and natural-language-to-Cypher |
 | `web/` | the React app |
 | `eval/` | the evaluations referenced above |
-| `scripts/` | setup, data packaging, screenshots |
-| `lambda.Dockerfile`, `lambda/` | AWS Lambda image |
+| `scripts/` | setup, uploading media to R2, screenshots |
+| `cloudflare/` | the Cloudflare Worker, container image and config |
 | `datasets/` | per-dataset adapters |
 
 Settings come from environment variables or `.env`: `OPENROUTER_API_KEY`, `PHOTOGRAPH_BUDGET_USD` (hard stop on spend, default 10), `PHOTOGRAPH_DATA` (default `./data`), `PHOTOGRAPH_STORE`, `PHOTOGRAPH_READ_ONLY=1`, `PHOTOGRAPH_ALLOW_DELETE=1`, `PORT`, `HOST`, and `PHOTOGRAPH_VISION_MODEL`, `PHOTOGRAPH_EMBED_MODEL`, `PHOTOGRAPH_ASK_MODEL` to change models. Every model call is cached in `data/cache/openrouter`, so rebuilds cost nothing, and every paid call is logged to `data/cache/cost-ledger.jsonl`.
