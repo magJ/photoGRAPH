@@ -1,6 +1,9 @@
-# data and secrets — never commit
-# all data (store, thumbnails, caches) is downloaded by scripts/setup.sh, never committed
-data/
+# data and secrets — never commit, except the Relate store (data/photograph). Thumbnails and previews live in the
+# shared R2 bucket, and caches and ingest records stay local.
+data/*
+!data/photograph/
+# the writer lock exists only while a process has the store open; the rest (including wal/) is needed to open it
+data/photograph/**/.relate.writer
 .env
 .env.*
 misc.md
@@ -17,8 +20,14 @@ coverage/
 # downloaded model weights (scripts/download-models.sh)
 models/
 dist-data/
-dist-lambda
 
 # demo video: rendered output and caches (voice clips, frames, store snapshots)
 video/.cache/
 video/out/
+
+# Cloudflare project: installed tools and local state
+cloudflare/node_modules/
+cloudflare/.wrangler/
+
+cloudflare/.cloudflare/
+cloudflare/.dev.vars

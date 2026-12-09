@@ -1,0 +1,1025 @@
+{
+  "format_version": 9,
+  "next_node_id": 17588,
+  "next_rel_id": 100100,
+  "checkpoint_lsn": 338,
+  "commit_ts": 340,
+  "node_parts": [
+    {
+      "path": "nodes/0-262144-d9509b9346468996ba36395f06ba127c.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 17588,
+      "bytes": 40265202
+    }
+  ],
+  "rel_parts": [
+    {
+      "path": "relationships/0-262144-16e84b6f67c026fe64f9e125a95ee41d.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 100100,
+      "bytes": 1049059
+    }
+  ],
+  "bytes_per_node": 2601.461052245764,
+  "bytes_per_rel": 10.765989558159683,
+  "codec": "parquet",
+  "indexes": [
+    {
+      "name": "category_id",
+      "label": "Category",
+      "property": "id#RANGE#category_id"
+    },
+    {
+      "name": "city_id",
+      "label": "City",
+      "property": "id#RANGE#city_id"
+    },
+    {
+      "name": "city_name",
+      "label": "City",
+      "property": "name"
+    },
+    {
+      "name": "country_id",
+      "label": "Country",
+      "property": "id#RANGE#country_id"
+    },
+    {
+      "name": "device_id",
+      "label": "Device",
+      "property": "id#RANGE#device_id"
+    },
+    {
+      "name": "district_id",
+      "label": "District",
+      "property": "id#RANGE#district_id"
+    },
+    {
+      "name": "event_id",
+      "label": "Event",
+      "property": "id#RANGE#event_id"
+    },
+    {
+      "name": "event_start",
+      "label": "Event",
+      "property": "start"
+    },
+    {
+      "name": "face_embedding",
+      "label": "Face",
+      "property": "embedding#VECTOR#face_embedding"
+    },
+    {
+      "name": "face_id",
+      "label": "Face",
+      "property": "id#RANGE#face_id"
+    },
+    {
+      "name": "library_id",
+      "label": "Library",
+      "property": "id#RANGE#library_id"
+    },
+    {
+      "name": "name_text",
+      "label": "Person",
+      "property": "name,aliasText#FULLTEXT#name_text"
+    },
+    {
+      "name": "person_id",
+      "label": "Person",
+      "property": "id#RANGE#person_id"
+    },
+    {
+      "name": "person_name",
+      "label": "Person",
+      "property": "name"
+    },
+    {
+      "name": "pet_id",
+      "label": "Pet",
+      "property": "id#RANGE#pet_id"
+    },
+    {
+      "name": "photo_embedding",
+      "label": "Photo",
+      "property": "embedding#VECTOR#photo_embedding"
+    },
+    {
+      "name": "photo_file",
+      "label": "Photo",
+      "property": "file"
+    },
+    {
+      "name": "photo_id",
+      "label": "Photo",
+      "property": "id#RANGE#photo_id"
+    },
+    {
+      "name": "photo_location",
+      "label": "Photo",
+      "property": "location#POINT#photo_location"
+    },
+    {
+      "name": "photo_text",
+      "label": "Photo",
+      "property": "caption,searchText#FULLTEXT#photo_text"
+    },
+    {
+      "name": "photo_ts",
+      "label": "Photo",
+      "property": "ts"
+    },
+    {
+      "name": "place_id",
+      "label": "Place",
+      "property": "id#RANGE#place_id"
+    },
+    {
+      "name": "place_location",
+      "label": "Place",
+      "property": "location#POINT#place_location"
+    },
+    {
+      "name": "region_id",
+      "label": "Region",
+      "property": "id#RANGE#region_id"
+    },
+    {
+      "name": "tag_id",
+      "label": "Tag",
+      "property": "id#RANGE#tag_id"
+    },
+    {
+      "name": "tag_name",
+      "label": "Tag",
+      "property": "name"
+    },
+    {
+      "name": "trip_id",
+      "label": "Trip",
+      "property": "id#RANGE#trip_id"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "category_id",
+      "relationship": false,
+      "label": "Category",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "city_id",
+      "relationship": false,
+      "label": "City",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "country_id",
+      "relationship": false,
+      "label": "Country",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "device_id",
+      "relationship": false,
+      "label": "Device",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "district_id",
+      "relationship": false,
+      "label": "District",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "event_id",
+      "relationship": false,
+      "label": "Event",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "face_id",
+      "relationship": false,
+      "label": "Face",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "library_id",
+      "relationship": false,
+      "label": "Library",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "person_id",
+      "relationship": false,
+      "label": "Person",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "pet_id",
+      "relationship": false,
+      "label": "Pet",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "photo_id",
+      "relationship": false,
+      "label": "Photo",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "place_id",
+      "relationship": false,
+      "label": "Place",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "region_id",
+      "relationship": false,
+      "label": "Region",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "tag_id",
+      "relationship": false,
+      "label": "Tag",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "trip_id",
+      "relationship": false,
+      "label": "Trip",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    }
+  ],
+  "theater": {
+    "databases": {
+      "neo4j": [
+        25,
+        false
+      ],
+      "system": [
+        25,
+        false
+      ],
+      "system_ontologies": [
+        25,
+        false
+      ]
+    },
+    "index_details": {
+      "category_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Category"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "city_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "City"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "city_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "City"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "country_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Country"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "device_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Device"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "district_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "District"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "event_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Event"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "event_start": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Event"
+        ],
+        "properties": [
+          "start"
+        ],
+        "with_properties": []
+      },
+      "face_embedding": {
+        "kind": "Vector",
+        "relationship": false,
+        "labels": [
+          "Face"
+        ],
+        "properties": [
+          "embedding"
+        ],
+        "with_properties": [
+          "library"
+        ]
+      },
+      "face_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Face"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "library_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Library"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "name_text": {
+        "kind": "Fulltext",
+        "relationship": false,
+        "labels": [
+          "Person",
+          "Pet",
+          "Place",
+          "City",
+          "District",
+          "Event",
+          "Trip",
+          "Category"
+        ],
+        "properties": [
+          "name",
+          "aliasText"
+        ],
+        "with_properties": []
+      },
+      "person_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Person"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "person_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Person"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "pet_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Pet"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "photo_embedding": {
+        "kind": "Vector",
+        "relationship": false,
+        "labels": [
+          "Photo"
+        ],
+        "properties": [
+          "embedding"
+        ],
+        "with_properties": [
+          "library",
+          "year"
+        ]
+      },
+      "photo_file": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Photo"
+        ],
+        "properties": [
+          "file"
+        ],
+        "with_properties": []
+      },
+      "photo_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Photo"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "photo_location": {
+        "kind": "Point",
+        "relationship": false,
+        "labels": [
+          "Photo"
+        ],
+        "properties": [
+          "location"
+        ],
+        "with_properties": []
+      },
+      "photo_text": {
+        "kind": "Fulltext",
+        "relationship": false,
+        "labels": [
+          "Photo"
+        ],
+        "properties": [
+          "caption",
+          "searchText"
+        ],
+        "with_properties": []
+      },
+      "photo_ts": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Photo"
+        ],
+        "properties": [
+          "ts"
+        ],
+        "with_properties": []
+      },
+      "place_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Place"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "place_location": {
+        "kind": "Point",
+        "relationship": false,
+        "labels": [
+          "Place"
+        ],
+        "properties": [
+          "location"
+        ],
+        "with_properties": []
+      },
+      "region_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Region"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "tag_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Tag"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "tag_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Tag"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "trip_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Trip"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      }
+    },
+    "index_options": {
+      "category_id": {},
+      "city_id": {},
+      "city_name": {},
+      "country_id": {},
+      "device_id": {},
+      "district_id": {},
+      "event_id": {},
+      "event_start": {},
+      "face_embedding": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "vector.default_search_expansion_factor": {
+              "t": "float",
+              "v": 3.0
+            },
+            "vector.dimensions": {
+              "t": "int",
+              "v": 128
+            },
+            "vector.hnsw.ef_construction": {
+              "t": "int",
+              "v": 100
+            },
+            "vector.hnsw.m": {
+              "t": "int",
+              "v": 16
+            },
+            "vector.quantization.type": {
+              "t": "string",
+              "v": "BINARY"
+            },
+            "vector.similarity_function": {
+              "t": "string",
+              "v": "COSINE"
+            }
+          }
+        }
+      },
+      "face_id": {},
+      "library_id": {},
+      "name_text": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "fulltext.analyzer": {
+              "t": "string",
+              "v": "standard-folding"
+            },
+            "fulltext.eventually_consistent": {
+              "t": "bool",
+              "v": false
+            }
+          }
+        }
+      },
+      "person_id": {},
+      "person_name": {},
+      "pet_id": {},
+      "photo_embedding": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "vector.default_search_expansion_factor": {
+              "t": "float",
+              "v": 3.0
+            },
+            "vector.dimensions": {
+              "t": "int",
+              "v": 768
+            },
+            "vector.hnsw.ef_construction": {
+              "t": "int",
+              "v": 100
+            },
+            "vector.hnsw.m": {
+              "t": "int",
+              "v": 16
+            },
+            "vector.quantization.type": {
+              "t": "string",
+              "v": "BINARY"
+            },
+            "vector.similarity_function": {
+              "t": "string",
+              "v": "COSINE"
+            }
+          }
+        }
+      },
+      "photo_file": {},
+      "photo_id": {},
+      "photo_location": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "spatial.cartesian-3d.max": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                }
+              ]
+            },
+            "spatial.cartesian-3d.min": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                }
+              ]
+            },
+            "spatial.cartesian.max": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                }
+              ]
+            },
+            "spatial.cartesian.min": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                }
+              ]
+            },
+            "spatial.wgs-84-3d.max": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": 180.0
+                },
+                {
+                  "t": "float",
+                  "v": 90.0
+                },
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                }
+              ]
+            },
+            "spatial.wgs-84-3d.min": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": -180.0
+                },
+                {
+                  "t": "float",
+                  "v": -90.0
+                },
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                }
+              ]
+            },
+            "spatial.wgs-84.max": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": 180.0
+                },
+                {
+                  "t": "float",
+                  "v": 90.0
+                }
+              ]
+            },
+            "spatial.wgs-84.min": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": -180.0
+                },
+                {
+                  "t": "float",
+                  "v": -90.0
+                }
+              ]
+            }
+          }
+        }
+      },
+      "photo_text": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "fulltext.analyzer": {
+              "t": "string",
+              "v": "english"
+            },
+            "fulltext.eventually_consistent": {
+              "t": "bool",
+              "v": false
+            }
+          }
+        }
+      },
+      "photo_ts": {},
+      "place_id": {},
+      "place_location": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "spatial.cartesian-3d.max": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                }
+              ]
+            },
+            "spatial.cartesian-3d.min": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                }
+              ]
+            },
+            "spatial.cartesian.max": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                }
+              ]
+            },
+            "spatial.cartesian.min": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                },
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                }
+              ]
+            },
+            "spatial.wgs-84-3d.max": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": 180.0
+                },
+                {
+                  "t": "float",
+                  "v": 90.0
+                },
+                {
+                  "t": "float",
+                  "v": 1000000.0
+                }
+              ]
+            },
+            "spatial.wgs-84-3d.min": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": -180.0
+                },
+                {
+                  "t": "float",
+                  "v": -90.0
+                },
+                {
+                  "t": "float",
+                  "v": -1000000.0
+                }
+              ]
+            },
+            "spatial.wgs-84.max": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": 180.0
+                },
+                {
+                  "t": "float",
+                  "v": 90.0
+                }
+              ]
+            },
+            "spatial.wgs-84.min": {
+              "t": "list",
+              "v": [
+                {
+                  "t": "float",
+                  "v": -180.0
+                },
+                {
+                  "t": "float",
+                  "v": -90.0
+                }
+              ]
+            }
+          }
+        }
+      },
+      "region_id": {},
+      "tag_id": {},
+      "tag_name": {},
+      "trip_id": {}
+    },
+    "graph_types": {},
+    "current_graph_type": {
+      "node_types": [],
+      "edge_types": [],
+      "constraints": [],
+      "drop_constraint_names": []
+    },
+    "derived_constraints": {}
+  },
+  "query_engine": "in-memory",
+  "write_engine": "local"
+}
