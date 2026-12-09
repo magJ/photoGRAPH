@@ -2,7 +2,9 @@ import { serve } from "@hono/node-server";
 import { loadEnv } from "../env.js";
 import { DEFAULT_STORE } from "../graph/build.js";
 import { createApp } from "./app.js";
+import { startup } from "./startup.js";
 
+startup.importsDoneMs = Math.round(process.uptime() * 1000); // every import has been loaded and evaluated
 loadEnv();
 if (process.argv.includes("--allow-delete")) process.env.PHOTOGRAPH_ALLOW_DELETE = "1";
 const store = process.env.PHOTOGRAPH_STORE ?? DEFAULT_STORE;
@@ -24,6 +26,7 @@ try {
   built = createApp({ store, readOnly });
 }
 
+startup.appReadyMs = Math.round(process.uptime() * 1000); // the store is open and the routes are built
 const server = serve({ fetch: built.app.fetch, port, hostname: process.env.HOST ?? "127.0.0.1" }, (info) => {
   console.log(`photoGRAPH on http://${info.address}:${info.port}  (store: ${store}${readOnly ? ", read-only" : ""})`);
 });

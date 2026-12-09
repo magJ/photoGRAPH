@@ -18,7 +18,8 @@ import { hasApiKey } from "../llm/openrouter.js";
 import { datasetInfo } from "./datasets.js";
 import { cropFace, faceFileName, facesDir } from "./faces.js";
 import { mediaBase } from "./media.js";
-import { search, vocabulary } from "./search.js";
+import { startup } from "./startup.js";
+import { search } from "./search.js";
 
 export interface AppOptions {
   store: string;
@@ -50,18 +51,12 @@ function fileResponse(path: string, cache = "public, max-age=86400"): Response {
 }
 
 export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; conn: RelateConnection } {
+  const opened = performance.now();
   const db = openStore(opts.store, { readOnly: opts.readOnly });
   const conn = db.connect();
+  startup.openStoreMs = Math.round(performance.now() - opened);
   const root = dataRoot();
   const app = new Hono();
-  // load the tag vocabulary (query vectors are composed from it) before the first search needs it
-  setTimeout(() => {
-    try {
-      vocabulary(conn);
-    } catch {
-      /* no tag vectors in this store: search falls back to the embedding API */
-    }
-  }, 0);
   const q = (cypher: string, params: Record<string, unknown> = {}) => rowsOf(conn.query(cypher, params));
 
   app.onError((err, c) => {
@@ -451,7 +446,14 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
     return fileResponse(p, "public, max-age=604800, immutable");
   });
 
-  app.get("/health", (c) => c.text("ok"));
+  app.get("/health", (c) => {
+    // how long this process has been up and how much of that was opening the store (for timing cold starts)
+    c.header("X-Startup-Uptime-Ms", String(Math.round(process.uptime() * 1000)));
+    c.header("X-Startup-Open-Store-Ms", String(startup.openStoreMs));
+    c.header("X-Startup-Imports-Ms", String(startup.importsDoneMs));
+    c.header("X-Startup-App-Ready-Ms", String(startup.appReadyMs));
+    return c.text("ok");
+  });
 
   // ---------- web UI ----------
   const dist = opts.webDist ?? join(process.cwd(), "web", "dist");

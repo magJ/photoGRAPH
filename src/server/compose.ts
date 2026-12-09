@@ -11,12 +11,30 @@ export interface Composed {
   coverage: number;
 }
 
-export function composeQueryVector(text: string, vocab: Record<string, number[]>, minCoverage = 0.99): Composed | null {
-  const toks = text
+function contentWords(text: string): string[] {
+  return text
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
     .split(/\s+/)
     .filter((t) => t && !STOP.has(t));
+}
+
+/** Every word or phrase (up to three words, and its singular) that composeQueryVector might look up for this text. */
+export function candidateKeys(text: string): string[] {
+  const toks = contentWords(text);
+  if (!toks.length || toks.length > 5) return [];
+  const keys = new Set<string>();
+  for (let i = 0; i < toks.length; i++)
+    for (let n = 1; n <= Math.min(3, toks.length - i); n++) {
+      const phrase = toks.slice(i, i + n).join(" ");
+      keys.add(phrase);
+      if (phrase.endsWith("s")) keys.add(phrase.slice(0, -1));
+    }
+  return [...keys];
+}
+
+export function composeQueryVector(text: string, vocab: Record<string, number[]>, minCoverage = 0.99): Composed | null {
+  const toks = contentWords(text);
   if (!toks.length || toks.length > 5) return null;
   const used: string[] = [];
   let covered = 0;

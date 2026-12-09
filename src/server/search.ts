@@ -12,9 +12,31 @@
 import { embedText } from "../ingest/pipeline.js";
 import { rowsOf, type RelateConnection } from "../graph/relate.js";
 import { OfflineError } from "../llm/openrouter.js";
-import { composeQueryVector } from "./compose.js";
+import { candidateKeys, composeQueryVector } from "./compose.js";
 
-/** Tag vocabulary vectors, loaded once from the graph (the Tag nodes carry them). */
+/**
+ * The stored vectors for the words and phrases a query could be composed from. A few indexed lookups (a few ms),
+ * remembered per word, instead of loading the whole vocabulary: that took 2.4 s here and about 12 s on the half-CPU
+ * container, which blocked the server for that long right after a cold start.
+ */
+const tagVectors = new Map<string, number[] | null>();
+function vocabularyFor(conn: RelateConnection, text: string): Record<string, number[]> {
+  const keys = candidateKeys(text);
+  const missing = keys.filter((k) => !tagVectors.has(k));
+  if (missing.length) {
+    const found = new Map<string, number[]>();
+    for (const r of rowsOf(conn.query("MATCH (t:Tag) WHERE t.id IN $ids AND t.embedding IS NOT NULL RETURN t.id AS id, t.embedding AS e", { ids: missing }))) found.set(String(r.id), r.e as number[]);
+    for (const k of missing) tagVectors.set(k, found.get(k) ?? null);
+  }
+  const out: Record<string, number[]> = {};
+  for (const k of keys) {
+    const v = tagVectors.get(k);
+    if (v) out[k] = v;
+  }
+  return out;
+}
+
+/** The whole tag vocabulary (for evaluations; the server uses vocabularyFor). */
 let vocab: Record<string, number[]> | null = null;
 export function vocabulary(conn: RelateConnection): Record<string, number[]> {
   if (!vocab) {
@@ -85,7 +107,7 @@ export async function search(conn: RelateConnection, library: string, text: stri
   }
   if (!vector) {
     // every word is a known tag: sum their stored vectors, no API call (see eval/composed-vectors.ts)
-    const c = composeQueryVector(norm, vocabulary(conn));
+    const c = composeQueryVector(norm, vocabularyFor(conn, norm));
     if (c) {
       vector = c.vector;
       vectorSource = "composed";
