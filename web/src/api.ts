@@ -83,6 +83,14 @@ export async function post<T>(path: string, body: unknown, method = "POST"): Pro
   return handle<T>(await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }));
 }
 
+export async function del<T>(path: string): Promise<T> {
+  return handle<T>(await fetch(path, { method: "DELETE" }));
+}
+
+let config: Promise<{ canDelete: boolean }> | null = null;
+/** Server settings that change what the UI offers (fetched once). */
+export const getConfig = () => (config ??= get<{ canDelete: boolean }>("/api/config").catch(() => ({ canDelete: false })));
+
 export function fmtDate(s?: string | null, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }): string {
   if (!s) return "";
   const d = new Date(s.length <= 10 ? `${s}T00:00:00` : s);

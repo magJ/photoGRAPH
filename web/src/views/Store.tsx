@@ -44,7 +44,7 @@ export function StoreView(_: ViewProps) {
         <div>
           <h1>Relate store</h1>
           <div className="sub">
-            <code>{stats.store}</code> · single-file store (WAL + snapshot in one .rl file), opened in-process by the API{stats.readOnly ? " (read-only)" : ""}
+            <code>{stats.store}</code> · {stats.store.endsWith(".rl") ? "single-file store (WAL + snapshot in one .rl file)" : "directory store (write-ahead log + Parquet checkpoints)"}, opened in-process by the API{stats.readOnly ? " (read-only)" : ""}
           </div>
         </div>
       </header>

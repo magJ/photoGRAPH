@@ -18,3 +18,7 @@ coverage/
 models/
 dist-data/
 dist-lambda
+
+# demo video: rendered output and caches (voice clips, frames, store snapshots)
+video/.cache/
+video/out/

@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { fmtDate, fmtTime, get, media } from "../api";
+import { del, fmtDate, fmtTime, get, getConfig, media } from "../api";
 import { navigate } from "../router";
 
 interface Face {
@@ -33,11 +33,16 @@ export function PhotoViewer({ id, list, library, onClose, onOpen }: { id: string
   const [d, setD] = useState<PhotoDetail | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [hoverFace, setHoverFace] = useState<string | null>(null);
+  const [canDelete, setCanDelete] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  useEffect(() => void getConfig().then((c) => setCanDelete(c.canDelete)), []);
   const stageRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
 
   useEffect(() => {
     setD(null);
+    setConfirming(false);
     setErr(null);
     get<PhotoDetail>(`/api/photo/${encodeURIComponent(id)}`).then(setD, (e) => setErr(String(e.message ?? e)));
   }, [id]);
@@ -67,6 +72,23 @@ export function PhotoViewer({ id, list, library, onClose, onOpen }: { id: string
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, [d]);
+
+  async function deletePhoto() {
+    setDeleting(true);
+    try {
+      await del(`/api/photo/${encodeURIComponent(id)}`);
+      window.dispatchEvent(new CustomEvent("pg:photo-deleted", { detail: id }));
+      const rest = list.filter((x) => x !== id);
+      const next = list[idx + 1] ?? list[idx - 1];
+      if (next && rest.length) onOpen(next, rest);
+      else onClose();
+    } catch (e) {
+      setErr(String((e as Error).message ?? e));
+    } finally {
+      setDeleting(false);
+      setConfirming(false);
+    }
+  }
 
   const p = d?.photo;
   return (
@@ -233,6 +255,24 @@ export function PhotoViewer({ id, list, library, onClose, onOpen }: { id: string
                 Like this, with someone…
               </button>
             </div>
+            {canDelete ? (
+              <div className="info-section row">
+                {confirming ? (
+                  <>
+                    <button className="btn danger" onClick={deletePhoto} disabled={deleting}>
+                      {deleting ? "Deleting…" : "Yes, delete it"}
+                    </button>
+                    <button className="btn" onClick={() => setConfirming(false)} disabled={deleting}>
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <button className="btn danger-outline" onClick={() => setConfirming(true)}>
+                    Delete photo
+                  </button>
+                )}
+              </div>
+            ) : null}
           </>
         )}
       </aside>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { get } from "./api";
 import { DemoDock } from "./components/DemoDock";
 import { Intro, introSeen, markIntroSeen, randomLibrary } from "./components/Intro";
@@ -66,6 +66,21 @@ export function App() {
   const [touring, setTouring] = useState(false);
   const [intro, setIntro] = useState(() => !introSeen());
   const [pendingTour, setPendingTour] = useState(false);
+  // after photos are deleted, the views behind the viewer reload once it closes (so scrolling isn't lost between deletions)
+  const [rev, setRev] = useState(0);
+  const deletedSome = useRef(false);
+  useEffect(() => {
+    const mark = () => (deletedSome.current = true);
+    window.addEventListener("pg:photo-deleted", mark);
+    return () => window.removeEventListener("pg:photo-deleted", mark);
+  }, []);
+  const closeViewer = useCallback(() => {
+    setViewer(null);
+    if (deletedSome.current) {
+      deletedSome.current = false;
+      setRev((r) => r + 1);
+    }
+  }, []);
 
   useEffect(() => {
     get<Library[]>("/api/libraries").then((ls) => {
@@ -93,7 +108,7 @@ export function App() {
 
   const openPhoto = useCallback((id: string, list?: string[]) => setViewer({ id, list: list ?? [id] }), []);
   useEffect(() => {
-    const close = () => setViewer(null);
+    const close = () => closeViewer();
     const open = (e: Event) => setViewer({ id: (e as CustomEvent<string>).detail, list: [(e as CustomEvent<string>).detail] });
     window.addEventListener("pg:close-photo", close);
     window.addEventListener("pg:open-photo", open);
@@ -197,10 +212,10 @@ export function App() {
           </div>
         ) : null}
       </nav>
-      <main className="main" key={library}>
+      <main className="main" key={`${library}:${rev}`}>
         {view}
       </main>
-      {viewer ? <PhotoViewer id={viewer.id} list={viewer.list} library={library} onClose={() => setViewer(null)} onOpen={openPhoto} /> : null}
+      {viewer ? <PhotoViewer id={viewer.id} list={viewer.list} library={library} onClose={closeViewer} onOpen={openPhoto} /> : null}
       {intro && libraries.length ? (
         <Intro
           libraries={libraries}

@@ -439,3 +439,6 @@ button.link.back { display: inline-flex; align-items: center; gap: 2px; margin-b
 .attribution { font-size: 12px; padding: 8px 10px; border-radius: 10px; background: var(--bg-active); }
 .intro-note { font-size: 13px; }
 .intro-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+.btn.danger { background: #d92d20; border-color: #d92d20; color: #fff; }
+.btn.danger-outline { color: #d92d20; border-color: color-mix(in srgb, #d92d20 45%, var(--line)); }

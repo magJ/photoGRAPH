@@ -4,6 +4,7 @@ import { DEFAULT_STORE } from "../graph/build.js";
 import { createApp } from "./app.js";
 
 loadEnv();
+if (process.argv.includes("--allow-delete")) process.env.PHOTOGRAPH_ALLOW_DELETE = "1";
 const store = process.env.PHOTOGRAPH_STORE ?? DEFAULT_STORE;
 let readOnly = process.env.PHOTOGRAPH_READ_ONLY === "1" || process.argv.includes("--read-only");
 const port = Number(process.env.PORT ?? 8787);

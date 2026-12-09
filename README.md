@@ -182,7 +182,11 @@ npm run typecheck
 | `lambda.Dockerfile`, `lambda/` | AWS Lambda image |
 | `datasets/` | per-dataset adapters |
 
-Settings come from environment variables or `.env`: `OPENROUTER_API_KEY`, `PHOTOGRAPH_BUDGET_USD` (hard stop on spend, default 10), `PHOTOGRAPH_DATA` (default `./data`), `PHOTOGRAPH_STORE`, `PHOTOGRAPH_READ_ONLY=1`, `PORT`, `HOST`, and `PHOTOGRAPH_VISION_MODEL`, `PHOTOGRAPH_EMBED_MODEL`, `PHOTOGRAPH_ASK_MODEL` to change models. Every model call is cached in `data/cache/openrouter`, so rebuilds cost nothing, and every paid call is logged to `data/cache/cost-ledger.jsonl`.
+Settings come from environment variables or `.env`: `OPENROUTER_API_KEY`, `PHOTOGRAPH_BUDGET_USD` (hard stop on spend, default 10), `PHOTOGRAPH_DATA` (default `./data`), `PHOTOGRAPH_STORE`, `PHOTOGRAPH_READ_ONLY=1`, `PHOTOGRAPH_ALLOW_DELETE=1`, `PORT`, `HOST`, and `PHOTOGRAPH_VISION_MODEL`, `PHOTOGRAPH_EMBED_MODEL`, `PHOTOGRAPH_ASK_MODEL` to change models. Every model call is cached in `data/cache/openrouter`, so rebuilds cost nothing, and every paid call is logged to `data/cache/cost-ledger.jsonl`.
+
+## Deleting photos
+
+The photo view has a **Delete photo** button, but only when the server is started with `PHOTOGRAPH_ALLOW_DELETE=1` (or `npm start -- --allow-delete`) and the store isn't read-only. Deleting removes the photo from the store, its ingest record and its thumbnails, and appends it to `data/deleted.jsonl`. Ingest and build skip anything in that log, so re-ingesting the original folders won't bring deleted photos back. Counts on the people, places and events it touched are recounted straight away; run `npm run build-graph` afterwards to tidy up the rest.
 
 ## Limits
 

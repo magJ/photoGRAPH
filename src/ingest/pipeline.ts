@@ -4,7 +4,7 @@
  * idempotent and resumable: a stage is skipped when its output is already present.
  * The graph build (src/graph/build.ts) reads these records and writes the .rl store.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { deriveImages, imageSize, photoId } from "./images.js";
 import { fileName, listImages, loadSidecar, readExif, type ExifInfo, type SidecarMeta } from "./scan.js";
@@ -66,6 +66,30 @@ export function setLibraryLabel(library: string, label: string, root = dataRoot(
   writeFileSync(join(root, "libraries.json"), JSON.stringify(labels, null, 2) + "\n");
 }
 
+/**
+ * Photos deleted in the app are logged here (one JSON object per line), outside the store and the ingest records.
+ * Ingest and build skip anything listed, so a full re-ingest from the source folders can't bring them back.
+ */
+export function deletedLogPath(root = dataRoot()): string {
+  return join(root, "deleted.jsonl");
+}
+
+export function deletedIds(root = dataRoot()): Set<string> {
+  const f = deletedLogPath(root);
+  if (!existsSync(f)) return new Set();
+  return new Set(
+    readFileSync(f, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((l) => (JSON.parse(l) as { id: string }).id),
+  );
+}
+
+export function logDeletion(entry: Record<string, unknown> & { id: string }, root = dataRoot()): void {
+  mkdirSync(root, { recursive: true });
+  appendFileSync(deletedLogPath(root), JSON.stringify({ ...entry, deletedAt: new Date().toISOString() }) + "\n");
+}
+
 export function recordDir(library: string, root = dataRoot()): string {
   return join(root, "ingest", library);
 }
@@ -73,8 +97,9 @@ export function recordDir(library: string, root = dataRoot()): string {
 export function loadRecords(library: string, root = dataRoot()): PhotoRecord[] {
   const dir = recordDir(library, root);
   if (!existsSync(dir)) return [];
+  const deleted = deletedIds(root);
   return readdirSync(dir)
-    .filter((f) => f.endsWith(".json"))
+    .filter((f) => f.endsWith(".json") && !deleted.has(f.slice(0, -".json".length)))
     .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as PhotoRecord);
 }
 
@@ -117,7 +142,10 @@ export async function ingest(opts: IngestOptions): Promise<PhotoRecord[]> {
     const id = photoId(src);
     byId.set(id, [...(byId.get(id) ?? []), src]);
   }
-  const unique = [...byId.values()].map((srcs) => srcs.sort((a, b) => a.length - b.length || a.localeCompare(b)));
+  const deleted = deletedIds(root);
+  const skipped = [...byId.keys()].filter((id) => deleted.has(id)).length;
+  if (skipped) log(`[${opts.library}] skipping ${skipped} photos you deleted earlier (${deletedLogPath(root)})`);
+  const unique = [...byId].filter(([id]) => !deleted.has(id)).map(([, srcs]) => srcs.sort((a, b) => a.length - b.length || a.localeCompare(b)));
   await pool(unique, opts.concurrency ?? 4, async (srcs) => {
     const src = srcs[0];
     const id = photoId(src);

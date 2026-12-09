@@ -13,6 +13,7 @@ import { embedText } from "../ingest/pipeline.js";
 import { openStore, plain, rowsOf, type RelateConnection, type RelateDatabase } from "../graph/relate.js";
 import { QUERIES } from "../queries/catalog.js";
 import { graphOf, runNamedQuery, suggestDefaults } from "../queries/run.js";
+import { deletePhoto } from "../graph/delete.js";
 import { ask } from "../llm/ask.js";
 import { hasApiKey } from "../llm/openrouter.js";
 import { datasetInfo } from "./datasets.js";
@@ -196,6 +197,15 @@ export function createApp(opts: AppOptions): { app: Hono; db: RelateDatabase; co
        RETURN c.id AS id, c.name AS name, c.icon AS icon, n AS photos, thumbs[0] AS cover, thumbs[..12] AS thumbs ORDER BY c.order`,
     );
     return c.json({ people, pets, trips, places, mediaTypes, categories });
+  });
+
+  // Deleting is off unless the server was started with PHOTOGRAPH_ALLOW_DELETE=1 (and the store is writable)
+  const canDelete = () => process.env.PHOTOGRAPH_ALLOW_DELETE === "1" && !opts.readOnly;
+  app.get("/api/config", (c) => c.json({ canDelete: canDelete() }));
+  app.delete("/api/photo/:id", (c) => {
+    if (!canDelete()) return c.json({ error: "Deleting is turned off. Start the server with PHOTOGRAPH_ALLOW_DELETE=1 (and not read-only)." }, 403);
+    const gone = deletePhoto(conn, c.req.param("id"), root);
+    return gone ? c.json({ deleted: c.req.param("id"), ...gone }) : c.json({ error: "not found" }, 404);
   });
 
   app.get("/api/photo/:id", (c) => {
