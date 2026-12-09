@@ -171,6 +171,8 @@ npm run upload-media -- photograph-media
 cd cloudflare && npm install && cf deploy      # needs Docker running and a Workers Paid plan (Containers)
 ```
 
+The first API request after a quiet period waits for the container to start, which has taken 25 to 40 seconds (the UI shows a notice); after that, requests take a fraction of a second. Pages and images never wait, since they don't use the container.
+
 The image needs Node 22.18 or newer on the machine running `cf`, and Relate's Linux library needs glibc 2.39 or newer (the image uses Debian trixie).
 
 ## Development
